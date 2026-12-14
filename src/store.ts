@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Lang } from './i18n'
-import type { Season } from './scene/sun'
+import type { Season } from './scene/solar'
 
 export type View = 'building' | 'floor' | 'unit' | 'room'
 

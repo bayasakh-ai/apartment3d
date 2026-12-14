@@ -2,6 +2,7 @@ import { Sky } from '@react-three/drei'
 import { useMemo } from 'react'
 import { Color } from 'three'
 import { BOUNDS, SIZE } from '../data/building'
+import { SHADOW_MAP } from '../device'
 import { useStore } from '../store'
 import { sunState } from './sun'
 
@@ -34,7 +35,7 @@ export function Environment() {
         intensity={2.6 * dayLight}
         color={sun.elevation < 0.25 ? '#ffc58a' : '#fff6e8'}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
         shadow-camera-left={-45}

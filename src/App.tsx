@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useT } from './i18n'
-import { Scene } from './scene/Scene'
 import { Panel } from './ui/Panel'
 import { TimeSlider } from './ui/TimeSlider'
 import { TopBar } from './ui/TopBar'
 
+// The 3D engine (three.js) is the heavy part: load it after the page is visible.
+const Scene = lazy(() => import('./scene/Scene'))
 const ImportPage = lazy(() => import('./import/ImportPage').then((m) => ({ default: m.ImportPage })))
 const Editor = lazy(() => import('./editor/Editor').then((m) => ({ default: m.Editor })))
 
@@ -36,7 +37,16 @@ export default function App() {
   return (
     <div className="app">
       <div className="stage">
-        <Scene />
+        <Suspense
+          fallback={
+            <div className="loading">
+              <div className="spinner" />
+              <span>{t('loading')}</span>
+            </div>
+          }
+        >
+          <Scene />
+        </Suspense>
         <TopBar />
         <TimeSlider />
         <a className="viewer-link" href="#/import">

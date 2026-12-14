@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useT } from '../i18n'
-import { daylight, type Season } from '../scene/sun'
+import { daylight, type Season } from '../scene/solar'
 import { useStore } from '../store'
 
 const SEASONS: Season[] = ['today', 'winter', 'spring', 'summer', 'autumn']
