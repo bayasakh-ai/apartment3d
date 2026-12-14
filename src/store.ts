@@ -16,6 +16,7 @@ type State = {
   lang: Lang
   facadeStyle: FacadeStyle
   facadeColor: string
+  balconies: boolean
   hoverFloor: number | null
   hoverUnit: string | null
   roomsFilter: number | null
@@ -28,6 +29,7 @@ type State = {
   setSeason: (s: Season) => void
   setLang: (l: Lang) => void
   setFacade: (style: FacadeStyle, color: string) => void
+  setBalconies: (on: boolean) => void
   setHoverFloor: (f: number | null) => void
   setHoverUnit: (u: string | null) => void
   setRoomsFilter: (n: number | null) => void
@@ -53,6 +55,7 @@ export const useStore = create<State>((set, get) => ({
   lang: initialLang(),
   facadeStyle: SPEC.facade?.style ?? 'metal',
   facadeColor: SPEC.facade?.color ?? '#c9b48a',
+  balconies: SPEC.facade?.balconies ?? true,
   hoverFloor: null,
   hoverUnit: null,
   roomsFilter: null,
@@ -69,6 +72,7 @@ export const useStore = create<State>((set, get) => ({
   setHour: (hour) => set({ hour }),
   setSeason: (season) => set({ season }),
   setFacade: (facadeStyle, facadeColor) => set({ facadeStyle, facadeColor }),
+  setBalconies: (balconies) => set({ balconies }),
   setLang: (lang) => {
     try {
       localStorage.setItem('apt3d-lang', lang)

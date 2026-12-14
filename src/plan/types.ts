@@ -44,6 +44,6 @@ export type BuildingSpec = {
   /** where north points on the drawing, degrees clockwise from up (0 = north is up) */
   northAngle?: number
   /** exterior look */
-  facade?: { style: FacadeStyle; color: string }
+  facade?: { style: FacadeStyle; color: string; balconies?: boolean }
   plan: Plan
 }

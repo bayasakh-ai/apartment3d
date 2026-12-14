@@ -542,7 +542,7 @@ export function ImportPage() {
                   value={s.building.facade?.style ?? 'metal'}
                   onChange={(e) => {
                     const st = e.target.value as (typeof FACADE_STYLES)[number]
-                    setS({ ...s, building: { ...s.building, facade: { style: st, color: FACADE_COLORS[st][0] } } })
+                    setS({ ...s, building: { ...s.building, facade: { ...s.building.facade, style: st, color: FACADE_COLORS[st][0] } } })
                   }}
                 >
                   {FACADE_STYLES.map((st) => (
@@ -556,7 +556,7 @@ export function ImportPage() {
                 Colour
                 <select
                   value={s.building.facade?.color ?? '#c9b48a'}
-                  onChange={(e) => setS({ ...s, building: { ...s.building, facade: { style: s.building.facade?.style ?? 'metal', color: e.target.value } } })}
+                  onChange={(e) => setS({ ...s, building: { ...s.building, facade: { ...s.building.facade, style: s.building.facade?.style ?? 'metal', color: e.target.value } } })}
                 >
                   {FACADE_COLORS[s.building.facade?.style ?? 'metal'].map((c) => (
                     <option key={c} value={c} style={{ background: c }}>

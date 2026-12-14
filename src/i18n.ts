@@ -48,6 +48,7 @@ const D = {
   metal: { mn: 'Металл', en: 'Metal' },
   brick: { mn: 'Тоосго', en: 'Brick' },
   concrete: { mn: 'Бетон', en: 'Concrete' },
+  balconies: { mn: 'Тагт', en: 'Balconies' },
   loading: { mn: '3D загварыг ачаалж байна…', en: 'Loading the 3D model…' },
 } as const
 

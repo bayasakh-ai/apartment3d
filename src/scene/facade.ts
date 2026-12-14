@@ -139,5 +139,9 @@ export function facadeMaterials(style: FacadeStyle, color: string, lobby: boolea
 
   const band = style === 'glass' ? '#2a2e33' : style === 'metal' ? shade(color, -0.18) : style === 'brick' ? '#d2c9ba' : shade(color, -0.08)
   const slab = new MeshStandardMaterial({ color: band, roughness: 0.7, metalness: style === 'metal' ? 0.4 : 0, transparent: true })
-  return { wall, glass, slab, isGlass }
+  const frameColor = style === 'metal' && new Color(color).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3 ? '#d9d5cc' : '#2b3035'
+  const frame = new MeshStandardMaterial({ color: frameColor, metalness: 0.6, roughness: 0.35, transparent: true })
+  const balcony = new MeshStandardMaterial({ color: '#d8d3ca', roughness: 0.8, transparent: true })
+  const railGlass = new MeshStandardMaterial({ color: '#cfe6f2', metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false, envMapIntensity: 1.5 })
+  return { wall, glass, slab, frame, balcony, railGlass, isGlass }
 }

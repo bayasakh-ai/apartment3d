@@ -32,6 +32,9 @@ const wallMat = new MeshStandardMaterial({ color: '#f2efe9', roughness: 0.9 })
 const glassMat = new MeshStandardMaterial({ color: '#a9d0e6', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.25, depthWrite: false })
 const slabMat = new MeshStandardMaterial({ color: '#cfc9bf', roughness: 0.9 })
 const ceilingMat = new MeshStandardMaterial({ color: '#f7f5f1', roughness: 0.95 })
+const frameMat = new MeshStandardMaterial({ color: '#2b3035', metalness: 0.6, roughness: 0.35 })
+const balconyMat = new MeshStandardMaterial({ color: '#d8d3ca', roughness: 0.8 })
+const railGlassMat = new MeshStandardMaterial({ color: '#cfe6f2', roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false })
 
 const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 6 // ignore clicks that were really drags
 
@@ -119,12 +122,21 @@ export function FloorInterior() {
   const units = FLOORS.find((f) => f.number === floor)?.units ?? []
   const selected = units.find((u) => u.id === unitId)
   const full = view === 'unit' || view === 'room'
+  const balconies = useStore.getState().balconies && units.length > 0
 
   return (
     <group position-y={floorBaseY(floor)}>
       <mesh geometry={GEO.slab} material={slabMat} receiveShadow />
       <mesh geometry={full ? GEO.wallsFull : GEO.wallsCut} material={wallMat} castShadow receiveShadow />
       <mesh geometry={full ? GEO.glassFull : GEO.glassCut} material={glassMat} />
+      {full && <mesh geometry={GEO.frames} material={frameMat} castShadow />}
+      {balconies && (
+        <>
+          <mesh geometry={GEO.balconySlabs} material={balconyMat} castShadow receiveShadow />
+          <mesh geometry={GEO.balconyRails} material={frameMat} />
+          <mesh geometry={GEO.balconyGlass} material={railGlassMat} />
+        </>
+      )}
       {PLAN.rooms.map((r) => (
         <RoomFloor key={r.id} room={r} units={units} />
       ))}

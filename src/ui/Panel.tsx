@@ -70,6 +70,8 @@ function FacadePicker() {
   const style = useStore((s) => s.facadeStyle)
   const color = useStore((s) => s.facadeColor)
   const setFacade = useStore((s) => s.setFacade)
+  const balconies = useStore((s) => s.balconies)
+  const setBalconies = useStore((s) => s.setBalconies)
   return (
     <div className="source">
       <h3>{t('facade')}</h3>
@@ -85,6 +87,10 @@ function FacadePicker() {
           <button key={c} className={c === color ? 'on' : ''} style={{ background: c }} onClick={() => setFacade(style, c)} aria-label={c} />
         ))}
       </div>
+      <label className="toggle">
+        <input type="checkbox" checked={balconies} onChange={(e) => setBalconies(e.target.checked)} />
+        {t('balconies')}
+      </label>
     </div>
   )
 }

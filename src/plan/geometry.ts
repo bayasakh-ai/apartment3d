@@ -1,5 +1,6 @@
 import { BoxGeometry, BufferGeometry, Float32BufferAttribute } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import type { Box3 } from './exterior'
 import type { Plan, R } from './types'
 
 export const SILL = 0.85
@@ -90,4 +91,8 @@ export function worldUV<T extends BufferGeometry>(g: T): T {
   }
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2))
   return g
+}
+
+export function boxes3Geometry(boxes: Box3[], toWorld: ToWorld) {
+  return merge(boxes.map((b) => box(b, b.z0, b.z1, toWorld)))
 }

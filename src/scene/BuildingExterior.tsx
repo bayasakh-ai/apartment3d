@@ -18,6 +18,7 @@ function FloorShell({ n, hasUnits }: { n: number; hasUnits: boolean }) {
 
   const style = useStore((s) => s.facadeStyle)
   const color = useStore((s) => s.facadeColor)
+  const balconies = useStore((s) => s.balconies) && !lobby
   // own materials per floor so each floor can fade independently
   const mats = useMemo(() => facadeMaterials(style, color, lobby), [style, color, lobby])
   useEffect(() => () => Object.values(mats).forEach((m) => typeof m === 'object' && m.dispose()), [mats])
@@ -39,6 +40,9 @@ function FloorShell({ n, hasUnits }: { n: number; hasUnits: boolean }) {
     mats.wall.opacity = cur
     mats.slab.opacity = cur
     mats.glass.opacity = 0.95 * cur
+    mats.frame.opacity = cur
+    mats.balcony.opacity = cur
+    mats.railGlass.opacity = 0.35 * cur
     mats.wall.depthWrite = cur > 0.98
     g.visible = cur > 0.02
 
@@ -69,6 +73,14 @@ function FloorShell({ n, hasUnits }: { n: number; hasUnits: boolean }) {
       <mesh geometry={GEO.slab} material={mats.slab} castShadow receiveShadow />
       <mesh geometry={GEO.facade} material={mats.wall} castShadow receiveShadow />
       <mesh geometry={GEO.glassFull} material={mats.glass} />
+      <mesh geometry={GEO.frames} material={mats.frame} castShadow />
+      {balconies && (
+        <>
+          <mesh geometry={GEO.balconySlabs} material={mats.balcony} castShadow receiveShadow />
+          <mesh geometry={GEO.balconyRails} material={mats.frame} castShadow />
+          <mesh geometry={GEO.balconyGlass} material={mats.railGlass} />
+        </>
+      )}
     </group>
   )
 }
