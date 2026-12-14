@@ -81,5 +81,6 @@ export const SAMPLE_SPEC: BuildingSpec = {
   floorHeight: 3,
   wallHeight: WALL_H,
   basePricePerM2: 4_500_000,
+  northAngle: 180, // sample windows on the top edge face south
   plan: samplePlan(),
 }

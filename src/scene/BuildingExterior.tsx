@@ -34,7 +34,7 @@ function FloorShell({ n, hasUnits }: { n: number; hasUnits: boolean }) {
   useFrame((_, dt) => {
     const g = group.current
     if (!g) return
-    const { view, floor, hoverFloor, hour } = useStore.getState()
+    const { view, floor, hoverFloor, hour, season } = useStore.getState()
     const cut = floor !== null && (view === 'floor' || view === 'unit')
     const isSelected = floor === n && view !== 'building'
     const above = cut && floor !== null && n > floor
@@ -51,7 +51,7 @@ function FloorShell({ n, hasUnits }: { n: number; hasUnits: boolean }) {
     mats.wall.depthWrite = cur > 0.98
     g.visible = cur > 0.02
 
-    const night = sunState(hour).night
+    const night = sunState(hour, season).night
     const hovered = hoverFloor === n && view === 'building'
     mats.glass.emissive.set(hovered ? '#7fe0b0' : '#ffc983')
     mats.glass.emissiveIntensity = hovered ? 0.9 : night * (lobby ? 0.9 : 0.55)

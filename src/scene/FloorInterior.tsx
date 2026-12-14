@@ -3,6 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { Color, MeshStandardMaterial } from 'three'
 import { FLOORS, PLAN, SPEC, STATUS_COLOR, floorBaseY, toWorld, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
+import { useName, useT } from '../i18n'
 import { useStore } from '../store'
 import { GEO, roomFloorGeometry } from './geoms'
 
@@ -89,6 +90,8 @@ export function FloorInterior() {
   const unitId = useStore((s) => s.unitId)
   const roomsFilter = useStore((s) => s.roomsFilter)
   const { goUnit, goRoom } = useStore.getState()
+  const t = useT()
+  const nm = useName()
   if (floor === null || view === 'building') return null
 
   const units = FLOORS.find((f) => f.number === floor)?.units ?? []
@@ -121,7 +124,7 @@ export function FloorInterior() {
                 <button className={`unit-badge ${u.status}`} onClick={() => goUnit(u.id, u.floor)}>
                   {u.id}
                   <small>
-                    {u.roomCount} өрөө · {u.area} м²
+                    {t('rooms', { n: u.roomCount })} · {u.area} м²
                   </small>
                 </button>
               </Html>
@@ -134,7 +137,7 @@ export function FloorInterior() {
           return (
             <Html key={r.id} position={[x, 1.2, z]} center zIndexRange={[10, 0]}>
               <button className="room-label" onClick={() => goRoom(r.id)}>
-                {r.name}
+                {nm(r.name)}
                 <small>{r.area.toFixed(1)} м²</small>
               </button>
             </Html>

@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import type { Lang } from './i18n'
+import type { Season } from './scene/sun'
 
 export type View = 'building' | 'floor' | 'unit' | 'room'
 
@@ -8,6 +10,8 @@ type State = {
   unitId: string | null
   roomId: string | null
   hour: number
+  season: Season
+  lang: Lang
   hoverFloor: number | null
   hoverUnit: string | null
   roomsFilter: number | null
@@ -17,9 +21,21 @@ type State = {
   goRoom: (roomId: string) => void
   back: () => void
   setHour: (h: number) => void
+  setSeason: (s: Season) => void
+  setLang: (l: Lang) => void
   setHoverFloor: (f: number | null) => void
   setHoverUnit: (u: string | null) => void
   setRoomsFilter: (n: number | null) => void
+}
+
+function initialLang(): Lang {
+  try {
+    const v = localStorage.getItem('apt3d-lang')
+    if (v === 'en' || v === 'mn') return v
+  } catch {
+    /* ignore */
+  }
+  return 'mn'
 }
 
 export const useStore = create<State>((set, get) => ({
@@ -27,7 +43,9 @@ export const useStore = create<State>((set, get) => ({
   floor: null,
   unitId: null,
   roomId: null,
-  hour: 14,
+  hour: 13,
+  season: 'today',
+  lang: initialLang(),
   hoverFloor: null,
   hoverUnit: null,
   roomsFilter: null,
@@ -42,6 +60,15 @@ export const useStore = create<State>((set, get) => ({
     else if (s.view === 'floor') s.goBuilding()
   },
   setHour: (hour) => set({ hour }),
+  setSeason: (season) => set({ season }),
+  setLang: (lang) => {
+    try {
+      localStorage.setItem('apt3d-lang', lang)
+    } catch {
+      /* ignore */
+    }
+    set({ lang })
+  },
   setHoverFloor: (hoverFloor) => set({ hoverFloor }),
   setHoverUnit: (hoverUnit) => set({ hoverUnit }),
   setRoomsFilter: (roomsFilter) => set({ roomsFilter }),

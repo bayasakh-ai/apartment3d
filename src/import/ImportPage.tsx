@@ -526,6 +526,15 @@ export function ImportPage() {
                 Price ₮/м²
                 <input type="number" step={100000} value={s.building.basePricePerM2} onChange={(e) => setS({ ...s, building: { ...s.building, basePricePerM2: +e.target.value } })} />
               </label>
+              <label className="span2">
+                North on the drawing (for real sunlight)
+                <select value={s.building.northAngle ?? 0} onChange={(e) => setS({ ...s, building: { ...s.building, northAngle: +e.target.value } })}>
+                  <option value={0}>Up</option>
+                  <option value={90}>Right</option>
+                  <option value={180}>Down</option>
+                  <option value={270}>Left</option>
+                </select>
+              </label>
               <label className="span2 ed-check">
                 <input type="checkbox" checked={s.building.groundIsLobby} onChange={(e) => setS({ ...s, building: { ...s.building, groundIsLobby: e.target.checked } })} />
                 Ground floor is lobby (no apartments)

@@ -21,7 +21,8 @@ const SPREAD = Math.max(1, SIZE / 28) // keep neighbours clear of bigger buildin
 export function Environment() {
   const hour = useStore((s) => s.hour)
   const inside = useStore((s) => s.view === 'room')
-  const sun = useMemo(() => sunState(hour), [hour])
+  const season = useStore((s) => s.season)
+  const sun = useMemo(() => sunState(hour, season), [hour, season])
   const dayLight = 1 - sun.night
 
   return (

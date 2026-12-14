@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import { FLOORS, PUBLISHED, ROOM_COUNTS, SOURCE, SPEC, STATUS_COLOR, findUnit, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
+import { useName, useT } from '../i18n'
 import { useStore } from '../store'
 
-const STATUS_LABEL: Record<UnitStatus, string> = { available: 'Available', reserved: 'Reserved', sold: 'Sold' }
-
 function StatusBadge({ s }: { s: UnitStatus }) {
+  const t = useT()
   return (
     <span className="badge" style={{ background: STATUS_COLOR[s] }}>
-      {STATUS_LABEL[s]}
+      {t(s)}
     </span>
   )
 }
 
 function RoomsFilter() {
+  const t = useT()
   const roomsFilter = useStore((s) => s.roomsFilter)
   const setRoomsFilter = useStore((s) => s.setRoomsFilter)
   const opts: (number | null)[] = [null, ...ROOM_COUNTS]
@@ -20,7 +21,7 @@ function RoomsFilter() {
     <div className="chips">
       {opts.map((o) => (
         <button key={String(o)} className={roomsFilter === o ? 'chip on' : 'chip'} onClick={() => setRoomsFilter(o)}>
-          {o === null ? 'All' : `${o} өрөө`}
+          {o === null ? t('all') : t('rooms', { n: o })}
         </button>
       ))}
     </div>
@@ -28,6 +29,7 @@ function RoomsFilter() {
 }
 
 function BuildingPanel() {
+  const t = useT()
   const roomsFilter = useStore((s) => s.roomsFilter)
   const hoverFloor = useStore((s) => s.hoverFloor)
   const { goFloor, setHoverFloor } = useStore.getState()
@@ -36,7 +38,7 @@ function BuildingPanel() {
 
   return (
     <>
-      <h2>Choose a floor</h2>
+      <h2>{t('chooseFloor')}</h2>
       <RoomsFilter />
       <ul className="list">
         {floors.map((f) => {
@@ -49,8 +51,8 @@ function BuildingPanel() {
                 onMouseLeave={() => setHoverFloor(null)}
                 onClick={() => goFloor(f.number)}
               >
-                <b>Floor {f.number}</b>
-                <span className={free ? 'muted' : 'muted none'}>{free ? `${free} available` : 'none available'}</span>
+                <b>{t('floorN', { n: f.number })}</b>
+                <span className={free ? 'muted' : 'muted none'}>{free ? t('nAvailable', { n: free }) : t('noneAvailable')}</span>
               </button>
             </li>
           )
@@ -62,9 +64,10 @@ function BuildingPanel() {
 }
 
 function BuildingSource() {
+  const t = useT()
   return (
     <div className="source">
-      <h3>Building</h3>
+      <h3>{t('building')}</h3>
       <div className="chips">
         {PUBLISHED && (
           <button className={SOURCE === 'published' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'published' && switchBuilding('published')}>
@@ -72,29 +75,31 @@ function BuildingSource() {
           </button>
         )}
         <button className={SOURCE === 'sample' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'sample' && switchBuilding('sample')}>
-          Sample
+          {t('sample')}
         </button>
         {hasImported() && (
           <button className={SOURCE === 'imported' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'imported' && switchBuilding('imported')}>
-            My import{SOURCE === 'imported' ? `: ${SPEC.name}` : ''}
+            {t('myImport')}
+            {SOURCE === 'imported' ? `: ${SPEC.name}` : ''}
           </button>
         )}
       </div>
       <a className="link" href="#/import">
-        Import a floor plan →
+        {t('importPlan')}
       </a>
     </div>
   )
 }
 
 function FloorPanel() {
+  const t = useT()
   const floor = useStore((s) => s.floor)!
   const roomsFilter = useStore((s) => s.roomsFilter)
   const { goUnit, setHoverUnit } = useStore.getState()
   const units = FLOORS.find((f) => f.number === floor)?.units ?? []
   return (
     <>
-      <h2>Floor {floor}</h2>
+      <h2>{t('floorN', { n: floor })}</h2>
       <RoomsFilter />
       <ul className="list">
         {units
@@ -104,7 +109,7 @@ function FloorPanel() {
               <button className="row" onMouseEnter={() => setHoverUnit(u.id)} onMouseLeave={() => setHoverUnit(null)} onClick={() => goUnit(u.id, u.floor)}>
                 <b>{u.id}</b>
                 <span>
-                  {u.roomCount} өрөө · {u.area} м²
+                  {t('rooms', { n: u.roomCount })} · {u.area} м²
                 </span>
                 <span className="muted">{formatMNT(u.price)}</span>
                 <StatusBadge s={u.status} />
@@ -117,14 +122,15 @@ function FloorPanel() {
 }
 
 function BookViewing({ unit }: { unit: Unit }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [sent, setSent] = useState(false)
-  if (unit.status === 'sold') return <p className="muted">This unit is sold.</p>
-  if (sent) return <p className="ok">Request sent for unit {unit.id}. The sales team will call you. (demo, nothing is sent yet)</p>
+  if (unit.status === 'sold') return <p className="muted">{t('soldOut')}</p>
+  if (sent) return <p className="ok">{t('sent', { n: unit.id })}</p>
   if (!open)
     return (
       <button className="primary" onClick={() => setOpen(true)}>
-        Book a viewing
+        {t('bookViewing')}
       </button>
     )
   return (
@@ -135,48 +141,50 @@ function BookViewing({ unit }: { unit: Unit }) {
         setSent(true)
       }}
     >
-      <input required placeholder="Name" />
-      <input required placeholder="Phone" inputMode="tel" />
+      <input required placeholder={t('name')} />
+      <input required placeholder={t('phone')} inputMode="tel" />
       <button className="primary" type="submit">
-        Send request
+        {t('send')}
       </button>
     </form>
   )
 }
 
 function UnitPanel() {
+  const t = useT()
+  const nm = useName()
   const unit = findUnit(useStore((s) => s.unitId))
   const { goRoom } = useStore.getState()
   if (!unit) return null
   return (
     <>
       <div className="title-row">
-        <h2>Unit {unit.id}</h2>
+        <h2>{t('unitN', { n: unit.id })}</h2>
         <StatusBadge s={unit.status} />
       </div>
       <p className="muted">
-        {unit.roomCount} өрөө · {unit.name} · floor {unit.floor}
+        {t('rooms', { n: unit.roomCount })} · {nm(unit.name)} · {t('floorLower', { n: unit.floor })}
       </p>
       <div className="facts">
         <div>
-          <span>Area</span>
+          <span>{t('area')}</span>
           <b>{unit.area} м²</b>
         </div>
         <div>
-          <span>Price</span>
+          <span>{t('price')}</span>
           <b>{formatMNT(unit.price)}</b>
         </div>
         <div>
-          <span>Per м²</span>
+          <span>{t('perM2')}</span>
           <b>{formatMNT(unit.pricePerM2)}</b>
         </div>
       </div>
-      <h3>Rooms · tap to step inside</h3>
+      <h3>{t('roomsTap')}</h3>
       <ul className="list">
         {unit.rooms.map((r) => (
           <li key={r.id}>
             <button className="row" onClick={() => goRoom(r.id)}>
-              <b>{r.name}</b>
+              <b>{nm(r.name)}</b>
               <span className="muted">{r.area.toFixed(1)} м²</span>
             </button>
           </li>
@@ -188,6 +196,8 @@ function UnitPanel() {
 }
 
 function RoomPanel() {
+  const t = useT()
+  const nm = useName()
   const unit = findUnit(useStore((s) => s.unitId))
   const roomId = useStore((s) => s.roomId)
   const { goRoom } = useStore.getState()
@@ -195,18 +205,18 @@ function RoomPanel() {
   if (!unit || !room) return null
   return (
     <>
-      <h2>{room.name}</h2>
+      <h2>{nm(room.name)}</h2>
       <p className="muted">
-        Unit {unit.id} · {room.rects.length === 1 ? `${rectDims(room.rects[0])} · ` : ''}
+        {t('unitN', { n: unit.id })} · {room.rects.length === 1 ? `${rectDims(room.rects[0])} · ` : ''}
         {room.area.toFixed(1)} м²
       </p>
-      <p className="hint">Drag to look around. Move the time slider to see the sunlight.</p>
+      <p className="hint">{t('lookAround')}</p>
       <div className="chips">
         {unit.rooms
           .filter((r) => r.id !== room.id)
           .map((r) => (
             <button key={r.id} className="chip" onClick={() => goRoom(r.id)}>
-              {r.name}
+              {nm(r.name)}
             </button>
           ))}
       </div>

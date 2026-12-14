@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { useT } from './i18n'
 import { Scene } from './scene/Scene'
 import { Panel } from './ui/Panel'
 import { TimeSlider } from './ui/TimeSlider'
@@ -19,6 +20,7 @@ function useHash() {
 
 export default function App() {
   const hash = useHash()
+  const t = useT()
   if (hash.startsWith('#/import'))
     return (
       <Suspense fallback={null}>
@@ -38,7 +40,7 @@ export default function App() {
         <TopBar />
         <TimeSlider />
         <a className="viewer-link" href="#/import">
-          Import plan →
+          {t('importPlan')}
         </a>
       </div>
       <Panel />

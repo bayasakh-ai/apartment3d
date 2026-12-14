@@ -11,7 +11,7 @@ export type ImportSession = {
   barriers: Barrier[]
   edits: RoomEdit[]
   units: { slot: string; name: string }[]
-  building: { name: string; address: string; floors: number; groundIsLobby: boolean; basePricePerM2: number }
+  building: { name: string; address: string; floors: number; groundIsLobby: boolean; basePricePerM2: number; northAngle?: number }
 }
 
 export const EMPTY_SESSION: ImportSession = {
@@ -138,6 +138,7 @@ export function toSpec(a: Analysis, rooms: DetectedRoom[], s: ImportSession): Bu
     floorHeight: 3,
     wallHeight: 2.8,
     basePricePerM2: s.building.basePricePerM2,
+    northAngle: s.building.northAngle ?? 0,
     plan: {
       walls: a.walls.map(m),
       windows: a.windows.map((w) => ({ ...m(w), axis: w.axis })),

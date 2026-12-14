@@ -39,5 +39,7 @@ export type BuildingSpec = {
   floorHeight: number
   wallHeight: number
   basePricePerM2: number
+  /** where north points on the drawing, degrees clockwise from up (0 = north is up) */
+  northAngle?: number
   plan: Plan
 }

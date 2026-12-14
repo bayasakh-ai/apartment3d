@@ -38,9 +38,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* time slider */
 .time {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 10px; padding: 8px 16px; font-size: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 14px; font-size: 14px; border-radius: 16px;
 }
+.time-row { display: flex; align-items: center; gap: 10px; }
 .time input { width: min(260px, 42vw); accent-color: var(--accent); }
+.time small { color: var(--muted); font-size: 11px; }
+.seasons { display: flex; gap: 4px; }
+.seasons button { background: none; border: 0; padding: 3px 8px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+.seasons button.on { background: var(--accent); color: #1b1a17; }
+.lang { display: flex; background: rgba(18, 20, 23, 0.72); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 3px; }
+.lang button { background: none; border: 0; padding: 4px 9px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+.lang button.on { background: var(--accent); color: #1b1a17; }
 .time b { font-variant-numeric: tabular-nums; min-width: 44px; }
 
 /* panel content */
@@ -97,7 +105,10 @@ h3 { margin: 18px 0 8px; font-size: 13px; font-weight: 500; color: var(--muted);
   .panel { border-left: 0; border-top: 1px solid var(--line); padding: 16px; }
   .legend { display: none; }
   .crumbs { font-size: 13px; padding: 7px 12px; }
-  .time { bottom: 10px; padding: 6px 12px; }
+  .time { bottom: 8px; padding: 6px 10px; width: calc(100% - 16px); }
+  .time input { width: 100%; }
+  .time-row { width: 100%; }
+  .lang { margin-left: auto; }
 }
 
 .viewer-link {
