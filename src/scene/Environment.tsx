@@ -1,0 +1,68 @@
+import { Sky } from '@react-three/drei'
+import { useMemo } from 'react'
+import { Color } from 'three'
+import { useStore } from '../store'
+import { sunState } from './sun'
+
+const NEIGHBOURS: [number, number, number, number, number][] = [
+  // x, z, w, d, h
+  [-48, -10, 16, 22, 24],
+  [44, -6, 14, 30, 33],
+  [-40, 38, 30, 12, 15],
+  [30, 42, 22, 14, 42],
+  [0, 70, 40, 14, 27],
+  [-70, -50, 20, 20, 18],
+  [65, -55, 18, 18, 30],
+]
+
+export function Environment() {
+  const hour = useStore((s) => s.hour)
+  const inside = useStore((s) => s.view === 'room')
+  const sun = useMemo(() => sunState(hour), [hour])
+  const dayLight = 1 - sun.night
+
+  return (
+    <>
+      <Sky sunPosition={sun.position} turbidity={6} rayleigh={sun.night > 0.5 ? 0.2 : 1.2} mieCoefficient={0.004} />
+      <hemisphereLight args={[new Color('#dfe9f5'), new Color('#6b6a5e'), 0.25 + 0.55 * dayLight + (inside ? 0.45 : 0)]} />
+      <directionalLight
+        position={sun.position}
+        intensity={2.6 * dayLight}
+        color={sun.elevation < 0.25 ? '#ffc58a' : '#fff6e8'}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.04}
+        shadow-camera-left={-45}
+        shadow-camera-right={45}
+        shadow-camera-top={45}
+        shadow-camera-bottom={-45}
+        shadow-camera-near={10}
+        shadow-camera-far={300}
+      />
+      {/* faint moonlight so night views stay readable */}
+      <directionalLight position={[-40, 60, 30]} intensity={0.25 * sun.night} color="#9fb4ff" />
+
+      {/* ground + plaza */}
+      <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
+        <planeGeometry args={[600, 600]} />
+        <meshStandardMaterial color="#8f9a79" roughness={1} />
+      </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
+        <planeGeometry args={[44, 30]} />
+        <meshStandardMaterial color="#c9c4ba" roughness={0.95} />
+      </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, -24]} receiveShadow>
+        <planeGeometry args={[400, 9]} />
+        <meshStandardMaterial color="#4a4d52" roughness={0.9} />
+      </mesh>
+
+      {NEIGHBOURS.map(([x, z, w, d, h], i) => (
+        <mesh key={i} position={[x, h / 2, z]} castShadow receiveShadow>
+          <boxGeometry args={[w, h, d]} />
+          <meshStandardMaterial color="#b9b4ab" roughness={0.9} emissive="#ffcf8a" emissiveIntensity={0.05 * sun.night} />
+        </mesh>
+      ))}
+    </>
+  )
+}
