@@ -34,6 +34,27 @@ The site is static and deploys as a Cloudflare Worker with static assets (`wrang
 
 Imports are saved in your own browser only. To show a building to everyone: on the import page click **Download building JSON**, put the file in `src/data/published/`, commit and push. The first file there (by name) becomes the default building on the site; the sample stays available as a switch.
 
+## Bookings and admin (`#/admin`)
+
+The site has a small backend (`worker/index.ts`, a Cloudflare Worker with a D1 database, created automatically on the first deploy):
+
+- **Book a viewing** on any apartment sends a real request (name, phone, message). Spam protection: hidden honeypot field and max 5 requests per 10 minutes per visitor.
+- **Admin page** at `/#/admin` (password protected):
+  - **Requests**: every booking with phone (tap to call), link to the apartment, status (new → contacted → viewing booked → signed / lost), notes, CSV export.
+  - **Apartments**: status and price per m² (or a fixed total) for every apartment, per building and floor, with bulk actions. Changes show on the site immediately.
+  - **Setup**: checks the database, admin password and Telegram.
+- Optional **Telegram** message for every new request.
+
+Setup (once), in Cloudflare → Workers & Pages → apartment3d → Settings → Variables and Secrets, add as *Secret*:
+
+| Name | Value |
+|---|---|
+| `ADMIN_PASSWORD` | password for the admin page (required) |
+| `TELEGRAM_BOT_TOKEN` | token from @BotFather (optional) |
+| `TELEGRAM_CHAT_ID` | chat id of the group that gets requests (optional) |
+
+Local development with the backend: put `ADMIN_PASSWORD=...` in `.dev.vars`, then `npm run dev:api` (builds the site and runs the Worker with a local database on http://localhost:8787). With plain `npm run dev` there is no backend and the sample statuses are shown.
+
 ## Хотхон (multi-building complex)
 
 The site opens on the whole complex: tap a building (in 3D, in the list or on the mini map in the corner) to explore it; the rest of the complex stays visible around it. The sample complex follows the site scheme: buildings 1–4 are stepped (two 16 × 14 m sections each), 5 and 6 are 28 × 14 m blocks, and area 7 is the shared courtyard.
@@ -129,7 +150,8 @@ Units are placed on the floor plate with `{ x, y, rot: 0 | 180 }`; 180 mirrors a
 - [x] Deep links and printable QR brochure cards
 - [x] Multi-building complex (хотхон) with site view and mini map
 - [ ] Landscaping of the courtyard: playground, fountain, parking, trees
-- [ ] Mortgage calculator, lead form wired to a backend, sales analytics
+- [x] Booking requests, admin page for statuses and prices, Telegram notifications
+- [ ] Mortgage calculator, sales analytics
 - [x] Mongolian / English language switch (Mongolian default)
 - [x] Faster first load: 3D engine loads after the page; lighter settings on phones
 - [x] Automatic furniture for imported rooms; warm lights inside at night

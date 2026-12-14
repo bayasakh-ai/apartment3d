@@ -10,6 +10,10 @@ type State = {
   view: View
   buildingId: string
   hoverBuilding: string | null
+  /** true once live statuses/prices came from the backend */
+  live: boolean
+  /** bumps whenever live data changes, so views re-render */
+  dataVersion: number
   floor: number | null
   unitId: string | null
   roomId: string | null
@@ -53,6 +57,8 @@ export const useStore = create<State>((set, get) => ({
   view: MULTI ? 'site' : 'building',
   buildingId: BUILDINGS[0].id,
   hoverBuilding: null,
+  live: false,
+  dataVersion: 0,
   floor: null,
   unitId: null,
   roomId: null,

@@ -61,7 +61,7 @@ let started = false
 export function startRouting() {
   if (started) return
   started = true
-  const isViewer = () => !/^#\/(import|editor|qr)/.test(window.location.hash)
+  const isViewer = () => !/^#\/(import|editor|qr|admin)/.test(window.location.hash)
   if (isViewer()) routeFromHash()
   // keep the address bar in sync so any view can be shared
   useStore.subscribe((st, prev) => {

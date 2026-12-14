@@ -2,9 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "apartment3d",
   "compatibility_date": "2026-12-14",
-  // Static site only: Vite builds into dist/, Cloudflare serves it from the edge.
+  // API (bookings, statuses, prices, admin) runs in the Worker; everything else is the static site.
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // D1 database. No id needed: Wrangler creates it on the first deploy (automatic provisioning).
+  "d1_databases": [{ "binding": "DB", "database_name": "apartment3d" }],
+  "observability": { "enabled": true }
 }

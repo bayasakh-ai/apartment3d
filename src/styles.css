@@ -154,3 +154,7 @@ h3 { margin: 18px 0 8px; font-size: 13px; font-weight: 500; color: var(--muted);
   .site-badge b { font-size: 16px; }
   .site-badge small { display: none; }
 }
+
+.form textarea { padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0f1114; color: var(--text); font: inherit; resize: vertical; }
+.form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.err { color: #ff9b8a; font-size: 13px; margin: 0; }

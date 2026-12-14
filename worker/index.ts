@@ -1,0 +1,221 @@
+/// <reference types="@cloudflare/workers-types" />
+// Backend for the apartment viewer: booking requests (leads), live apartment statuses and prices,
+// and a password-protected admin API. Everything else is served from the static site (env.ASSETS).
+
+export interface Env {
+  ASSETS: Fetcher
+  DB: D1Database
+  /** secret: password for the admin page */
+  ADMIN_PASSWORD?: string
+  /** secrets (optional): Telegram bot that gets a message for every new request */
+  TELEGRAM_BOT_TOKEN?: string
+  TELEGRAM_CHAT_ID?: string
+}
+
+const UNIT_STATUSES = ['available', 'reserved', 'sold'] as const
+const LEAD_STATUSES = ['new', 'contacted', 'viewing', 'won', 'lost'] as const
+
+// ---------- helpers ----------
+const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } })
+const bad = (msg: string, status = 400) => json({ error: msg }, status)
+
+const enc = new TextEncoder()
+function b64url(buf: ArrayBuffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+async function hmac(secret: string, data: string) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(data)))
+}
+async function sha256(data: string) {
+  return b64url(await crypto.subtle.digest('SHA-256', enc.encode(data)))
+}
+/** compare without leaking timing */
+function same(a: string, b: string) {
+  if (a.length !== b.length) return false
+  let r = 0
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return r === 0
+}
+
+const TOKEN_HOURS = 12
+async function makeToken(env: Env) {
+  const exp = Date.now() + TOKEN_HOURS * 3600_000
+  return `${exp}.${await hmac(`${env.ADMIN_PASSWORD}:apt3d-admin`, String(exp))}`
+}
+async function isAdmin(req: Request, env: Env) {
+  if (!env.ADMIN_PASSWORD) return false
+  const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
+  const [exp, sig] = token.split('.')
+  if (!exp || !sig || Number(exp) < Date.now()) return false
+  return same(sig, await hmac(`${env.ADMIN_PASSWORD}:apt3d-admin`, exp))
+}
+
+// ---------- database ----------
+let schemaReady = false
+async function ensureSchema(db: D1Database) {
+  if (schemaReady) return
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS units (
+      building TEXT NOT NULL, unit TEXT NOT NULL,
+      status TEXT, price_per_m2 INTEGER, price INTEGER, note TEXT,
+      updated_at TEXT NOT NULL, PRIMARY KEY (building, unit))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS leads (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL,
+      name TEXT NOT NULL, phone TEXT NOT NULL, building TEXT, unit TEXT, message TEXT,
+      status TEXT NOT NULL DEFAULT 'new', note TEXT, page TEXT, ip_hash TEXT)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS leads_created ON leads (created_at)`),
+  ])
+  schemaReady = true
+}
+
+type UnitRow = { building: string; unit: string; status: string | null; price_per_m2: number | null; price: number | null; note: string | null; updated_at: string }
+
+async function listUnits(db: D1Database) {
+  const { results } = await db.prepare('SELECT * FROM units').all<UnitRow>()
+  return results.map((r) => ({ b: r.building, u: r.unit, status: r.status, pricePerM2: r.price_per_m2, price: r.price, note: r.note, updatedAt: r.updated_at }))
+}
+
+// ---------- telegram ----------
+async function notifyTelegram(env: Env, text: string) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return
+  try {
+    await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }),
+    })
+  } catch {
+    /* a failed notification must never lose the lead: it is already saved */
+  }
+}
+
+// ---------- routes ----------
+async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
+  const path = url.pathname.replace(/\/+$/, '')
+  const method = req.method
+
+  if (path === '/api/health') {
+    let db = false
+    try {
+      await ensureSchema(env.DB)
+      db = true
+    } catch {
+      db = false
+    }
+    return json({ ok: true, db, admin: !!env.ADMIN_PASSWORD, telegram: !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) })
+  }
+
+  await ensureSchema(env.DB)
+
+  // public: live statuses and prices (never cached, so admin changes show at once)
+  if (path === '/api/units' && method === 'GET') {
+    return json({ units: await listUnits(env.DB) })
+  }
+
+  // public: booking request
+  if (path === '/api/leads' && method === 'POST') {
+    let body: Record<string, unknown>
+    try {
+      body = await req.json()
+    } catch {
+      return bad('invalid json')
+    }
+    if (typeof body.website === 'string' && body.website.trim()) return json({ ok: true }) // honeypot: bots fill hidden fields
+    const name = String(body.name ?? '').trim().slice(0, 80)
+    const phone = String(body.phone ?? '').trim().slice(0, 30)
+    const message = String(body.message ?? '').trim().slice(0, 600)
+    const building = String(body.building ?? '').slice(0, 20)
+    const unit = String(body.unit ?? '').slice(0, 20)
+    const page = String(body.page ?? '').slice(0, 300)
+    if (!name) return bad('name required')
+    if (!/^[+\d][\d\s-]{5,}$/.test(phone)) return bad('phone invalid')
+
+    const ip = req.headers.get('cf-connecting-ip') ?? ''
+    const ipHash = ip ? (await sha256(`apt3d:${ip}`)).slice(0, 16) : null
+    if (ipHash) {
+      const since = new Date(Date.now() - 10 * 60_000).toISOString()
+      const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE ip_hash = ? AND created_at > ?').bind(ipHash, since).first<{ n: number }>()
+      if ((recent?.n ?? 0) >= 5) return bad('too many requests, try again later', 429)
+    }
+    const now = new Date().toISOString()
+    const res = await env.DB.prepare('INSERT INTO leads (created_at, name, phone, building, unit, message, page, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(now, name, phone, building || null, unit || null, message || null, page || null, ipHash)
+      .run()
+    const where = unit ? `${building ? `${building}-р байр, ` : ''}${unit} тоот` : 'ерөнхий'
+    ctx.waitUntil(notifyTelegram(env, `🏠 Шинэ хүсэлт: ${where}\n👤 ${name}\n📞 ${phone}${message ? `\n💬 ${message}` : ''}${page ? `\n🔗 ${page}` : ''}`))
+    return json({ ok: true, id: res.meta.last_row_id })
+  }
+
+  // ---------- admin ----------
+  if (path === '/api/admin/login' && method === 'POST') {
+    if (!env.ADMIN_PASSWORD) return bad('admin password is not set on the server', 503)
+    const body = (await req.json().catch(() => ({}))) as { password?: string }
+    await new Promise((r) => setTimeout(r, 300)) // slow down guessing
+    if (!same(String(body.password ?? ''), env.ADMIN_PASSWORD)) return bad('wrong password', 401)
+    return json({ token: await makeToken(env), hours: TOKEN_HOURS })
+  }
+
+  if (path.startsWith('/api/admin/')) {
+    if (!(await isAdmin(req, env))) return bad('unauthorized', 401)
+
+    if (path === '/api/admin/leads' && method === 'GET') {
+      const { results } = await env.DB.prepare('SELECT id, created_at, name, phone, building, unit, message, status, note, page FROM leads ORDER BY id DESC LIMIT 1000').all()
+      return json({ leads: results })
+    }
+    const m = path.match(/^\/api\/admin\/leads\/(\d+)$/)
+    if (m && method === 'PATCH') {
+      const body = (await req.json().catch(() => ({}))) as { status?: string; note?: string }
+      if (body.status !== undefined && !LEAD_STATUSES.includes(body.status as (typeof LEAD_STATUSES)[number])) return bad('bad status')
+      await env.DB.prepare('UPDATE leads SET status = COALESCE(?, status), note = COALESCE(?, note) WHERE id = ?')
+        .bind(body.status ?? null, body.note === undefined ? null : String(body.note).slice(0, 1000), Number(m[1]))
+        .run()
+      return json({ ok: true })
+    }
+    if (m && method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(Number(m[1])).run()
+      return json({ ok: true })
+    }
+
+    if (path === '/api/admin/units' && method === 'GET') return json({ units: await listUnits(env.DB) })
+    if (path === '/api/admin/units' && method === 'PUT') {
+      const body = (await req.json().catch(() => ({}))) as { items?: { b: string; u: string; status?: string | null; pricePerM2?: number | null; price?: number | null; note?: string | null }[] }
+      const items = (body.items ?? []).slice(0, 5000)
+      const now = new Date().toISOString()
+      const stmts: D1PreparedStatement[] = []
+      for (const it of items) {
+        if (!it.b || !it.u) continue
+        const status = it.status && UNIT_STATUSES.includes(it.status as (typeof UNIT_STATUSES)[number]) ? it.status : null
+        const ppm = typeof it.pricePerM2 === 'number' && it.pricePerM2 > 0 ? Math.round(it.pricePerM2) : null
+        const price = typeof it.price === 'number' && it.price > 0 ? Math.round(it.price) : null
+        stmts.push(
+          env.DB.prepare(
+            `INSERT INTO units (building, unit, status, price_per_m2, price, note, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT (building, unit) DO UPDATE SET status = excluded.status, price_per_m2 = excluded.price_per_m2,
+             price = excluded.price, note = excluded.note, updated_at = excluded.updated_at`,
+          ).bind(String(it.b).slice(0, 20), String(it.u).slice(0, 20), status, ppm, price, it.note ? String(it.note).slice(0, 500) : null, now),
+        )
+      }
+      for (let i = 0; i < stmts.length; i += 100) await env.DB.batch(stmts.slice(i, i + 100))
+      return json({ ok: true, saved: stmts.length })
+    }
+  }
+
+  return bad('not found', 404)
+}
+
+export default {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(req.url)
+    if (url.pathname.startsWith('/api/')) {
+      try {
+        return await api(req, env, ctx, url)
+      } catch (e) {
+        console.error(e)
+        return bad('server error', 500)
+      }
+    }
+    return env.ASSETS.fetch(req)
+  },
+} satisfies ExportedHandler<Env>

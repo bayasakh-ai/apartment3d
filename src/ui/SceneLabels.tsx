@@ -15,6 +15,7 @@ export function SceneLabels() {
   const nm = useName()
   const b = useBuilding()
   const view = useStore((s) => s.view)
+  useStore((s) => s.dataVersion) // re-render when live statuses/prices arrive
   const floor = useStore((s) => s.floor)
   const unitId = useStore((s) => s.unitId)
   const roomsFilter = useStore((s) => s.roomsFilter)

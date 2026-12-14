@@ -18,10 +18,12 @@ const D = {
   name: { mn: 'Нэр', en: 'Name' },
   phone: { mn: 'Утасны дугаар', en: 'Phone' },
   send: { mn: 'Илгээх', en: 'Send request' },
-  sent: {
-    mn: '{n} тоотод бүртгүүллээ. Борлуулалтын ажилтан тантай холбогдоно. (Туршилт: одоогоор юу ч илгээгдээгүй)',
-    en: 'Request sent for unit {n}. The sales team will call you. (Demo: nothing is sent yet)',
-  },
+  sent: { mn: 'Баярлалаа! {n} тоотын хүсэлтийг хүлээн авлаа. Борлуулалтын ажилтан удахгүй холбогдоно.', en: 'Thank you! Your request for unit {n} was received. The sales team will call you soon.' },
+  messageOpt: { mn: 'Тайлбар, тохиромжтой цаг (заавал биш)', en: 'Message or a good time to call (optional)' },
+  sending: { mn: 'Илгээж байна…', en: 'Sending…' },
+  errInvalid: { mn: 'Нэр болон утасны дугаараа шалгана уу.', en: 'Please check your name and phone number.' },
+  errRate: { mn: 'Хэт олон хүсэлт илгээлээ. Түр хүлээгээд дахин оролдоно уу.', en: 'Too many requests. Please wait a few minutes and try again.' },
+  errOffline: { mn: 'Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.', en: 'Could not send. Check your connection and try again.' },
   soldOut: { mn: 'Энэ байр зарагдсан.', en: 'This unit is sold.' },
   lookAround: {
     mn: 'Чирж эргэн тойрноо харна уу. Цаг, улирлыг сольж нарны гэрлийг харна уу.',

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BUILDINGS, COMPLEX, MULTI, PUBLISHED, SOURCE, STATUS_COLOR, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
+import { sendLead } from '../data/live'
 import { useName, useT } from '../i18n'
 import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
 import { useBuilding, useStore } from '../store'
@@ -202,27 +203,42 @@ function FloorPanel() {
 function BookViewing({ unit }: { unit: Unit }) {
   const t = useT()
   const [open, setOpen] = useState(false)
-  const [sent, setSent] = useState(false)
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'invalid' | 'rate' | 'offline'>('idle')
   if (unit.status === 'sold') return <p className="muted">{t('soldOut')}</p>
-  if (sent) return <p className="ok">{t('sent', { n: unit.id })}</p>
+  if (state === 'sent') return <p className="ok">{t('sent', { n: unit.id })}</p>
   if (!open)
     return (
       <button className="primary" onClick={() => setOpen(true)}>
         {t('bookViewing')}
       </button>
     )
+  const err = state === 'invalid' ? t('errInvalid') : state === 'rate' ? t('errRate') : state === 'offline' ? t('errOffline') : null
   return (
     <form
       className="form"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault()
-        setSent(true)
+        const f = new FormData(e.currentTarget)
+        setState('sending')
+        const res = await sendLead({
+          name: String(f.get('name') ?? ''),
+          phone: String(f.get('phone') ?? ''),
+          message: String(f.get('message') ?? ''),
+          website: String(f.get('website') ?? ''),
+          building: unit.buildingId,
+          unit: unit.id,
+        })
+        setState(res ?? 'sent')
       }}
     >
-      <input required placeholder={t('name')} />
-      <input required placeholder={t('phone')} inputMode="tel" />
-      <button className="primary" type="submit">
-        {t('send')}
+      <input name="name" required maxLength={80} placeholder={t('name')} autoComplete="name" />
+      <input name="phone" required maxLength={30} placeholder={t('phone')} inputMode="tel" autoComplete="tel" pattern="[+0-9][0-9 \-]{5,}" />
+      <textarea name="message" maxLength={600} rows={2} placeholder={t('messageOpt')} />
+      {/* hidden from people; bots fill it in */}
+      <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
+      {err && <p className="err">{err}</p>}
+      <button className="primary" type="submit" disabled={state === 'sending'}>
+        {state === 'sending' ? t('sending') : t('send')}
       </button>
     </form>
   )
@@ -307,6 +323,7 @@ function RoomPanel() {
 
 export function Panel() {
   const view = useStore((s) => s.view)
+  useStore((s) => s.dataVersion) // re-render when live statuses/prices arrive
   return (
     <aside className="panel">
       {view === 'site' && <SitePanel />}

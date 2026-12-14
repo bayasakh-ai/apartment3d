@@ -10,6 +10,7 @@ import { TopBar } from './ui/TopBar'
 const Scene = lazy(() => import('./scene/Scene'))
 const ImportPage = lazy(() => import('./import/ImportPage').then((m) => ({ default: m.ImportPage })))
 const QrPage = lazy(() => import('./qr/QrPage').then((m) => ({ default: m.QrPage })))
+const AdminPage = lazy(() => import('./admin/AdminPage').then((m) => ({ default: m.AdminPage })))
 const Editor = lazy(() => import('./editor/Editor').then((m) => ({ default: m.Editor })))
 
 function useHash() {
@@ -25,6 +26,12 @@ function useHash() {
 export default function App() {
   const hash = useHash()
   const t = useT()
+  if (hash.startsWith('#/admin'))
+    return (
+      <Suspense fallback={null}>
+        <AdminPage />
+      </Suspense>
+    )
   if (hash.startsWith('#/qr'))
     return (
       <Suspense fallback={null}>

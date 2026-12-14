@@ -1,0 +1,79 @@
+// Admin API client. The token is kept in this browser only and expires after 12 hours.
+const KEY = 'apt3d-admin-token'
+
+export function getToken(): string | null {
+  try {
+    const t = localStorage.getItem(KEY)
+    if (!t) return null
+    if (Number(t.split('.')[0]) < Date.now()) {
+      localStorage.removeItem(KEY)
+      return null
+    }
+    return t
+  } catch {
+    return null
+  }
+}
+export function logout() {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    /* ignore */
+  }
+}
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getToken()
+  const r = await fetch(path, {
+    ...init,
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(init.headers ?? {}) },
+  })
+  const isJson = (r.headers.get('content-type') ?? '').includes('json')
+  const body = isJson ? await r.json() : null
+  if (!r.ok || !isJson) throw new ApiError(r.status, (body as { error?: string } | null)?.error ?? `HTTP ${r.status}`)
+  return body as T
+}
+
+export async function login(password: string) {
+  const { token } = await call<{ token: string }>('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) })
+  try {
+    localStorage.setItem(KEY, token)
+  } catch {
+    /* ignore */
+  }
+}
+
+export type Lead = {
+  id: number
+  created_at: string
+  name: string
+  phone: string
+  building: string | null
+  unit: string | null
+  message: string | null
+  status: LeadStatus
+  note: string | null
+  page: string | null
+}
+export const LEAD_STATUSES = ['new', 'contacted', 'viewing', 'won', 'lost'] as const
+export type LeadStatus = (typeof LEAD_STATUSES)[number]
+
+export const getLeads = () => call<{ leads: Lead[] }>('/api/admin/leads').then((r) => r.leads)
+export const patchLead = (id: number, patch: { status?: LeadStatus; note?: string }) => call(`/api/admin/leads/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
+export const deleteLead = (id: number) => call(`/api/admin/leads/${id}`, { method: 'DELETE' })
+
+export type UnitRow = { b: string; u: string; status: 'available' | 'reserved' | 'sold' | null; pricePerM2: number | null; price: number | null; note: string | null }
+export const getUnits = () => call<{ units: UnitRow[] }>('/api/admin/units').then((r) => r.units)
+export const putUnits = (items: UnitRow[]) => call<{ saved: number }>('/api/admin/units', { method: 'PUT', body: JSON.stringify({ items }) })
+
+export type Health = { ok: boolean; db: boolean; admin: boolean; telegram: boolean }
+export const getHealth = () => call<Health>('/api/health')

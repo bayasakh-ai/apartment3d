@@ -40,6 +40,7 @@ function RoomFloor({ b, room, units }: { b: BuildingData; room: PlanRoom; units:
   const view = useStore((s) => s.view)
   const selectedId = useStore((s) => s.unitId)
   const hoverUnit = useStore((s) => s.hoverUnit)
+  useStore((s) => s.dataVersion) // re-render when live statuses/prices arrive
   const roomsFilter = useStore((s) => s.roomsFilter)
   const { goUnit, goRoom, setHoverUnit } = useStore.getState()
 
