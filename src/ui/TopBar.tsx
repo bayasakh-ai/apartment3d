@@ -1,22 +1,26 @@
-import { SPEC, STATUS_COLOR, findUnit } from '../data/building'
+import { COMPLEX, MULTI, STATUS_COLOR } from '../data/building'
 import { useName, useT } from '../i18n'
-import { useStore } from '../store'
+import { useBuilding, useStore } from '../store'
 
 export function TopBar() {
   const s = useStore()
   const t = useT()
   const nm = useName()
-  const unit = findUnit(s.unitId)
+  const b = useBuilding()
+  const unit = b.findUnit(s.unitId)
   const room = unit?.rooms.find((r) => r.id === s.roomId)
 
-  const crumbs: { label: string; go?: () => void }[] = [{ label: SPEC.name, go: s.view !== 'building' ? s.goBuilding : undefined }]
+  const crumbs: { label: string; go?: () => void }[] = MULTI
+    ? [{ label: COMPLEX.name, go: s.view !== 'site' ? s.goSite : undefined }]
+    : [{ label: COMPLEX.name, go: s.view !== 'building' ? () => s.goBuilding() : undefined }]
+  if (MULTI && s.view !== 'site') crumbs.push({ label: t('buildingN', { n: b.label }), go: s.view !== 'building' ? () => s.goBuilding() : undefined })
   if (s.floor !== null) crumbs.push({ label: t('floorN', { n: s.floor }), go: s.view !== 'floor' ? () => s.goFloor(s.floor!) : undefined })
   if (unit) crumbs.push({ label: t('unitN', { n: unit.id }), go: s.view === 'room' ? () => s.goUnit(unit.id, unit.floor) : undefined })
   if (room) crumbs.push({ label: nm(room.name) })
 
   return (
     <header className="topbar">
-      {s.view !== 'building' && (
+      {s.view !== (MULTI ? 'site' : 'building') && (
         <button className="back" onClick={s.back} aria-label={t('back')}>
           ←
         </button>

@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { SPEC } from '../data/building'
+import { NORTH_ANGLE } from '../data/building'
 import { solarPosition, utcFor, type Season } from './solar'
 
 export type { Season }
@@ -10,7 +10,7 @@ export function sunState(hour: number, season: Season) {
   const el = Math.max(elDeg, -12) * RAD
   const az = azDeg * RAD
   // north on the drawing, rotated clockwise by northAngle from "up"
-  const theta = (SPEC.northAngle ?? 0) * RAD
+  const theta = NORTH_ANGLE * RAD
   const north = { x: Math.sin(theta), z: -Math.cos(theta) }
   const east = { x: Math.cos(theta), z: Math.sin(theta) }
   const hx = Math.cos(az) * north.x + Math.sin(az) * east.x

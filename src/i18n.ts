@@ -50,6 +50,12 @@ const D = {
   concrete: { mn: 'Бетон', en: 'Concrete' },
   balconies: { mn: 'Тагт', en: 'Balconies' },
   qrLink: { mn: 'Брошюрт QR код →', en: 'QR codes for brochures →' },
+  floorsN: { mn: '{n} давхар', en: '{n} floors' },
+  buildingN: { mn: '{n}-р байр', en: 'Building {n}' },
+  chooseBuilding: { mn: 'Байр сонгох', en: 'Choose a building' },
+  complexTitle: { mn: 'Хотхон', en: 'Complex' },
+  unitsCount: { mn: '{n} айл', en: '{n} apartments' },
+  courtyard: { mn: 'Хүүхдийн тоглоомын талбай, ногоон байгууламж (удахгүй)', en: 'Courtyard: playground and landscaping (coming soon)' },
   loading: { mn: '3D загварыг ачаалж байна…', en: 'Loading the 3D model…' },
 } as const
 

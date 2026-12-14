@@ -34,9 +34,15 @@ The site is static and deploys as a Cloudflare Worker with static assets (`wrang
 
 Imports are saved in your own browser only. To show a building to everyone: on the import page click **Download building JSON**, put the file in `src/data/published/`, commit and push. The first file there (by name) becomes the default building on the site; the sample stays available as a switch.
 
+## Хотхон (multi-building complex)
+
+The site opens on the whole complex: tap a building (in 3D, in the list or on the mini map in the corner) to explore it; the rest of the complex stays visible around it. The sample complex follows the site scheme: buildings 1–4 are stepped (two 16 × 14 m sections each), 5 and 6 are 28 × 14 m blocks, and area 7 is the shared courtyard.
+
+A complex is a `ComplexSpec` (`src/plan/types.ts`): buildings with their own plan, number of floors and position on the site, plus the courtyard area. `src/data/sample.ts` shows how to build one, including `mergePlans` for stepped buildings made of sections. A published JSON can be a single building or a complex.
+
 ## Links and QR codes for brochures
 
-Every view has its own link: `#/floor/7`, `#/unit/703`, `#/unit/703/room/<id>`; the address bar follows along, so any view can be shared.
+Every view has its own link: `#/b/3` (building 3), `#/b/3/floor/7`, `#/b/3/unit/703`, `#/b/3/unit/703/room/<id>` (older `#/unit/703` links open the first building); the address bar follows along, so any view can be shared.
 
 `#/qr` (link at the bottom of the floor list) makes printable cards: the 2D plan with the apartment highlighted, its rooms and areas, and a QR code that opens that apartment in 3D. Choose one card per apartment or per floor, pick floors, optionally show prices, then **Print** (two cards per A4 page) or download each QR as SVG/PNG for the designer.
 
@@ -121,6 +127,8 @@ Units are placed on the floor plate with `{ x, y, rot: 0 | 180 }`; 180 mirrors a
 - [ ] Finish packages and furniture options with prices
 - [x] Facade styles, window frames, balconies
 - [x] Deep links and printable QR brochure cards
+- [x] Multi-building complex (хотхон) with site view and mini map
+- [ ] Landscaping of the courtyard: playground, fountain, parking, trees
 - [ ] Mortgage calculator, lead form wired to a backend, sales analytics
 - [x] Mongolian / English language switch (Mongolian default)
 - [x] Faster first load: 3D engine loads after the page; lighter settings on phones

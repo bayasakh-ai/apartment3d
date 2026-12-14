@@ -1,10 +1,11 @@
-import { BOUNDS, PLAN, SPEC, type Unit } from '../data/building'
+import { NORTH_ANGLE, type BuildingData, type Unit } from '../data/building'
 import { localName, type Lang } from '../i18n'
 import type { R } from '../plan/types'
 
 const UNIT_TINTS = ['#f3d9b1', '#cfe3f3', '#d7ecd2', '#ecd6ec', '#f6e7b0', '#cdeeee', '#f5d3d3', '#e3e3c8']
 
 type Props = {
+  b: BuildingData
   /** highlight one apartment (its rooms get names); others are drawn light */
   highlight?: Unit | null
   /** label every apartment with its unit number on this floor */
@@ -18,11 +19,13 @@ const rect = (r: R, key: string | number, fill: string, stroke?: string) => (
 )
 
 /** Clean 2D floor plan in metres (SVG), for brochures and the QR cards. */
-export function PlanSvg({ highlight, floorUnits, lang, className }: Props) {
+export function PlanSvg({ b, highlight, floorUnits, lang, className }: Props) {
+  const BOUNDS = b.bounds
+  const PLAN = b.plan
   const pad = 1.2
   const vb = `${BOUNDS.x0 - pad} ${BOUNDS.y0 - pad} ${BOUNDS.x1 - BOUNDS.x0 + pad * 2} ${BOUNDS.y1 - BOUNDS.y0 + pad * 2}`
   const slots = PLAN.units.map((u) => u.slot)
-  const north = SPEC.northAngle ?? 0
+  const north = NORTH_ANGLE
   const size = Math.max(BOUNDS.x1 - BOUNDS.x0, BOUNDS.y1 - BOUNDS.y0)
   const fs = size / 55 // font size in metres, scales with the plan
 

@@ -47,3 +47,13 @@ export type BuildingSpec = {
   facade?: { style: FacadeStyle; color: string; balconies?: boolean }
   plan: Plan
 }
+
+/** A хотхон: several buildings placed on one site (metres, y down like the drawings). */
+export type ComplexBuilding = { id: string; label: string; spec: BuildingSpec; x: number; y: number } // plan origin on the site
+export type ComplexSpec = {
+  name: string
+  address: string
+  northAngle?: number
+  buildings: ComplexBuilding[]
+  courtyard?: R[]
+}

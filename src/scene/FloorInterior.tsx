@@ -1,12 +1,10 @@
-import { Html } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
 import { Color, MeshStandardMaterial } from 'three'
-import { FLOORS, PLAN, SPEC, STATUS_COLOR, floorBaseY, toWorld, type Unit } from '../data/building'
+import { STATUS_COLOR, type BuildingData, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
-import { useName, useT } from '../i18n'
-import { useStore } from '../store'
+import { useBuilding, useStore } from '../store'
 import { sunState } from './sun'
-import { GEO, roomFloorGeometry } from './geoms'
+import { geoOf, roomFloorGeometry } from './geoms'
 
 const ROOM_FLOOR: Record<RoomKind, string> = {
   living: '#c39a70',
@@ -38,7 +36,7 @@ const railGlassMat = new MeshStandardMaterial({ color: '#cfe6f2', roughness: 0.0
 
 const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 6 // ignore clicks that were really drags
 
-function RoomFloor({ room, units }: { room: PlanRoom; units: Unit[] }) {
+function RoomFloor({ b, room, units }: { b: BuildingData; room: PlanRoom; units: Unit[] }) {
   const view = useStore((s) => s.view)
   const selectedId = useStore((s) => s.unitId)
   const hoverUnit = useStore((s) => s.hoverUnit)
@@ -60,7 +58,7 @@ function RoomFloor({ room, units }: { room: PlanRoom; units: Unit[] }) {
 
   return (
     <mesh
-      geometry={roomFloorGeometry(room.id)}
+      geometry={roomFloorGeometry(b, room.id)}
       receiveShadow
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -81,7 +79,7 @@ function RoomFloor({ room, units }: { room: PlanRoom; units: Unit[] }) {
 }
 
 /** Warm ceiling lights in the selected apartment once it gets dark outside. */
-function NightLights({ unit }: { unit: Unit }) {
+function NightLights({ b, unit }: { b: BuildingData; unit: Unit }) {
   const hour = useStore((s) => s.hour)
   const season = useStore((s) => s.season)
   const night = sunState(hour, season).night
@@ -92,15 +90,15 @@ function NightLights({ unit }: { unit: Unit }) {
         .filter((r) => r.kind !== 'corridor')
         .slice(0, 8)
         .map((r) => {
-          const [x, z] = toWorld(r.cx, r.cy)
-          return <pointLight key={r.id} position={[x, SPEC.wallHeight - 0.35, z]} color="#ffd29a" intensity={night * Math.min(14, 3 + r.area * 0.6)} distance={9} decay={2} />
+          const [x, z] = b.toWorld(r.cx, r.cy)
+          return <pointLight key={r.id} position={[x, b.spec.wallHeight - 0.35, z]} color="#ffd29a" intensity={night * Math.min(14, 3 + r.area * 0.6)} distance={9} decay={2} />
         })}
     </>
   )
 }
 
-function Furniture({ f }: { f: PlanFurniture }) {
-  const [x, z] = toWorld((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2)
+function Furniture({ b, f }: { b: BuildingData; f: PlanFurniture }) {
+  const [x, z] = b.toWorld((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2)
   return (
     <mesh position={[x, 0.05 + f.h / 2, z]} castShadow receiveShadow>
       <boxGeometry args={[f.x1 - f.x0, f.h, f.y1 - f.y0]} />
@@ -113,19 +111,17 @@ export function FloorInterior() {
   const floor = useStore((s) => s.floor)
   const view = useStore((s) => s.view)
   const unitId = useStore((s) => s.unitId)
-  const roomsFilter = useStore((s) => s.roomsFilter)
-  const { goUnit, goRoom } = useStore.getState()
-  const t = useT()
-  const nm = useName()
-  if (floor === null || view === 'building') return null
+  const b = useBuilding()
+  if (floor === null || view === 'building' || view === 'site') return null
 
-  const units = FLOORS.find((f) => f.number === floor)?.units ?? []
+  const GEO = geoOf(b)
+  const units = b.floors.find((f) => f.number === floor)?.units ?? []
   const selected = units.find((u) => u.id === unitId)
   const full = view === 'unit' || view === 'room'
   const balconies = useStore.getState().balconies && units.length > 0
 
   return (
-    <group position-y={floorBaseY(floor)}>
+    <group position-y={b.floorBaseY(floor)}>
       <mesh geometry={GEO.slab} material={slabMat} receiveShadow />
       <mesh geometry={full ? GEO.wallsFull : GEO.wallsCut} material={wallMat} castShadow receiveShadow />
       <mesh geometry={full ? GEO.glassFull : GEO.glassCut} material={glassMat} />
@@ -137,48 +133,19 @@ export function FloorInterior() {
           <mesh geometry={GEO.balconyGlass} material={railGlassMat} />
         </>
       )}
-      {PLAN.rooms.map((r) => (
-        <RoomFloor key={r.id} room={r} units={units} />
+      {b.plan.rooms.map((r) => (
+        <RoomFloor key={r.id} b={b} room={r} units={units} />
       ))}
 
       {selected &&
-        PLAN.furniture
+        b.plan.furniture
           .filter((f) => selected.rooms.some((r) => r.id === f.room))
-          .map((f, i) => <Furniture key={i} f={f} />)}
+          .map((f, i) => <Furniture key={i} b={b} f={f} />)}
 
-      {selected && full && <NightLights unit={selected} />}
+      {selected && full && <NightLights b={b} unit={selected} />}
 
-      {view === 'room' && <mesh geometry={GEO.slab} material={ceilingMat} position-y={SPEC.wallHeight + 0.2} castShadow />}
+      {view === 'room' && <mesh geometry={GEO.slab} material={ceilingMat} position-y={b.spec.wallHeight + 0.2} castShadow />}
 
-      {view === 'floor' &&
-        units
-          .filter((u) => roomsFilter === null || u.roomCount === roomsFilter)
-          .map((u) => {
-            const [x, z] = toWorld(u.cx, u.cy)
-            return (
-              <Html key={u.id} position={[x, 2.2, z]} center zIndexRange={[10, 0]}>
-                <button className={`unit-badge ${u.status}`} onClick={() => goUnit(u.id, u.floor)}>
-                  {u.id}
-                  <small>
-                    {t('rooms', { n: u.roomCount })} · {u.area} м²
-                  </small>
-                </button>
-              </Html>
-            )
-          })}
-
-      {view === 'unit' &&
-        selected?.rooms.map((r) => {
-          const [x, z] = toWorld(r.cx, r.cy)
-          return (
-            <Html key={r.id} position={[x, 1.2, z]} center zIndexRange={[10, 0]}>
-              <button className="room-label" onClick={() => goRoom(r.id)}>
-                {nm(r.name)}
-                <small>{r.area.toFixed(1)} м²</small>
-              </button>
-            </Html>
-          )
-        })}
     </group>
   )
 }

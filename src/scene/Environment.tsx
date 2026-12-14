@@ -1,7 +1,7 @@
 import { Environment as EnvMap, Lightformer, Sky } from '@react-three/drei'
 import { useMemo } from 'react'
 import { Color } from 'three'
-import { BOUNDS, SIZE } from '../data/building'
+import { COMPLEX, SITE, SITE_SIZE, siteToWorld } from '../data/building'
 import { SHADOW_MAP } from '../device'
 import { useStore } from '../store'
 import { sunState } from './sun'
@@ -17,7 +17,10 @@ const NEIGHBOURS: [number, number, number, number, number][] = [
   [65, -55, 18, 18, 30],
 ]
 
-const SPREAD = Math.max(1, SIZE / 28) // keep neighbours clear of bigger buildings
+const SPREAD = Math.max(1, SITE_SIZE / 28) // keep neighbours clear of the site
+const SITE_W = SITE.x1 - SITE.x0
+const SITE_D = SITE.y1 - SITE.y0
+const SHADOW = SITE_SIZE * 0.75 + 15
 
 export function Environment() {
   const hour = useStore((s) => s.hour)
@@ -46,30 +49,40 @@ export function Environment() {
         shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
-        shadow-camera-left={-45}
-        shadow-camera-right={45}
-        shadow-camera-top={45}
-        shadow-camera-bottom={-45}
+        shadow-camera-left={-SHADOW}
+        shadow-camera-right={SHADOW}
+        shadow-camera-top={SHADOW}
+        shadow-camera-bottom={-SHADOW}
         shadow-camera-near={10}
-        shadow-camera-far={300}
+        shadow-camera-far={600}
       />
       {/* faint moonlight so night views stay readable */}
       <directionalLight position={[-40, 60, 30]} intensity={0.25 * sun.night} color="#9fb4ff" />
 
       {/* ground + plaza */}
       <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
-        <planeGeometry args={[600, 600]} />
+        <planeGeometry args={[1200, 1200]} />
         <meshStandardMaterial color="#8f9a79" roughness={1} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[BOUNDS.x1 - BOUNDS.x0 + 16, BOUNDS.y1 - BOUNDS.y0 + 16]} />
+        <planeGeometry args={[SITE_W + 16, SITE_D + 16]} />
         <meshStandardMaterial color="#c9c4ba" roughness={0.95} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, -(BOUNDS.y1 - BOUNDS.y0) / 2 - 12]} receiveShadow>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, SITE_D / 2 + 14]} receiveShadow>
         <planeGeometry args={[400, 9]} />
         <meshStandardMaterial color="#4a4d52" roughness={0.9} />
       </mesh>
 
+      {/* shared courtyard (area 7): lawn for now, landscaping comes later */}
+      {(COMPLEX.courtyard ?? []).map((r, i) => {
+        const [x, z] = siteToWorld((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
+        return (
+          <mesh key={`c${i}`} rotation-x={-Math.PI / 2} position={[x, 0.02 + i * 0.003, z]} receiveShadow>
+            <planeGeometry args={[r.x1 - r.x0, r.y1 - r.y0]} />
+            <meshStandardMaterial color="#7f9a62" roughness={1} />
+          </mesh>
+        )
+      })}
       {NEIGHBOURS.map(([x, z, w, d, h], i) => (
         <mesh key={i} position={[x * SPREAD, h / 2, z * SPREAD]} castShadow receiveShadow>
           <boxGeometry args={[w, h, d]} />

@@ -1,6 +1,7 @@
 import QRCode from 'qrcode'
 import { useEffect, useMemo, useState } from 'react'
-import { FLOORS, SOURCE, SPEC, formatMNT, type Unit } from '../data/building'
+import { BUILDINGS, COMPLEX, MULTI, SOURCE, formatMNT, type Unit } from '../data/building'
+import { floorLink, unitLink } from '../route'
 import { localName } from '../i18n'
 import { useStore } from '../store'
 import { PlanSvg } from '../ui/PlanSvg'
@@ -105,9 +106,12 @@ export function QrPage() {
   const [base, setBase] = useState(`${window.location.origin}${window.location.pathname}`)
   const [mode, setMode] = useState<Mode>('units')
   const [floorSel, setFloorSel] = useState<number | null>(null)
+  const [buildingId, setBuildingId] = useState(BUILDINGS[0].id)
+  const b = BUILDINGS.find((x) => x.id === buildingId) ?? BUILDINGS[0]
+  const bName = MULTI ? `${COMPLEX.name} · ${lang === 'mn' ? `${b.label}-р байр` : `Building ${b.label}`}` : COMPLEX.name
   const [showPrice, setShowPrice] = useState(false)
 
-  const floors = FLOORS.filter((fl) => fl.units.length)
+  const floors = b.floors.filter((fl) => fl.units.length)
   const selected = floorSel === null ? floors : floors.filter((fl) => fl.number === floorSel)
   const root = base.replace(/#.*$/, '').replace(/\/?$/, '/')
 
@@ -115,24 +119,24 @@ export function QrPage() {
     if (mode === 'floors')
       return selected.map((fl) => ({
         key: `f${fl.number}`,
-        url: `${root}#/floor/${fl.number}`,
-        title: `${SPEC.name} · ${f(tx.floor, fl.number)}`,
+        url: floorLink(root, b.id, fl.number),
+        title: `${bName} · ${f(tx.floor, fl.number)}`,
         sub: fl.units.map((u) => `${u.id}: ${f(tx.rooms, u.roomCount)} ${u.area} м²`).join(' · '),
-        plan: <PlanSvg floorUnits={fl.units} lang={lang} />,
-        file: `floor-${fl.number}-qr`,
+        plan: <PlanSvg b={b} floorUnits={fl.units} lang={lang} />,
+        file: `${MULTI ? `b${b.id}-` : ''}floor-${fl.number}-qr`,
       }))
     return selected.flatMap((fl) =>
       fl.units.map((u: Unit) => ({
         key: u.id,
-        url: `${root}#/unit/${u.id}`,
+        url: unitLink(root, b.id, u.id),
         title: `${f(tx.unit, u.id)} · ${f(tx.rooms, u.roomCount)} · ${u.area} м²`,
-        sub: `${SPEC.name} · ${f(tx.floor, u.floor)} · ${u.rooms.map((r) => `${localName(r.name, lang)} ${r.area.toFixed(1)} м²`).join(', ')}${showPrice ? ` · ${tx.price}: ${formatMNT(u.price)}` : ''}`,
-        plan: <PlanSvg highlight={u} lang={lang} />,
-        file: `unit-${u.id}-qr`,
+        sub: `${bName} · ${f(tx.floor, u.floor)} · ${u.rooms.map((r) => `${localName(r.name, lang)} ${r.area.toFixed(1)} м²`).join(', ')}${showPrice ? ` · ${tx.price}: ${formatMNT(u.price)}` : ''}`,
+        plan: <PlanSvg b={b} highlight={u} lang={lang} />,
+        file: `${MULTI ? `b${b.id}-` : ''}unit-${u.id}-qr`,
       })),
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, floorSel, root, lang, showPrice])
+  }, [mode, floorSel, root, lang, showPrice, buildingId])
 
   return (
     <div className="qr-page">
@@ -160,6 +164,24 @@ export function QrPage() {
             <option value="floors">{tx.floors}</option>
           </select>
         </label>
+        {MULTI && (
+          <label>
+            {lang === 'mn' ? 'Байр' : 'Building'}
+            <select
+              value={buildingId}
+              onChange={(e) => {
+                setBuildingId(e.target.value)
+                setFloorSel(null)
+              }}
+            >
+              {BUILDINGS.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {lang === 'mn' ? `${x.label}-р байр` : `Building ${x.label}`}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           {tx.which}
           <select value={floorSel ?? ''} onChange={(e) => setFloorSel(e.target.value ? +e.target.value : null)}>

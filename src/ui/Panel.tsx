@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { FLOORS, PUBLISHED, ROOM_COUNTS, SOURCE, SPEC, STATUS_COLOR, findUnit, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
+import { BUILDINGS, COMPLEX, MULTI, PUBLISHED, SOURCE, STATUS_COLOR, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
 import { useName, useT } from '../i18n'
 import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
-import { useStore } from '../store'
+import { useBuilding, useStore } from '../store'
 
 function StatusBadge({ s }: { s: UnitStatus }) {
   const t = useT()
@@ -17,7 +17,8 @@ function RoomsFilter() {
   const t = useT()
   const roomsFilter = useStore((s) => s.roomsFilter)
   const setRoomsFilter = useStore((s) => s.setRoomsFilter)
-  const opts: (number | null)[] = [null, ...ROOM_COUNTS]
+  const b = useBuilding()
+  const opts: (number | null)[] = [null, ...b.roomCounts]
   return (
     <div className="chips">
       {opts.map((o) => (
@@ -29,16 +30,56 @@ function RoomsFilter() {
   )
 }
 
+function SitePanel() {
+  const t = useT()
+  const hover = useStore((s) => s.hoverBuilding)
+  const { goBuilding, setHoverBuilding } = useStore.getState()
+  return (
+    <>
+      <p className="eyebrow">{COMPLEX.name}</p>
+      <h2>{t('chooseBuilding')}</h2>
+      <ul className="list">
+        {BUILDINGS.map((b) => {
+          const free = b.units.filter((u) => u.status === 'available').length
+          return (
+            <li key={b.id}>
+              <button
+                className={hover === b.id ? 'row hover' : 'row'}
+                onMouseEnter={() => setHoverBuilding(b.id)}
+                onMouseLeave={() => setHoverBuilding(null)}
+                onClick={() => goBuilding(b.id)}
+              >
+                <b>{t('buildingN', { n: b.label })}</b>
+                <span className="muted">
+                  {t('floorsN', { n: b.spec.floors })} · {t('unitsCount', { n: b.units.length })}
+                </span>
+                <span className={free ? 'badge' : 'badge none'} style={{ background: free ? STATUS_COLOR.available : '#555' }}>
+                  {t('nAvailable', { n: free })}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {COMPLEX.courtyard && <p className="muted small-note">7 · {t('courtyard')}</p>}
+      <FacadePicker />
+      <BuildingSource />
+    </>
+  )
+}
+
 function BuildingPanel() {
   const t = useT()
   const roomsFilter = useStore((s) => s.roomsFilter)
   const hoverFloor = useStore((s) => s.hoverFloor)
   const { goFloor, setHoverFloor } = useStore.getState()
-  const floors = FLOORS.filter((f) => f.units.length > 0).reverse()
+  const b = useBuilding()
+  const floors = b.floors.filter((f) => f.units.length > 0).reverse()
   const match = (u: Unit) => roomsFilter === null || u.roomCount === roomsFilter
 
   return (
     <>
+      {MULTI && <p className="eyebrow">{t('buildingN', { n: b.label })}</p>}
       <h2>{t('chooseFloor')}</h2>
       <RoomsFilter />
       <ul className="list">
@@ -112,7 +153,7 @@ function BuildingSource() {
         {hasImported() && (
           <button className={SOURCE === 'imported' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'imported' && switchBuilding('imported')}>
             {t('myImport')}
-            {SOURCE === 'imported' ? `: ${SPEC.name}` : ''}
+            {SOURCE === 'imported' ? `: ${COMPLEX.name}` : ''}
           </button>
         )}
       </div>
@@ -132,7 +173,8 @@ function FloorPanel() {
   const floor = useStore((s) => s.floor)!
   const roomsFilter = useStore((s) => s.roomsFilter)
   const { goUnit, setHoverUnit } = useStore.getState()
-  const units = FLOORS.find((f) => f.number === floor)?.units ?? []
+  const b = useBuilding()
+  const units = b.floors.find((f) => f.number === floor)?.units ?? []
   return (
     <>
       <h2>{t('floorN', { n: floor })}</h2>
@@ -189,11 +231,13 @@ function BookViewing({ unit }: { unit: Unit }) {
 function UnitPanel() {
   const t = useT()
   const nm = useName()
-  const unit = findUnit(useStore((s) => s.unitId))
+  const b = useBuilding()
+  const unit = b.findUnit(useStore((s) => s.unitId))
   const { goRoom } = useStore.getState()
   if (!unit) return null
   return (
     <>
+      {MULTI && <p className="eyebrow">{t('buildingN', { n: b.label })}</p>}
       <div className="title-row">
         <h2>{t('unitN', { n: unit.id })}</h2>
         <StatusBadge s={unit.status} />
@@ -234,7 +278,8 @@ function UnitPanel() {
 function RoomPanel() {
   const t = useT()
   const nm = useName()
-  const unit = findUnit(useStore((s) => s.unitId))
+  const b = useBuilding()
+  const unit = b.findUnit(useStore((s) => s.unitId))
   const roomId = useStore((s) => s.roomId)
   const { goRoom } = useStore.getState()
   const room = unit?.rooms.find((r) => r.id === roomId)
@@ -264,6 +309,7 @@ export function Panel() {
   const view = useStore((s) => s.view)
   return (
     <aside className="panel">
+      {view === 'site' && <SitePanel />}
       {view === 'building' && <BuildingPanel />}
       {view === 'floor' && <FloorPanel />}
       {view === 'unit' && <UnitPanel />}

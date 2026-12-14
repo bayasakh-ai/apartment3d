@@ -129,3 +129,28 @@ h3 { margin: 18px 0 8px; font-size: 13px; font-weight: 500; color: var(--muted);
 .swatches button.on { border-color: var(--accent); }
 .toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
 .toggle input { accent-color: var(--accent); }
+
+.eyebrow { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.small-note { margin-top: 14px; }
+.badge.none { color: #ccc; }
+.site-badge { display: flex; flex-direction: column; align-items: center; border: 0; border-radius: 12px; padding: 6px 12px; background: rgba(18, 20, 23, 0.85); color: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); white-space: nowrap; transition: transform 0.15s; }
+.site-badge b { font-size: 20px; line-height: 1; color: var(--accent); }
+.site-badge small { font-size: 11px; color: #cfd2d8; margin-top: 3px; }
+.site-badge.hover { transform: scale(1.1); background: #2f8f63; }
+.site-badge.hover b { color: #fff; }
+
+.minimap { position: absolute; left: 12px; bottom: 16px; width: 190px; padding: 6px; border-radius: 12px; background: rgba(18, 20, 23, 0.78); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); }
+.minimap svg { display: block; width: 100%; height: auto; }
+.mm-building { cursor: pointer; }
+.mm-building text { pointer-events: none; font-family: Inter, system-ui, sans-serif; }
+@media (max-width: 800px) {
+  .minimap { left: 8px; top: 58px; bottom: auto; width: 116px; padding: 4px; }
+}
+
+.scene-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.scene-label { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; }
+@media (max-width: 800px) {
+  .site-badge { padding: 4px 9px; }
+  .site-badge b { font-size: 16px; }
+  .site-badge small { display: none; }
+}

@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useT } from './i18n'
 import { Panel } from './ui/Panel'
 import { TimeSlider } from './ui/TimeSlider'
+import { MiniMap } from './ui/MiniMap'
+import { SceneLabels } from './ui/SceneLabels'
 import { TopBar } from './ui/TopBar'
 
 // The 3D engine (three.js) is the heavy part: load it after the page is visible.
@@ -54,7 +56,9 @@ export default function App() {
         >
           <Scene />
         </Suspense>
+        <SceneLabels />
         <TopBar />
+        <MiniMap />
         <TimeSlider />
         <a className="viewer-link" href="#/import">
           {t('importPlan')}

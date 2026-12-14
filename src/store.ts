@@ -1,13 +1,15 @@
 import { create } from 'zustand'
-import { SPEC } from './data/building'
+import { BUILDINGS, MULTI, getBuilding } from './data/building'
 import type { Lang } from './i18n'
 import type { FacadeStyle } from './plan/types'
 import type { Season } from './scene/solar'
 
-export type View = 'building' | 'floor' | 'unit' | 'room'
+export type View = 'site' | 'building' | 'floor' | 'unit' | 'room'
 
 type State = {
   view: View
+  buildingId: string
+  hoverBuilding: string | null
   floor: number | null
   unitId: string | null
   roomId: string | null
@@ -20,7 +22,9 @@ type State = {
   hoverFloor: number | null
   hoverUnit: string | null
   roomsFilter: number | null
-  goBuilding: () => void
+  goSite: () => void
+  goBuilding: (id?: string) => void
+  setHoverBuilding: (id: string | null) => void
   goFloor: (floor: number) => void
   goUnit: (unitId: string, floor: number) => void
   goRoom: (roomId: string) => void
@@ -46,20 +50,37 @@ function initialLang(): Lang {
 }
 
 export const useStore = create<State>((set, get) => ({
-  view: 'building',
+  view: MULTI ? 'site' : 'building',
+  buildingId: BUILDINGS[0].id,
+  hoverBuilding: null,
   floor: null,
   unitId: null,
   roomId: null,
   hour: 13,
   season: 'today',
   lang: initialLang(),
-  facadeStyle: SPEC.facade?.style ?? 'metal',
-  facadeColor: SPEC.facade?.color ?? '#c9b48a',
-  balconies: SPEC.facade?.balconies ?? true,
+  facadeStyle: BUILDINGS[0].spec.facade?.style ?? 'metal',
+  facadeColor: BUILDINGS[0].spec.facade?.color ?? '#c9b48a',
+  balconies: BUILDINGS[0].spec.facade?.balconies ?? true,
   hoverFloor: null,
   hoverUnit: null,
   roomsFilter: null,
-  goBuilding: () => set({ view: 'building', floor: null, unitId: null, roomId: null }),
+  goSite: () => set(MULTI ? { view: 'site', floor: null, unitId: null, roomId: null, hoverBuilding: null } : { view: 'building', floor: null, unitId: null, roomId: null }),
+  goBuilding: (id) =>
+    set((s) => {
+      const target = id ? getBuilding(id).id : s.buildingId
+      return {
+        view: 'building',
+        buildingId: target,
+        floor: null,
+        unitId: null,
+        roomId: null,
+        hoverBuilding: null,
+        hoverFloor: null,
+        roomsFilter: target !== s.buildingId ? null : s.roomsFilter,
+      }
+    }),
+  setHoverBuilding: (hoverBuilding) => set({ hoverBuilding }),
   goFloor: (floor) => set({ view: 'floor', floor, unitId: null, roomId: null, hoverFloor: null }),
   goUnit: (unitId, floor) => set({ view: 'unit', floor, unitId, roomId: null, hoverUnit: null }),
   goRoom: (roomId) => set({ view: 'room', roomId }),
@@ -68,6 +89,7 @@ export const useStore = create<State>((set, get) => ({
     if (s.view === 'room') set({ view: 'unit', roomId: null })
     else if (s.view === 'unit') set({ view: 'floor', unitId: null })
     else if (s.view === 'floor') s.goBuilding()
+    else if (s.view === 'building') s.goSite()
   },
   setHour: (hour) => set({ hour }),
   setSeason: (season) => set({ season }),
@@ -85,3 +107,9 @@ export const useStore = create<State>((set, get) => ({
   setHoverUnit: (hoverUnit) => set({ hoverUnit }),
   setRoomsFilter: (roomsFilter) => set({ roomsFilter }),
 }))
+
+/** The building currently being explored. */
+export function useBuilding() {
+  return getBuilding(useStore((s) => s.buildingId))
+}
+export const activeBuilding = () => getBuilding(useStore.getState().buildingId)
