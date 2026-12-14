@@ -7,6 +7,7 @@ import { TopBar } from './ui/TopBar'
 // The 3D engine (three.js) is the heavy part: load it after the page is visible.
 const Scene = lazy(() => import('./scene/Scene'))
 const ImportPage = lazy(() => import('./import/ImportPage').then((m) => ({ default: m.ImportPage })))
+const QrPage = lazy(() => import('./qr/QrPage').then((m) => ({ default: m.QrPage })))
 const Editor = lazy(() => import('./editor/Editor').then((m) => ({ default: m.Editor })))
 
 function useHash() {
@@ -22,6 +23,12 @@ function useHash() {
 export default function App() {
   const hash = useHash()
   const t = useT()
+  if (hash.startsWith('#/qr'))
+    return (
+      <Suspense fallback={null}>
+        <QrPage />
+      </Suspense>
+    )
   if (hash.startsWith('#/import'))
     return (
       <Suspense fallback={null}>

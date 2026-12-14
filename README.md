@@ -34,6 +34,12 @@ The site is static and deploys as a Cloudflare Worker with static assets (`wrang
 
 Imports are saved in your own browser only. To show a building to everyone: on the import page click **Download building JSON**, put the file in `src/data/published/`, commit and push. The first file there (by name) becomes the default building on the site; the sample stays available as a switch.
 
+## Links and QR codes for brochures
+
+Every view has its own link: `#/floor/7`, `#/unit/703`, `#/unit/703/room/<id>`; the address bar follows along, so any view can be shared.
+
+`#/qr` (link at the bottom of the floor list) makes printable cards: the 2D plan with the apartment highlighted, its rooms and areas, and a QR code that opens that apartment in 3D. Choose one card per apartment or per floor, pick floors, optionally show prices, then **Print** (two cards per A4 page) or download each QR as SVG/PNG for the designer.
+
 ## Import a floor plan (`#/import`)
 
 The main way to get a real building in. Open the "Import plan" link in the viewer or `http://localhost:5173/#/import`.
@@ -113,6 +119,8 @@ Units are placed on the floor plate with `{ x, y, rot: 0 | 180 }`; 180 mirrors a
 - [x] Real solar position for Ulaanbaatar (47.9° N) with seasons, sunrise/sunset and north direction
 - [ ] Real window views per floor (drone photos at each height)
 - [ ] Finish packages and furniture options with prices
+- [x] Facade styles, window frames, balconies
+- [x] Deep links and printable QR brochure cards
 - [ ] Mortgage calculator, lead form wired to a backend, sales analytics
 - [x] Mongolian / English language switch (Mongolian default)
 - [x] Faster first load: 3D engine loads after the page; lighter settings on phones

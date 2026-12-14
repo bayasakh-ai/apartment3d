@@ -119,6 +119,10 @@ function BuildingSource() {
       <a className="link" href="#/import">
         {t('importPlan')}
       </a>
+      <br />
+      <a className="link" href="#/qr">
+        {t('qrLink')}
+      </a>
     </div>
   )
 }

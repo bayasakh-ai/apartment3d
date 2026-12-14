@@ -49,6 +49,7 @@ const D = {
   brick: { mn: 'Тоосго', en: 'Brick' },
   concrete: { mn: 'Бетон', en: 'Concrete' },
   balconies: { mn: 'Тагт', en: 'Balconies' },
+  qrLink: { mn: 'Брошюрт QR код →', en: 'QR codes for brochures →' },
   loading: { mn: '3D загварыг ачаалж байна…', en: 'Loading the 3D model…' },
 } as const
 
