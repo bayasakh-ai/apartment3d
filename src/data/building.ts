@@ -1,4 +1,5 @@
 import type { BuildingSpec, PlanRoom, R, RoomKind } from '../plan/types'
+import { autoFurnish } from '../plan/furnish'
 import { SAMPLE_SPEC } from './sample'
 
 export type UnitStatus = 'available' | 'reserved' | 'sold'
@@ -49,7 +50,8 @@ function loadSpec(): { spec: BuildingSpec; source: Source } {
 const loaded = loadSpec()
 export const SPEC = loaded.spec
 export const SOURCE = loaded.source
-export const PLAN = SPEC.plan
+// rooms without furniture (e.g. imported plans) get simple furniture placed automatically
+export const PLAN = { ...SPEC.plan, furniture: [...SPEC.plan.furniture, ...autoFurnish(SPEC.plan)] }
 
 export function hasImported() {
   try {

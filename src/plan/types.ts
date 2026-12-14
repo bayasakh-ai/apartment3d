@@ -18,7 +18,7 @@ export type PlanRoom = {
 
 export type PlanWindow = R & { axis: 'h' | 'v' }
 
-export type PlanFurniture = R & { kind: 'sofa' | 'table' | 'bed' | 'counter' | 'tub' | 'wardrobe'; h: number; room: string }
+export type PlanFurniture = R & { kind: 'sofa' | 'table' | 'bed' | 'counter' | 'tub' | 'wardrobe' | 'tv' | 'rug'; h: number; room: string }
 
 export type PlanUnit = { slot: string; name: string }
 

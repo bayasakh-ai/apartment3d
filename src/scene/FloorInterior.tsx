@@ -5,6 +5,7 @@ import { FLOORS, PLAN, SPEC, STATUS_COLOR, floorBaseY, toWorld, type Unit } from
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
 import { useName, useT } from '../i18n'
 import { useStore } from '../store'
+import { sunState } from './sun'
 import { GEO, roomFloorGeometry } from './geoms'
 
 const ROOM_FLOOR: Record<RoomKind, string> = {
@@ -23,6 +24,8 @@ const FURNITURE_COLOR: Record<PlanFurniture['kind'], string> = {
   counter: '#ece8e1',
   tub: '#f4f4f2',
   wardrobe: '#a88866',
+  tv: '#2b2f35',
+  rug: '#8b7d6b',
 }
 
 const wallMat = new MeshStandardMaterial({ color: '#f2efe9', roughness: 0.9 })
@@ -74,6 +77,25 @@ function RoomFloor({ room, units }: { room: PlanRoom; units: Unit[] }) {
   )
 }
 
+/** Warm ceiling lights in the selected apartment once it gets dark outside. */
+function NightLights({ unit }: { unit: Unit }) {
+  const hour = useStore((s) => s.hour)
+  const season = useStore((s) => s.season)
+  const night = sunState(hour, season).night
+  if (night < 0.15) return null
+  return (
+    <>
+      {unit.rooms
+        .filter((r) => r.kind !== 'corridor')
+        .slice(0, 8)
+        .map((r) => {
+          const [x, z] = toWorld(r.cx, r.cy)
+          return <pointLight key={r.id} position={[x, SPEC.wallHeight - 0.35, z]} color="#ffd29a" intensity={night * Math.min(14, 3 + r.area * 0.6)} distance={9} decay={2} />
+        })}
+    </>
+  )
+}
+
 function Furniture({ f }: { f: PlanFurniture }) {
   const [x, z] = toWorld((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2)
   return (
@@ -111,6 +133,8 @@ export function FloorInterior() {
         PLAN.furniture
           .filter((f) => selected.rooms.some((r) => r.id === f.room))
           .map((f, i) => <Furniture key={i} f={f} />)}
+
+      {selected && full && <NightLights unit={selected} />}
 
       {view === 'room' && <mesh geometry={GEO.slab} material={ceilingMat} position-y={SPEC.wallHeight + 0.2} castShadow />}
 

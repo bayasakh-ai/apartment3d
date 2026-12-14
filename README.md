@@ -110,9 +110,10 @@ Units are placed on the floor plate with `{ x, y, rot: 0 | 180 }`; 180 mirrors a
 - [ ] PDF upload, angled walls, door leaves and stairs in 3D (floor plans + building plan)
 - [ ] Non-rectangular rooms (polygons), balconies, wall thickness from plans
 - [ ] Load buildings from JSON / an admin page so sales staff can update status and prices
-- [ ] Real solar position for Ulaanbaatar (47.9° N) with a date picker
+- [x] Real solar position for Ulaanbaatar (47.9° N) with seasons, sunrise/sunset and north direction
 - [ ] Real window views per floor (drone photos at each height)
 - [ ] Finish packages and furniture options with prices
 - [ ] Mortgage calculator, lead form wired to a backend, sales analytics
-- [ ] Mongolian / English language switch
-- [ ] Code-split three.js for faster first load on phones
+- [x] Mongolian / English language switch (Mongolian default)
+- [x] Faster first load: 3D engine loads after the page; lighter settings on phones
+- [x] Automatic furniture for imported rooms; warm lights inside at night
