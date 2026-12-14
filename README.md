@@ -23,6 +23,19 @@ npm run build      # type-check + production build into dist/
 
 The time slider moves the sun and switches the building lights on at night.
 
+## Plan tracer (`#/editor`)
+
+Open `http://localhost:5173/#/editor` (or the "Plan tracer" link in the viewer) to turn a floor-plan image into unit data:
+
+1. **Load image**: PNG/JPG of one unit (export PDF pages as images for now).
+2. **Scale** (S): click both ends of a dimension you know, type the real length. Everything is in meters from then on.
+3. **Room** (R): drag a rectangle per room. Edges snap to neighbouring rooms and to a 5 cm grid. Fix exact sizes in the side panel.
+4. **Door** (D) / **Window** (W): drag along a wall; it snaps onto the nearest room edge.
+5. Set **Window side** (which side of the image is the facade), name the rooms, check the warnings and the 3D preview.
+6. **Copy as TypeScript** and paste into `src/data/unitTypes.ts`, or **Download unit JSON**. **Save tracing** keeps your work to continue later.
+
+Work is autosaved in the browser. Shortcuts: V select, H pan, Delete, Ctrl+Z, scroll to zoom, right-drag to pan.
+
 ## Project layout
 
 ```
@@ -35,6 +48,7 @@ src/
     walls.ts       rooms + openings -> wall / glass boxes, section cut
   scene/           three.js scene: exterior, floor interior, camera, sun & sky
   ui/              panel, breadcrumbs, time slider
+  editor/          plan tracer: image + scale + rooms/doors/windows -> UnitType
   store.ts         app state (view, floor, unit, room, hour, filters)
 ```
 
@@ -57,6 +71,7 @@ Units are placed on the floor plate with `{ x, y, rot: 0 | 180 }`; 180 mirrors a
 
 ## Roadmap
 
+- [x] Plan tracer: floor-plan image -> unit data
 - [ ] Replace sample data with a real building (floor plans + building plan)
 - [ ] Non-rectangular rooms (polygons), balconies, wall thickness from plans
 - [ ] Load buildings from JSON / an admin page so sales staff can update status and prices
