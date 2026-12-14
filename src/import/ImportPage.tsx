@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { STORAGE_ACTIVE, STORAGE_BUILDING } from '../data/building'
+import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
 import type { RoomKind } from '../plan/types'
 import '../editor/editor.css'
 import { analyzePlan, findRooms, type Analysis, type Barrier, type DetectedRoom } from './detect'
@@ -533,6 +534,35 @@ export function ImportPage() {
                   <option value={90}>Right</option>
                   <option value={180}>Down</option>
                   <option value={270}>Left</option>
+                </select>
+              </label>
+              <label>
+                Facade
+                <select
+                  value={s.building.facade?.style ?? 'metal'}
+                  onChange={(e) => {
+                    const st = e.target.value as (typeof FACADE_STYLES)[number]
+                    setS({ ...s, building: { ...s.building, facade: { style: st, color: FACADE_COLORS[st][0] } } })
+                  }}
+                >
+                  {FACADE_STYLES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Colour
+                <select
+                  value={s.building.facade?.color ?? '#c9b48a'}
+                  onChange={(e) => setS({ ...s, building: { ...s.building, facade: { style: s.building.facade?.style ?? 'metal', color: e.target.value } } })}
+                >
+                  {FACADE_COLORS[s.building.facade?.style ?? 'metal'].map((c) => (
+                    <option key={c} value={c} style={{ background: c }}>
+                      {c}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="span2 ed-check">

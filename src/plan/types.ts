@@ -31,6 +31,8 @@ export type Plan = {
   furniture: PlanFurniture[]
 }
 
+export type FacadeStyle = 'glass' | 'metal' | 'brick' | 'concrete'
+
 export type BuildingSpec = {
   name: string
   address: string
@@ -41,5 +43,7 @@ export type BuildingSpec = {
   basePricePerM2: number
   /** where north points on the drawing, degrees clockwise from up (0 = north is up) */
   northAngle?: number
+  /** exterior look */
+  facade?: { style: FacadeStyle; color: string }
   plan: Plan
 }

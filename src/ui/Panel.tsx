@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FLOORS, PUBLISHED, ROOM_COUNTS, SOURCE, SPEC, STATUS_COLOR, findUnit, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
 import { useName, useT } from '../i18n'
+import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
 import { useStore } from '../store'
 
 function StatusBadge({ s }: { s: UnitStatus }) {
@@ -58,8 +59,33 @@ function BuildingPanel() {
           )
         })}
       </ul>
+      <FacadePicker />
       <BuildingSource />
     </>
+  )
+}
+
+function FacadePicker() {
+  const t = useT()
+  const style = useStore((s) => s.facadeStyle)
+  const color = useStore((s) => s.facadeColor)
+  const setFacade = useStore((s) => s.setFacade)
+  return (
+    <div className="source">
+      <h3>{t('facade')}</h3>
+      <div className="chips">
+        {FACADE_STYLES.map((st) => (
+          <button key={st} className={style === st ? 'chip on' : 'chip'} onClick={() => setFacade(st, FACADE_COLORS[st].includes(color) ? color : FACADE_COLORS[st][0])}>
+            {t(st)}
+          </button>
+        ))}
+      </div>
+      <div className="swatches">
+        {FACADE_COLORS[style].map((c) => (
+          <button key={c} className={c === color ? 'on' : ''} style={{ background: c }} onClick={() => setFacade(style, c)} aria-label={c} />
+        ))}
+      </div>
+    </div>
   )
 }
 

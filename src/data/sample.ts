@@ -82,5 +82,6 @@ export const SAMPLE_SPEC: BuildingSpec = {
   wallHeight: WALL_H,
   basePricePerM2: 4_500_000,
   northAngle: 180, // sample windows on the top edge face south
+  facade: { style: 'metal', color: '#b5653c' },
   plan: samplePlan(),
 }

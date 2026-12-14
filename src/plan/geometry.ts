@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferGeometry } from 'three'
+import { BoxGeometry, BufferGeometry, Float32BufferAttribute } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Plan, R } from './types'
 
@@ -60,4 +60,34 @@ export function slabGeometry(plan: Plan, thickness: number, toWorld: ToWorld) {
 
 export function rectsGeometry(rects: R[], z0: number, z1: number, toWorld: ToWorld) {
   return merge(rects.map((r) => box(r, z0, z1, toWorld)))
+}
+
+/**
+ * Replace box UVs with world-space UVs in metres (u along the wall, v = height),
+ * so facade textures (panels, bricks) keep their real size on walls of any length.
+ */
+export function worldUV<T extends BufferGeometry>(g: T): T {
+  const pos = g.getAttribute('position')
+  const nor = g.getAttribute('normal')
+  if (!pos || !nor) return g
+  const uv = new Float32Array(pos.count * 2)
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i)
+    const y = pos.getY(i)
+    const z = pos.getZ(i)
+    const nx = Math.abs(nor.getX(i))
+    const ny = Math.abs(nor.getY(i))
+    if (ny > 0.5) {
+      uv[i * 2] = x
+      uv[i * 2 + 1] = z
+    } else if (nx > 0.5) {
+      uv[i * 2] = z
+      uv[i * 2 + 1] = y
+    } else {
+      uv[i * 2] = x
+      uv[i * 2 + 1] = y
+    }
+  }
+  g.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+  return g
 }

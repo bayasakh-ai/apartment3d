@@ -1,8 +1,9 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
-import { Color, Group, MeshStandardMaterial } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { Group } from 'three'
 import { FLOORS, SPEC, floorBaseY } from '../data/building'
 import { useStore } from '../store'
+import { facadeMaterials } from './facade'
 import { GEO } from './geoms'
 import { sunState } from './sun'
 
@@ -12,24 +13,14 @@ function FloorShell({ n, hasUnits }: { n: number; hasUnits: boolean }) {
   const group = useRef<Group>(null)
   const base = floorBaseY(n)
   const lobby = !hasUnits
+  // not every floor has its lights on to the same degree at night
+  const lit = 0.45 + 0.55 * (((n * 2654435761) >>> 0) % 1000) / 1000
 
+  const style = useStore((s) => s.facadeStyle)
+  const color = useStore((s) => s.facadeColor)
   // own materials per floor so each floor can fade independently
-  const mats = useMemo(
-    () => ({
-      wall: new MeshStandardMaterial({ color: '#e9e4da', roughness: 0.85, transparent: true }),
-      slab: new MeshStandardMaterial({ color: '#cfc8bb', roughness: 0.9, transparent: true }),
-      glass: new MeshStandardMaterial({
-        color: lobby ? '#5f7f92' : '#7fa3b8',
-        roughness: 0.08,
-        metalness: 0.6,
-        transparent: true,
-        opacity: 0.92,
-        emissive: new Color('#ffc983'),
-        emissiveIntensity: 0,
-      }),
-    }),
-    [lobby],
-  )
+  const mats = useMemo(() => facadeMaterials(style, color, lobby), [style, color, lobby])
+  useEffect(() => () => Object.values(mats).forEach((m) => typeof m === 'object' && m.dispose()), [mats])
 
   useFrame((_, dt) => {
     const g = group.current
@@ -47,15 +38,16 @@ function FloorShell({ n, hasUnits }: { n: number; hasUnits: boolean }) {
     const cur = mats.wall.opacity + (targetOpacity - mats.wall.opacity) * k
     mats.wall.opacity = cur
     mats.slab.opacity = cur
-    mats.glass.opacity = 0.92 * cur
+    mats.glass.opacity = 0.95 * cur
     mats.wall.depthWrite = cur > 0.98
     g.visible = cur > 0.02
 
     const night = sunState(hour, season).night
     const hovered = hoverFloor === n && view === 'building'
     mats.glass.emissive.set(hovered ? '#7fe0b0' : '#ffc983')
-    mats.glass.emissiveIntensity = hovered ? 0.9 : night * (lobby ? 0.9 : 0.55)
+    mats.glass.emissiveIntensity = hovered ? 0.9 : night * (lobby ? 0.9 : 0.6 * lit)
     mats.wall.emissive.set(hovered ? '#3f8f6a' : '#000000')
+    mats.wall.emissiveIntensity = hovered ? 0.6 : 1
   })
 
   const { goFloor, setHoverFloor } = useStore.getState()
@@ -96,7 +88,7 @@ function Roof() {
   return (
     <group ref={group} position-y={floorBaseY(top + 1)}>
       <mesh geometry={GEO.slab} position-y={0.2} castShadow receiveShadow>
-        <meshStandardMaterial color="#d8d1c4" roughness={0.8} />
+        <meshStandardMaterial color="#9c968c" roughness={0.85} />
       </mesh>
     </group>
   )

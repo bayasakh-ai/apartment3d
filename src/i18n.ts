@@ -43,6 +43,11 @@ const D = {
   sunTimes: { mn: 'Нар мандах {r} · жаргах {s}', en: 'Sunrise {r} · sunset {s}' },
   back: { mn: 'Буцах', en: 'Back' },
   timeOfDay: { mn: 'Өдрийн цаг', en: 'Time of day' },
+  facade: { mn: 'Гадна өнгөлгөө', en: 'Facade' },
+  glass: { mn: 'Шил', en: 'Glass' },
+  metal: { mn: 'Металл', en: 'Metal' },
+  brick: { mn: 'Тоосго', en: 'Brick' },
+  concrete: { mn: 'Бетон', en: 'Concrete' },
   loading: { mn: '3D загварыг ачаалж байна…', en: 'Loading the 3D model…' },
 } as const
 

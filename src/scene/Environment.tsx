@@ -1,4 +1,4 @@
-import { Sky } from '@react-three/drei'
+import { Environment as EnvMap, Lightformer, Sky } from '@react-three/drei'
 import { useMemo } from 'react'
 import { Color } from 'three'
 import { BOUNDS, SIZE } from '../data/building'
@@ -28,6 +28,14 @@ export function Environment() {
 
   return (
     <>
+      {/* reflections for glass and metal: a soft studio-sky made of light panels, no downloads */}
+      <EnvMap resolution={256} frames={1} environmentIntensity={0.22 + 0.4 * dayLight}>
+        <Lightformer form="rect" intensity={2.2} color="#dfeaf7" scale={[60, 60, 1]} position={[0, 30, 0]} rotation-x={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.2} color="#ffffff" scale={[40, 10, 1]} position={[0, 6, -30]} />
+        <Lightformer form="rect" intensity={0.9} color="#ffe2b8" scale={[40, 10, 1]} position={[30, 6, 0]} rotation-y={-Math.PI / 2} />
+        <Lightformer form="rect" intensity={0.7} color="#cfe0ff" scale={[40, 10, 1]} position={[-30, 6, 0]} rotation-y={Math.PI / 2} />
+        <Lightformer form="rect" intensity={0.35} color="#8a8f7a" scale={[80, 80, 1]} position={[0, -10, 0]} rotation-x={-Math.PI / 2} />
+      </EnvMap>
       <Sky sunPosition={sun.position} turbidity={6} rayleigh={sun.night > 0.5 ? 0.2 : 1.2} mieCoefficient={0.004} />
       <hemisphereLight args={[new Color('#dfe9f5'), new Color('#6b6a5e'), 0.25 + 0.55 * dayLight + (inside ? 0.45 : 0)]} />
       <directionalLight

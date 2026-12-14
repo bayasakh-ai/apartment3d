@@ -1,6 +1,6 @@
 import type { BufferGeometry } from 'three'
 import { PLAN, SPEC, toWorld } from '../data/building'
-import { glassGeometry, rectsGeometry, slabGeometry, wallsGeometry } from '../plan/geometry'
+import { glassGeometry, rectsGeometry, slabGeometry, wallsGeometry, worldUV } from '../plan/geometry'
 
 export const CUT_HEIGHT = 1.2 // section cut for the floor overview, like an architectural plan
 
@@ -8,7 +8,7 @@ export const CUT_HEIGHT = 1.2 // section cut for the floor overview, like an arc
 export const GEO = {
   wallsFull: wallsGeometry(PLAN, SPEC.wallHeight, SPEC.floorHeight, toWorld),
   wallsCut: wallsGeometry(PLAN, CUT_HEIGHT, SPEC.floorHeight, toWorld),
-  facade: wallsGeometry(PLAN, SPEC.floorHeight, SPEC.floorHeight, toWorld),
+  facade: worldUV(wallsGeometry(PLAN, SPEC.floorHeight, SPEC.floorHeight, toWorld)),
   glassFull: glassGeometry(PLAN, SPEC.wallHeight, toWorld),
   glassCut: glassGeometry(PLAN, CUT_HEIGHT, toWorld),
   slab: slabGeometry(PLAN, 0.2, toWorld),

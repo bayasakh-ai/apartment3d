@@ -1,4 +1,4 @@
-import type { BuildingSpec, PlanRoom, R, RoomKind } from '../plan/types'
+import type { BuildingSpec, FacadeStyle, PlanRoom, R, RoomKind } from '../plan/types'
 import type { Analysis, Barrier, DetectedRoom, Px } from './detect'
 
 /** What the user decided about one room. Stored by a point inside the room so it survives re-detection. */
@@ -11,7 +11,7 @@ export type ImportSession = {
   barriers: Barrier[]
   edits: RoomEdit[]
   units: { slot: string; name: string }[]
-  building: { name: string; address: string; floors: number; groundIsLobby: boolean; basePricePerM2: number; northAngle?: number }
+  building: { name: string; address: string; floors: number; groundIsLobby: boolean; basePricePerM2: number; northAngle?: number; facade?: { style: FacadeStyle; color: string } }
 }
 
 export const EMPTY_SESSION: ImportSession = {
@@ -139,6 +139,7 @@ export function toSpec(a: Analysis, rooms: DetectedRoom[], s: ImportSession): Bu
     wallHeight: 2.8,
     basePricePerM2: s.building.basePricePerM2,
     northAngle: s.building.northAngle ?? 0,
+    facade: s.building.facade ?? { style: 'metal', color: '#c9b48a' },
     plan: {
       walls: a.walls.map(m),
       windows: a.windows.map((w) => ({ ...m(w), axis: w.axis })),

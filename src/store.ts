@@ -1,5 +1,7 @@
 import { create } from 'zustand'
+import { SPEC } from './data/building'
 import type { Lang } from './i18n'
+import type { FacadeStyle } from './plan/types'
 import type { Season } from './scene/solar'
 
 export type View = 'building' | 'floor' | 'unit' | 'room'
@@ -12,6 +14,8 @@ type State = {
   hour: number
   season: Season
   lang: Lang
+  facadeStyle: FacadeStyle
+  facadeColor: string
   hoverFloor: number | null
   hoverUnit: string | null
   roomsFilter: number | null
@@ -23,6 +27,7 @@ type State = {
   setHour: (h: number) => void
   setSeason: (s: Season) => void
   setLang: (l: Lang) => void
+  setFacade: (style: FacadeStyle, color: string) => void
   setHoverFloor: (f: number | null) => void
   setHoverUnit: (u: string | null) => void
   setRoomsFilter: (n: number | null) => void
@@ -46,6 +51,8 @@ export const useStore = create<State>((set, get) => ({
   hour: 13,
   season: 'today',
   lang: initialLang(),
+  facadeStyle: SPEC.facade?.style ?? 'metal',
+  facadeColor: SPEC.facade?.color ?? '#c9b48a',
   hoverFloor: null,
   hoverUnit: null,
   roomsFilter: null,
@@ -61,6 +68,7 @@ export const useStore = create<State>((set, get) => ({
   },
   setHour: (hour) => set({ hour }),
   setSeason: (season) => set({ season }),
+  setFacade: (facadeStyle, facadeColor) => set({ facadeStyle, facadeColor }),
   setLang: (lang) => {
     try {
       localStorage.setItem('apt3d-lang', lang)
