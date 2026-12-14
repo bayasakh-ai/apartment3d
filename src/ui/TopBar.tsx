@@ -1,12 +1,12 @@
-import { BUILDING, STATUS_COLOR, findUnit } from '../data/building'
+import { SPEC, STATUS_COLOR, findUnit } from '../data/building'
 import { useStore } from '../store'
 
 export function TopBar() {
   const s = useStore()
   const unit = findUnit(s.unitId)
-  const room = unit?.type.plan.find((r) => r.id === s.roomId)
+  const room = unit?.rooms.find((r) => r.id === s.roomId)
 
-  const crumbs: { label: string; go?: () => void }[] = [{ label: BUILDING.name, go: s.view !== 'building' ? s.goBuilding : undefined }]
+  const crumbs: { label: string; go?: () => void }[] = [{ label: SPEC.name, go: s.view !== 'building' ? s.goBuilding : undefined }]
   if (s.floor !== null) crumbs.push({ label: `Floor ${s.floor}`, go: s.view !== 'floor' ? () => s.goFloor(s.floor!) : undefined })
   if (unit) crumbs.push({ label: `Unit ${unit.id}`, go: s.view === 'room' ? () => s.goUnit(unit.id, unit.floor) : undefined })
   if (room) crumbs.push({ label: room.name })

@@ -105,3 +105,6 @@ h3 { margin: 18px 0 8px; font-size: 13px; font-weight: 500; color: var(--muted);
   background: rgba(18, 20, 23, 0.72); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 7px 12px;
 }
 @media (max-width: 800px) { .viewer-link { display: none; } }
+
+.source { margin-top: 22px; }
+.link { color: var(--accent); font-size: 13px; text-decoration: none; }

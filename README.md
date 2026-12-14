@@ -1,6 +1,6 @@
 # Apartment 3D
 
-Interactive 3D apartment selector for residential buildings: pick a floor, pick a unit, step inside its rooms, and see real sunlight at any time of day. The 3D is **generated from floor-plan dimensions**, so a new building is a data file, not a modeling job.
+Interactive 3D apartment selector for residential buildings: pick a floor, pick a unit, step inside its rooms, and see real sunlight at any time of day. The 3D is **generated from the floor plan**: upload a plan image, and walls, windows, doors and rooms are detected automatically. No 3D modeling needed.
 
 Built with React, TypeScript, Vite, React Three Fiber (three.js), drei and zustand.
 
@@ -23,6 +23,21 @@ npm run build      # type-check + production build into dist/
 
 The time slider moves the sun and switches the building lights on at night.
 
+## Import a floor plan (`#/import`)
+
+The main way to get a real building in. Open the "Import plan" link in the viewer or `http://localhost:5173/#/import`.
+
+1. **Upload** a plan image (PNG/JPG). Clean CAD-style plans work best: dark walls, blue windows, orange door swings. Walls, windows, doors and enclosed spaces are detected in about a second.
+2. **Scale** is estimated from the door sizes (assumes ~0.85 m doors). For exact numbers use **Measure** (M) on a dimension you know.
+3. **Close gap** (G): where an apartment opens straight onto the corridor without a door in the drawing, drag a line across the opening; the space splits into its own room.
+4. **Apartments**: add apartments, then with **Assign** (A) click rooms to put them in the active apartment. Unassigned rooms are common area (corridor, stairs).
+5. **Select** (V) a room to rename it, change its type (living, bedroom, kitchen, bath, hall…), or mark it as not a room.
+6. Set the building name, number of floors and price per m², then **Open in 3D viewer**. Every floor uses this plan as the typical floor.
+
+Your work is kept in the browser; **Download building JSON** saves the result. Switch between the sample and your imported building at the bottom of the floor list.
+
+How detection works (`src/import/detect.ts`): pixels are classified by colour; walls are found as stacked runs of dark pixels with the dominant stroke thickness; windows and doors are connected components of blue/orange; rooms are flood-filled free space bounded by walls, windows, door swings and your gap lines. `npx tsx scripts/run-detect.ts plan.png out.json` runs it from the command line.
+
 ## Plan tracer (`#/editor`)
 
 Open `http://localhost:5173/#/editor` (or the "Plan tracer" link in the viewer) to turn a floor-plan image into unit data:
@@ -40,10 +55,17 @@ Work is autosaved in the browser. Shortcuts: V select, H pan, Delete, Ctrl+Z, sc
 
 ```
 src/
+  plan/
+    types.ts       generic building model: walls, windows, rooms, apartments (meters)
+    geometry.ts    plan -> merged 3D meshes (walls, sills, glass, slab)
+  import/
+    detect.ts      image -> walls / windows / doors / rooms
+    session.ts     import state, room edits, conversion to a building
+    ImportPage.tsx the import UI
   data/
-    types.ts       plan data model (meters)
-    unitTypes.ts   unit layouts: rooms, doors, windows, furniture   <- real plans go here
-    building.ts    floors, unit placement, status, prices           <- real building goes here
+    building.ts    active building (sample or imported), floors, units, status, prices
+    sample.ts      sample building expressed in the generic model
+    unitTypes.ts   sample unit layouts (used by the sample and the tracer)
   geometry/
     walls.ts       rooms + openings -> wall / glass boxes, section cut
   scene/           three.js scene: exterior, floor interior, camera, sun & sky
@@ -72,7 +94,9 @@ Units are placed on the floor plate with `{ x, y, rot: 0 | 180 }`; 180 mirrors a
 ## Roadmap
 
 - [x] Plan tracer: floor-plan image -> unit data
-- [ ] Replace sample data with a real building (floor plans + building plan)
+- [x] Auto-import: detect walls, windows, doors and rooms from a plan image
+- [ ] Per-floor plans (different layouts on different floors)
+- [ ] PDF upload, angled walls, door leaves and stairs in 3D (floor plans + building plan)
 - [ ] Non-rectangular rooms (polygons), balconies, wall thickness from plans
 - [ ] Load buildings from JSON / an admin page so sales staff can update status and prices
 - [ ] Real solar position for Ulaanbaatar (47.9° N) with a date picker

@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { BUILDING, STATUS_COLOR, findUnit, formatMNT } from '../data/building'
-import type { Unit, UnitStatus } from '../data/types'
+import { FLOORS, ROOM_COUNTS, SOURCE, SPEC, STATUS_COLOR, findUnit, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
 import { useStore } from '../store'
 
 const STATUS_LABEL: Record<UnitStatus, string> = { available: 'Available', reserved: 'Reserved', sold: 'Sold' }
@@ -16,7 +15,7 @@ function StatusBadge({ s }: { s: UnitStatus }) {
 function RoomsFilter() {
   const roomsFilter = useStore((s) => s.roomsFilter)
   const setRoomsFilter = useStore((s) => s.setRoomsFilter)
-  const opts: (number | null)[] = [null, 2, 3]
+  const opts: (number | null)[] = [null, ...ROOM_COUNTS]
   return (
     <div className="chips">
       {opts.map((o) => (
@@ -32,8 +31,8 @@ function BuildingPanel() {
   const roomsFilter = useStore((s) => s.roomsFilter)
   const hoverFloor = useStore((s) => s.hoverFloor)
   const { goFloor, setHoverFloor } = useStore.getState()
-  const floors = BUILDING.floors.filter((f) => f.number > 1).reverse()
-  const match = (u: Unit) => roomsFilter === null || u.type.rooms === roomsFilter
+  const floors = FLOORS.filter((f) => f.units.length > 0).reverse()
+  const match = (u: Unit) => roomsFilter === null || u.roomCount === roomsFilter
 
   return (
     <>
@@ -57,7 +56,29 @@ function BuildingPanel() {
           )
         })}
       </ul>
+      <BuildingSource />
     </>
+  )
+}
+
+function BuildingSource() {
+  return (
+    <div className="source">
+      <h3>Building</h3>
+      <div className="chips">
+        <button className={SOURCE === 'sample' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'sample' && switchBuilding('sample')}>
+          Sample
+        </button>
+        {hasImported() && (
+          <button className={SOURCE === 'imported' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'imported' && switchBuilding('imported')}>
+            Imported{SOURCE === 'imported' ? `: ${SPEC.name}` : ''}
+          </button>
+        )}
+      </div>
+      <a className="link" href="#/import">
+        Import a floor plan →
+      </a>
+    </div>
   )
 }
 
@@ -65,20 +86,20 @@ function FloorPanel() {
   const floor = useStore((s) => s.floor)!
   const roomsFilter = useStore((s) => s.roomsFilter)
   const { goUnit, setHoverUnit } = useStore.getState()
-  const units = BUILDING.floors.find((f) => f.number === floor)?.units ?? []
+  const units = FLOORS.find((f) => f.number === floor)?.units ?? []
   return (
     <>
       <h2>Floor {floor}</h2>
       <RoomsFilter />
       <ul className="list">
         {units
-          .filter((u) => roomsFilter === null || u.type.rooms === roomsFilter)
+          .filter((u) => roomsFilter === null || u.roomCount === roomsFilter)
           .map((u) => (
             <li key={u.id}>
               <button className="row" onMouseEnter={() => setHoverUnit(u.id)} onMouseLeave={() => setHoverUnit(null)} onClick={() => goUnit(u.id, u.floor)}>
                 <b>{u.id}</b>
                 <span>
-                  {u.type.rooms} өрөө · {u.area} м²
+                  {u.roomCount} өрөө · {u.area} м²
                 </span>
                 <span className="muted">{formatMNT(u.price)}</span>
                 <StatusBadge s={u.status} />
@@ -129,7 +150,7 @@ function UnitPanel() {
         <StatusBadge s={unit.status} />
       </div>
       <p className="muted">
-        {unit.type.name} · floor {unit.floor}
+        {unit.roomCount} өрөө · {unit.name} · floor {unit.floor}
       </p>
       <div className="facts">
         <div>
@@ -147,13 +168,11 @@ function UnitPanel() {
       </div>
       <h3>Rooms · tap to step inside</h3>
       <ul className="list">
-        {unit.type.plan.map((r) => (
+        {unit.rooms.map((r) => (
           <li key={r.id}>
             <button className="row" onClick={() => goRoom(r.id)}>
               <b>{r.name}</b>
-              <span className="muted">
-                {r.w} × {r.d} m · {(r.w * r.d).toFixed(1)} м²
-              </span>
+              <span className="muted">{r.area.toFixed(1)} м²</span>
             </button>
           </li>
         ))}
@@ -167,17 +186,18 @@ function RoomPanel() {
   const unit = findUnit(useStore((s) => s.unitId))
   const roomId = useStore((s) => s.roomId)
   const { goRoom } = useStore.getState()
-  const room = unit?.type.plan.find((r) => r.id === roomId)
+  const room = unit?.rooms.find((r) => r.id === roomId)
   if (!unit || !room) return null
   return (
     <>
       <h2>{room.name}</h2>
       <p className="muted">
-        Unit {unit.id} · {room.w} × {room.d} m · {(room.w * room.d).toFixed(1)} м²
+        Unit {unit.id} · {room.rects.length === 1 ? `${rectDims(room.rects[0])} · ` : ''}
+        {room.area.toFixed(1)} м²
       </p>
       <p className="hint">Drag to look around. Move the time slider to see the sunlight.</p>
       <div className="chips">
-        {unit.type.plan
+        {unit.rooms
           .filter((r) => r.id !== room.id)
           .map((r) => (
             <button key={r.id} className="chip" onClick={() => goRoom(r.id)}>

@@ -4,6 +4,7 @@ import { Panel } from './ui/Panel'
 import { TimeSlider } from './ui/TimeSlider'
 import { TopBar } from './ui/TopBar'
 
+const ImportPage = lazy(() => import('./import/ImportPage').then((m) => ({ default: m.ImportPage })))
 const Editor = lazy(() => import('./editor/Editor').then((m) => ({ default: m.Editor })))
 
 function useHash() {
@@ -18,6 +19,12 @@ function useHash() {
 
 export default function App() {
   const hash = useHash()
+  if (hash.startsWith('#/import'))
+    return (
+      <Suspense fallback={null}>
+        <ImportPage />
+      </Suspense>
+    )
   if (hash.startsWith('#/editor'))
     return (
       <Suspense fallback={null}>
@@ -30,8 +37,8 @@ export default function App() {
         <Scene />
         <TopBar />
         <TimeSlider />
-        <a className="viewer-link" href="#/editor">
-          Plan tracer →
+        <a className="viewer-link" href="#/import">
+          Import plan →
         </a>
       </div>
       <Panel />

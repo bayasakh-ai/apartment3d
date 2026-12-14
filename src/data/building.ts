@@ -1,78 +1,141 @@
-import type { Building, Floor, Placement, Unit, UnitStatus } from './types'
-import { UNIT_TYPES } from './unitTypes'
+import type { BuildingSpec, PlanRoom, R, RoomKind } from '../plan/types'
+import { SAMPLE_SPEC } from './sample'
 
-// Sample building: 12 floors, 28 m × 14 m plate, 2 m corridor in the middle.
-// South side (y 0–6): A, B, A.  North side (y 8–14, mirrored): B, core, B.
-const PLATE_W = 28
-const PLATE_D = 14
-const FLOORS = 12
+export type UnitStatus = 'available' | 'reserved' | 'sold'
 
-const PLACEMENTS: Placement[] = [
-  { slot: '01', typeId: 'A', x: 0, y: 0, rot: 0 },
-  { slot: '02', typeId: 'B', x: 8, y: 0, rot: 0 },
-  { slot: '03', typeId: 'A', x: 20, y: 0, rot: 0 },
-  { slot: '04', typeId: 'B', x: 0, y: 8, rot: 180 },
-  { slot: '05', typeId: 'B', x: 16, y: 8, rot: 180 },
-]
+export type Unit = {
+  id: string // e.g. "703"
+  floor: number
+  slot: string
+  name: string
+  rooms: PlanRoom[]
+  roomCount: number // "өрөө" = living + bedrooms
+  area: number
+  status: UnitStatus
+  pricePerM2: number
+  price: number
+  cx: number // plan centre (m)
+  cy: number
+  bbox: R
+}
 
-const BASE_PRICE_PER_M2 = 4_500_000 // ₮, sample value
+export type Floor = { number: number; units: Unit[] }
 
-// Deterministic pseudo-random so the sample looks the same on every load.
+// ---------- which building is shown ----------
+export const STORAGE_BUILDING = 'apt3d-building-v1'
+export const STORAGE_ACTIVE = 'apt3d-active'
+
+function loadSpec(): { spec: BuildingSpec; source: 'sample' | 'imported' } {
+  try {
+    if (localStorage.getItem(STORAGE_ACTIVE) === 'imported') {
+      const raw = localStorage.getItem(STORAGE_BUILDING)
+      if (raw) return { spec: JSON.parse(raw) as BuildingSpec, source: 'imported' }
+    }
+  } catch {
+    /* storage unavailable or bad data: fall back to the sample */
+  }
+  return { spec: SAMPLE_SPEC, source: 'sample' }
+}
+const loaded = loadSpec()
+export const SPEC = loaded.spec
+export const SOURCE = loaded.source
+export const PLAN = SPEC.plan
+
+export function hasImported() {
+  try {
+    return !!localStorage.getItem(STORAGE_BUILDING)
+  } catch {
+    return false
+  }
+}
+export function switchBuilding(to: 'sample' | 'imported') {
+  try {
+    localStorage.setItem(STORAGE_ACTIVE, to)
+  } catch {
+    /* ignore */
+  }
+  window.location.hash = '#/'
+  window.location.reload()
+}
+
+// ---------- plan bounds ----------
+function boundsOf(rs: R[]): R {
+  return {
+    x0: Math.min(...rs.map((r) => r.x0)),
+    y0: Math.min(...rs.map((r) => r.y0)),
+    x1: Math.max(...rs.map((r) => r.x1)),
+    y1: Math.max(...rs.map((r) => r.y1)),
+  }
+}
+export const BOUNDS = boundsOf([...PLAN.walls, ...PLAN.rooms.flatMap((r) => r.rects)])
+export const CENTER = { x: (BOUNDS.x0 + BOUNDS.x1) / 2, y: (BOUNDS.y0 + BOUNDS.y1) / 2 }
+export const SIZE = Math.max(BOUNDS.x1 - BOUNDS.x0, BOUNDS.y1 - BOUNDS.y0)
+
+/** plan point (m) -> world [x, z] with the building centred on the origin */
+export function toWorld(x: number, y: number): [number, number] {
+  return [x - CENTER.x, y - CENTER.y]
+}
+
+export const HEIGHT = SPEC.floors * SPEC.floorHeight
+export function floorBaseY(floorNumber: number) {
+  return (floorNumber - 1) * SPEC.floorHeight
+}
+
+// ---------- units ----------
 function hash(s: string) {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
   return ((h >>> 0) % 1000) / 1000
 }
-
 function statusFor(id: string): UnitStatus {
   const r = hash(id)
   return r < 0.55 ? 'available' : r < 0.72 ? 'reserved' : 'sold'
 }
+const COUNTS_AS_ROOM: RoomKind[] = ['living', 'bedroom']
 
 function buildFloors(): Floor[] {
-  const floors: Floor[] = [{ number: 1, units: [] }] // floor 1 = lobby / commercial
-  for (let n = 2; n <= FLOORS; n++) {
-    const units: Unit[] = PLACEMENTS.map((p) => {
-      const type = UNIT_TYPES[p.typeId]
-      const id = `${n}${p.slot}`
-      const area = type.width * type.depth
-      const pricePerM2 = Math.round((BASE_PRICE_PER_M2 * (1 + 0.015 * (n - 2))) / 1000) * 1000
-      return { id, floor: n, slot: p.slot, type, placement: p, status: statusFor(id), area, pricePerM2, price: area * pricePerM2 }
+  const floors: Floor[] = []
+  const firstResidential = SPEC.groundIsLobby ? 2 : 1
+  for (let n = 1; n <= SPEC.floors; n++) {
+    if (n < firstResidential) {
+      floors.push({ number: n, units: [] })
+      continue
+    }
+    const units = PLAN.units.map((pu): Unit => {
+      const rooms = PLAN.rooms.filter((r) => r.unit === pu.slot)
+      const area = Math.round(rooms.reduce((s, r) => s + r.area, 0) * 10) / 10
+      const bbox = boundsOf(rooms.flatMap((r) => r.rects))
+      const cx = rooms.reduce((s, r) => s + r.cx * r.area, 0) / (area || 1)
+      const cy = rooms.reduce((s, r) => s + r.cy * r.area, 0) / (area || 1)
+      const id = `${n}${pu.slot}`
+      const pricePerM2 = Math.round((SPEC.basePricePerM2 * (1 + 0.015 * (n - firstResidential))) / 1000) * 1000
+      return {
+        id,
+        floor: n,
+        slot: pu.slot,
+        name: pu.name,
+        rooms,
+        roomCount: Math.max(1, rooms.filter((r) => COUNTS_AS_ROOM.includes(r.kind)).length),
+        area,
+        status: statusFor(id),
+        pricePerM2,
+        price: Math.round(area * pricePerM2),
+        cx,
+        cy,
+        bbox,
+      }
     })
     floors.push({ number: n, units })
   }
   return floors
 }
 
-export const BUILDING: Building = {
-  name: 'Sample Residence',
-  address: 'Ulaanbaatar · sample data',
-  plateWidth: PLATE_W,
-  plateDepth: PLATE_D,
-  floorHeight: 3,
-  wallHeight: 2.8,
-  floors: buildFloors(),
-  core: { x: 12, y: 8, w: 4, d: 6 },
-  corridor: { x: 0, y: 6, w: PLATE_W, d: 2 },
-}
-
-export const ALL_UNITS = BUILDING.floors.flatMap((f) => f.units)
+export const FLOORS = buildFloors()
+export const ALL_UNITS = FLOORS.flatMap((f) => f.units)
+export const ROOM_COUNTS = [...new Set(ALL_UNITS.map((u) => u.roomCount))].sort((a, b) => a - b)
 
 export function findUnit(id: string | null) {
   return id ? ALL_UNITS.find((u) => u.id === id) ?? null : null
-}
-
-/** Unit-local plan point -> world [x, z] (building centred on the origin). */
-export function unitToWorld(unit: Unit, lx: number, ly: number): [number, number] {
-  const { x, y, rot } = unit.placement
-  const t = unit.type
-  const px = rot === 0 ? x + lx : x + t.width - lx
-  const py = rot === 0 ? y + ly : y + t.depth - ly
-  return [px - BUILDING.plateWidth / 2, py - BUILDING.plateDepth / 2]
-}
-
-export function floorBaseY(floorNumber: number) {
-  return (floorNumber - 1) * BUILDING.floorHeight
 }
 
 export const STATUS_COLOR: Record<UnitStatus, string> = {
@@ -85,4 +148,8 @@ export function formatMNT(v: number) {
   if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(2)} тэрбум ₮`
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)} сая ₮`
   return `${v.toLocaleString()} ₮`
+}
+
+export function rectDims(r: R) {
+  return `${(r.x1 - r.x0).toFixed(1)} × ${(r.y1 - r.y0).toFixed(1)} m`
 }

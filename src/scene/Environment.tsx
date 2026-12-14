@@ -1,6 +1,7 @@
 import { Sky } from '@react-three/drei'
 import { useMemo } from 'react'
 import { Color } from 'three'
+import { BOUNDS, SIZE } from '../data/building'
 import { useStore } from '../store'
 import { sunState } from './sun'
 
@@ -14,6 +15,8 @@ const NEIGHBOURS: [number, number, number, number, number][] = [
   [-70, -50, 20, 20, 18],
   [65, -55, 18, 18, 30],
 ]
+
+const SPREAD = Math.max(1, SIZE / 28) // keep neighbours clear of bigger buildings
 
 export function Environment() {
   const hour = useStore((s) => s.hour)
@@ -49,16 +52,16 @@ export function Environment() {
         <meshStandardMaterial color="#8f9a79" roughness={1} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[44, 30]} />
+        <planeGeometry args={[BOUNDS.x1 - BOUNDS.x0 + 16, BOUNDS.y1 - BOUNDS.y0 + 16]} />
         <meshStandardMaterial color="#c9c4ba" roughness={0.95} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, -24]} receiveShadow>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, -(BOUNDS.y1 - BOUNDS.y0) / 2 - 12]} receiveShadow>
         <planeGeometry args={[400, 9]} />
         <meshStandardMaterial color="#4a4d52" roughness={0.9} />
       </mesh>
 
       {NEIGHBOURS.map(([x, z, w, d, h], i) => (
-        <mesh key={i} position={[x, h / 2, z]} castShadow receiveShadow>
+        <mesh key={i} position={[x * SPREAD, h / 2, z * SPREAD]} castShadow receiveShadow>
           <boxGeometry args={[w, h, d]} />
           <meshStandardMaterial color="#b9b4ab" roughness={0.9} emissive="#ffcf8a" emissiveIntensity={0.05 * sun.night} />
         </mesh>

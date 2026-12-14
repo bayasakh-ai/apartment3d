@@ -1,0 +1,43 @@
+// Generic, plan-based building model. Any floor plan (traced, imported or generated) ends up here.
+// Plan coordinates are meters: x to the right, y downward (as on the drawing). World: x = x, z = y, y = up.
+
+export type R = { x0: number; y0: number; x1: number; y1: number }
+
+export type RoomKind = 'living' | 'bedroom' | 'kitchen' | 'bath' | 'hall' | 'corridor' | 'other'
+
+export type PlanRoom = {
+  id: string
+  name: string
+  kind: RoomKind
+  rects: R[] // floor area as rectangles (any shape)
+  area: number // m²
+  cx: number
+  cy: number
+  unit: string | null // unit slot, null = common area
+}
+
+export type PlanWindow = R & { axis: 'h' | 'v' }
+
+export type PlanFurniture = R & { kind: 'sofa' | 'table' | 'bed' | 'counter' | 'tub' | 'wardrobe'; h: number; room: string }
+
+export type PlanUnit = { slot: string; name: string }
+
+export type Plan = {
+  walls: R[]
+  windows: PlanWindow[]
+  solids: R[] // full-height solid blocks (lift/stair cores)
+  rooms: PlanRoom[]
+  units: PlanUnit[]
+  furniture: PlanFurniture[]
+}
+
+export type BuildingSpec = {
+  name: string
+  address: string
+  floors: number // total floors including the ground floor
+  groundIsLobby: boolean
+  floorHeight: number
+  wallHeight: number
+  basePricePerM2: number
+  plan: Plan
+}

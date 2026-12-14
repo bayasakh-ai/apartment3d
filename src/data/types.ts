@@ -1,6 +1,6 @@
 // All plan coordinates are in meters.
 // Plan space: x = along the facade, y = depth. y = 0 is the exterior (window) side of a unit.
-// World space (three.js): x = plan x, z = plan y, y = up.
+// Used by the plan tracer (#/editor) and the sample building; the viewer itself uses src/plan/types.ts.
 
 export type Rect = { x: number; y: number; w: number; d: number }
 
@@ -32,33 +32,5 @@ export type UnitType = {
   furniture: Furniture[]
 }
 
-export type UnitStatus = 'available' | 'reserved' | 'sold'
-
 /** Where a unit sits on the floor plate. rot 180 = mirrored to the other side of the corridor. */
 export type Placement = { slot: string; typeId: string; x: number; y: number; rot: 0 | 180 }
-
-export type Unit = {
-  id: string // e.g. "703"
-  floor: number // 1-based floor number
-  slot: string
-  type: UnitType
-  placement: Placement
-  status: UnitStatus
-  area: number // m²
-  pricePerM2: number // ₮
-  price: number // ₮
-}
-
-export type Floor = { number: number; units: Unit[] }
-
-export type Building = {
-  name: string
-  address: string
-  plateWidth: number
-  plateDepth: number
-  floorHeight: number
-  wallHeight: number
-  floors: Floor[] // index 0 = floor 1 (lobby)
-  core: Rect
-  corridor: Rect
-}
