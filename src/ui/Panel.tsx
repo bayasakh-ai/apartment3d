@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FLOORS, ROOM_COUNTS, SOURCE, SPEC, STATUS_COLOR, findUnit, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
+import { FLOORS, PUBLISHED, ROOM_COUNTS, SOURCE, SPEC, STATUS_COLOR, findUnit, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
 import { useStore } from '../store'
 
 const STATUS_LABEL: Record<UnitStatus, string> = { available: 'Available', reserved: 'Reserved', sold: 'Sold' }
@@ -66,12 +66,17 @@ function BuildingSource() {
     <div className="source">
       <h3>Building</h3>
       <div className="chips">
+        {PUBLISHED && (
+          <button className={SOURCE === 'published' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'published' && switchBuilding('published')}>
+            {PUBLISHED.name}
+          </button>
+        )}
         <button className={SOURCE === 'sample' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'sample' && switchBuilding('sample')}>
           Sample
         </button>
         {hasImported() && (
           <button className={SOURCE === 'imported' ? 'chip on' : 'chip'} onClick={() => SOURCE !== 'imported' && switchBuilding('imported')}>
-            Imported{SOURCE === 'imported' ? `: ${SPEC.name}` : ''}
+            My import{SOURCE === 'imported' ? `: ${SPEC.name}` : ''}
           </button>
         )}
       </div>

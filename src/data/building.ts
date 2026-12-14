@@ -25,15 +25,25 @@ export type Floor = { number: number; units: Unit[] }
 export const STORAGE_BUILDING = 'apt3d-building-v1'
 export const STORAGE_ACTIVE = 'apt3d-active'
 
-function loadSpec(): { spec: BuildingSpec; source: 'sample' | 'imported' } {
+// Buildings published with the site: drop a JSON from "Download building JSON" into src/data/published/.
+// The first one (by file name) is what every visitor sees by default.
+const publishedFiles = import.meta.glob<BuildingSpec>('./published/*.json', { eager: true, import: 'default' })
+export const PUBLISHED: BuildingSpec | null = Object.keys(publishedFiles).sort().map((k) => publishedFiles[k])[0] ?? null
+
+export type Source = 'sample' | 'published' | 'imported'
+
+function loadSpec(): { spec: BuildingSpec; source: Source } {
+  let active: string | null = null
   try {
-    if (localStorage.getItem(STORAGE_ACTIVE) === 'imported') {
+    active = localStorage.getItem(STORAGE_ACTIVE)
+    if (active === 'imported') {
       const raw = localStorage.getItem(STORAGE_BUILDING)
       if (raw) return { spec: JSON.parse(raw) as BuildingSpec, source: 'imported' }
     }
   } catch {
-    /* storage unavailable or bad data: fall back to the sample */
+    /* storage unavailable or bad data: fall back below */
   }
+  if (PUBLISHED && active !== 'sample') return { spec: PUBLISHED, source: 'published' }
   return { spec: SAMPLE_SPEC, source: 'sample' }
 }
 const loaded = loadSpec()
@@ -48,7 +58,7 @@ export function hasImported() {
     return false
   }
 }
-export function switchBuilding(to: 'sample' | 'imported') {
+export function switchBuilding(to: Source) {
   try {
     localStorage.setItem(STORAGE_ACTIVE, to)
   } catch {

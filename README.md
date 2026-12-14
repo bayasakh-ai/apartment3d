@@ -23,6 +23,17 @@ npm run build      # type-check + production build into dist/
 
 The time slider moves the sun and switches the building lights on at night.
 
+## Deploy (Cloudflare Workers)
+
+The site is static and deploys as a Cloudflare Worker with static assets (`wrangler.jsonc`).
+
+- **Automatic** (recommended): in the Cloudflare dashboard, Workers & Pages → Create → import the `apartment3d` GitHub repo. Build command `npm run build`, deploy command `npx wrangler deploy`. Every push to `main` then goes live.
+- **Manual**: `npx wrangler login` once, then `npm run deploy`.
+
+### Publishing a building for visitors
+
+Imports are saved in your own browser only. To show a building to everyone: on the import page click **Download building JSON**, put the file in `src/data/published/`, commit and push. The first file there (by name) becomes the default building on the site; the sample stays available as a switch.
+
 ## Import a floor plan (`#/import`)
 
 The main way to get a real building in. Open the "Import plan" link in the viewer or `http://localhost:5173/#/import`.
