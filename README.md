@@ -46,6 +46,20 @@ Navigation floats on every public page: a glass header on desktop, a glass tab b
 - Fonts: Manrope (headings) and Inter (body), self-hosted from npm (`@fontsource/*`). The kit's Plus Jakarta Sans has no basic Cyrillic, so Manrope stands in for Mongolian headings.
 - Buttons are pills (brass = main action, harbor-mist = soft, glass on dark). Glass = translucent fill + `blur(24px) saturate(170%)` + a 1px top highlight instead of a border.
 
+## Real floor plans
+
+Buildings 1–4 use the developer's real plans (`src/data/real/`, traced from their A–Q sales sheets with `tools/trace/`). Every apartment's area equals the sheet's total, room by room; balconies count 50% as on the sheets.
+
+| Building | Plan | Floors |
+|---|---|---|
+| 1 (2 = mirror) | 1R block | 2: N, O, P, C, D, E · 3–4: N, O, F, C, D, E · 5–20: A–F |
+| 4 (3 = mirror) | 4R block | 2: G–L, Q · 3–20: G–M |
+| 5, 6 | sample plan (waiting for sheets) | 2–20 |
+
+All buildings have 20 floors; the ground floor is shops and the lobby. Apartment numbers are floor + letter (`7A`). A building can have several plans (`floorPlans` in `BuildingSpec`); floors that share a plan share geometry. The sheets call room 4 of N and O a bedroom at 4.3 m²; the renders show a bathroom, so it is shown as one.
+
+Furniture is placed automatically per room (`src/plan/furnish.ts`) and drawn with low-poly models (`src/scene/furnitureModels.ts`): sofa with cushions, bed with pillows and nightstands, kitchen run with sink, hob, upper cabinets and fridge, dining set, TV unit, rug, bath, toilet, vanity with mirror, wardrobe, shoe cabinet and plants.
+
 ## Real map under the хотхон
 
 The 3D ground is a satellite photo of the real site (`location` of the project in `src/content/site.ts`, now 47°55'12.7"N 106°57'50.9"E), turned so its north matches the site's `northAngle`. Two layers: a sharp one over ~600 m around the site and a softer one to ~3 km. The stand-in grey neighbour blocks and road are hidden while it is on. If the photos can't load, the plain green ground comes back. Visitors can switch it off in Settings ("Бодит газрын зураг").

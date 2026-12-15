@@ -7,9 +7,11 @@ import { footprintRects, shellPlan } from '../plan/shell'
 export const CUT_HEIGHT = 1.2 // section cut for the floor overview, like an architectural plan
 
 /** What every building needs from outside: outer walls, windows and one slab plate per floor. */
-function build(b: BuildingData) {
-  const { plan, spec, toWorld } = b
-  const ext = exteriorParts(plan, true)
+function build(b: BuildingData, pi: number) {
+  const { spec, toWorld } = b
+  const plan = b.plans[pi]
+  // real plans draw their balconies as rooms; only plans without them get generated ones
+  const ext = exteriorParts(plan, !plan.rooms.some((r) => r.kind === 'balcony'))
   const shell = shellPlan(plan)
   return {
     facade: worldUV(wallsGeometry(shell, spec.floorHeight, spec.floorHeight, toWorld)),
@@ -23,16 +25,18 @@ function build(b: BuildingData) {
 }
 export type Geo = ReturnType<typeof build>
 
-// Every floor of a building uses the same typical plan, so its geometry is built once and shared.
+// Floors with the same plan share geometry: it is built once per plan.
 const cache = new Map<string, Geo>()
-export function geoOf(b: BuildingData): Geo {
-  if (!cache.has(b.id)) cache.set(b.id, build(b))
-  return cache.get(b.id)!
+export function geoOf(b: BuildingData, pi = 0): Geo {
+  const k = `${b.id}:${pi}`
+  if (!cache.has(k)) cache.set(k, build(b, pi))
+  return cache.get(k)!
 }
 
 /** Inner walls and glass: built only when a floor of that building is opened. */
-function buildInterior(b: BuildingData) {
-  const { plan, spec, toWorld } = b
+function buildInterior(b: BuildingData, pi: number) {
+  const { spec, toWorld } = b
+  const plan = b.plans[pi]
   return {
     wallsFull: wallsGeometry(plan, spec.wallHeight, spec.floorHeight, toWorld),
     wallsCut: wallsGeometry(plan, CUT_HEIGHT, spec.floorHeight, toWorld),
@@ -41,16 +45,17 @@ function buildInterior(b: BuildingData) {
   }
 }
 const interiorCache = new Map<string, ReturnType<typeof buildInterior>>()
-export function interiorOf(b: BuildingData) {
-  if (!interiorCache.has(b.id)) interiorCache.set(b.id, buildInterior(b))
-  return interiorCache.get(b.id)!
+export function interiorOf(b: BuildingData, pi = 0) {
+  const k = `${b.id}:${pi}`
+  if (!interiorCache.has(k)) interiorCache.set(k, buildInterior(b, pi))
+  return interiorCache.get(k)!
 }
 
 const roomCache = new Map<string, BufferGeometry>()
-export function roomFloorGeometry(b: BuildingData, roomId: string) {
-  const key = `${b.id}:${roomId}`
+export function roomFloorGeometry(b: BuildingData, roomId: string, pi = 0) {
+  const key = `${b.id}:${pi}:${roomId}`
   if (!roomCache.has(key)) {
-    const room = b.plan.rooms.find((r) => r.id === roomId)
+    const room = b.plans[pi].rooms.find((r) => r.id === roomId)
     roomCache.set(key, rectsGeometry(room?.rects ?? [], 0.0, 0.05, b.toWorld))
   }
   return roomCache.get(key)!

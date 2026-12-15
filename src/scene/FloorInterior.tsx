@@ -4,6 +4,8 @@ import { STATUS_COLOR, type BuildingData, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
 import { useBuilding, useStore } from '../store'
 import { sunState } from './sun'
+import { mainRect } from '../plan/furnish'
+import { furnitureGeometry } from './furnitureModels'
 import { geoOf, interiorOf, roomFloorGeometry } from './geoms'
 
 const ROOM_FLOOR: Record<RoomKind, string> = {
@@ -13,18 +15,10 @@ const ROOM_FLOOR: Record<RoomKind, string> = {
   bath: '#cdd6da',
   hall: '#b89d82',
   corridor: '#d6d0c6',
+  balcony: '#bdb7ae',
   other: '#c8bfb2',
 }
-const FURNITURE_COLOR: Record<PlanFurniture['kind'], string> = {
-  sofa: '#56606d',
-  table: '#7a5a3c',
-  bed: '#e6e0d4',
-  counter: '#ece8e1',
-  tub: '#f4f4f2',
-  wardrobe: '#a88866',
-  tv: '#2b2f35',
-  rug: '#8b7d6b',
-}
+const furnitureMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 })
 
 const wallMat = new MeshStandardMaterial({ color: '#f2efe9', roughness: 0.9 })
 const glassMat = new MeshStandardMaterial({ color: '#a9d0e6', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.25, depthWrite: false })
@@ -36,7 +30,7 @@ const railGlassMat = new MeshStandardMaterial({ color: '#cfe6f2', roughness: 0.0
 
 const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 6 // ignore clicks that were really drags
 
-function RoomFloor({ b, room, units }: { b: BuildingData; room: PlanRoom; units: Unit[] }) {
+function RoomFloor({ b, room, units, pi }: { b: BuildingData; room: PlanRoom; units: Unit[]; pi: number }) {
   const view = useStore((s) => s.view)
   const selectedId = useStore((s) => s.unitId)
   const hoverUnit = useStore((s) => s.hoverUnit)
@@ -59,7 +53,7 @@ function RoomFloor({ b, room, units }: { b: BuildingData; room: PlanRoom; units:
 
   return (
     <mesh
-      geometry={roomFloorGeometry(b, room.id)}
+      geometry={roomFloorGeometry(b, room.id, pi)}
       receiveShadow
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -98,14 +92,30 @@ function NightLights({ b, unit }: { b: BuildingData; unit: Unit }) {
   )
 }
 
-function Furniture({ b, f }: { b: BuildingData; f: PlanFurniture }) {
+const ROT: Record<'n' | 's' | 'w' | 'e', number> = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 }
+
+/** Which way a piece without a stored direction faces: away from the nearest wall of its room. */
+function guessFace(f: PlanFurniture, room: PlanRoom | undefined): 'n' | 's' | 'w' | 'e' | undefined {
+  const r = room && mainRect(room)
+  if (!r) return undefined
+  const d: ['n' | 's' | 'w' | 'e', number][] = [
+    ['s', f.y0 - r.y0],
+    ['n', r.y1 - f.y1],
+    ['e', f.x0 - r.x0],
+    ['w', r.x1 - f.x1],
+  ]
+  return d.sort((a, b) => a[1] - b[1])[0][0]
+}
+
+function Furniture({ b, f, room }: { b: BuildingData; f: PlanFurniture; room?: PlanRoom }) {
   const [x, z] = b.toWorld((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2)
-  return (
-    <mesh position={[x, 0.05 + f.h / 2, z]} castShadow receiveShadow>
-      <boxGeometry args={[f.x1 - f.x0, f.h, f.y1 - f.y0]} />
-      <meshStandardMaterial color={FURNITURE_COLOR[f.kind]} roughness={0.8} />
-    </mesh>
-  )
+  const free = f.kind === 'rug' || f.kind === 'dining' || f.kind === 'table' || f.kind === 'plant'
+  const face = free ? undefined : f.face ?? guessFace(f, room)
+  const sx = f.x1 - f.x0
+  const sz = f.y1 - f.y0
+  const sideways = face === 'e' || face === 'w'
+  const geo = furnitureGeometry(f.kind, sideways ? sz : sx, sideways ? sx : sz, f.h)
+  return <mesh geometry={geo} material={furnitureMat} position={[x, 0.05, z]} rotation-y={face ? ROT[face] : 0} castShadow receiveShadow />
 }
 
 export function FloorInterior() {
@@ -115,8 +125,10 @@ export function FloorInterior() {
   const b = useBuilding()
   if (floor === null || view === 'building' || view === 'site') return null
 
-  const GEO = geoOf(b)
-  const IN = interiorOf(b)
+  const pi = b.planIndexOf(floor)
+  const plan = b.plans[pi]
+  const GEO = geoOf(b, pi)
+  const IN = interiorOf(b, pi)
   const units = b.floors.find((f) => f.number === floor)?.units ?? []
   const selected = units.find((u) => u.id === unitId)
   const full = view === 'unit' || view === 'room'
@@ -135,14 +147,14 @@ export function FloorInterior() {
           <mesh geometry={GEO.balconyGlass} material={railGlassMat} />
         </>
       )}
-      {b.plan.rooms.map((r) => (
-        <RoomFloor key={r.id} b={b} room={r} units={units} />
+      {plan.rooms.map((r) => (
+        <RoomFloor key={r.id} b={b} room={r} units={units} pi={pi} />
       ))}
 
       {selected &&
-        b.plan.furniture
+        plan.furniture
           .filter((f) => selected.rooms.some((r) => r.id === f.room))
-          .map((f, i) => <Furniture key={i} b={b} f={f} />)}
+          .map((f, i) => <Furniture key={i} b={b} f={f} room={plan.rooms.find((r) => r.id === f.room)} />)}
 
       {selected && full && <NightLights b={b} unit={selected} />}
 

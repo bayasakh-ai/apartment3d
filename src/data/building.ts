@@ -1,12 +1,12 @@
 import { DEFAULT_PROJECT } from '../content/site'
 import { autoFurnish } from '../plan/furnish'
 import type { BuildingSpec, ComplexSpec, Plan, PlanRoom, R, RoomKind } from '../plan/types'
-import { SAMPLE_COMPLEX } from './sample'
+import { REAL_COMPLEX } from './real'
 
 export type UnitStatus = 'available' | 'reserved' | 'sold'
 
 export type Unit = {
-  id: string // e.g. "703" (unique within its building)
+  id: string // floor + slot, e.g. "7A" (unique within its building)
   buildingId: string
   floor: number
   slot: string
@@ -22,14 +22,21 @@ export type Unit = {
   bbox: R
 }
 
-export type Floor = { number: number; units: Unit[] }
+/** `plan` indexes BuildingData.plans: floors that share a plan share geometry. */
+export type Floor = { number: number; units: Unit[]; plan: number }
 
 /** One building of the complex, with everything the viewer needs. */
 export type BuildingData = {
   id: string
   label: string
   spec: BuildingSpec
+  /** the typical floor plan (= plans[0]) */
   plan: Plan
+  /** every distinct floor plan of the building; plans[0] is the typical one */
+  plans: Plan[]
+  /** plan of a floor */
+  planOf: (floor: number) => Plan
+  planIndexOf: (floor: number) => number
   floors: Floor[]
   units: Unit[]
   roomCounts: number[]
@@ -76,7 +83,7 @@ function loadComplex(): { complex: ComplexSpec; source: Source } {
     /* storage unavailable or bad data: fall back below */
   }
   if (PUBLISHED && active !== 'sample') return { complex: PUBLISHED, source: 'published' }
-  return { complex: SAMPLE_COMPLEX, source: 'sample' }
+  return { complex: REAL_COMPLEX, source: 'sample' }
 }
 const loaded = loadComplex()
 export const COMPLEX = loaded.complex
@@ -134,12 +141,20 @@ function statusFor(id: string): UnitStatus {
   return r < 0.55 ? 'available' : r < 0.72 ? 'reserved' : 'sold'
 }
 const COUNTS_AS_ROOM: RoomKind[] = ['living', 'bedroom']
+const ROOM_ORDER: RoomKind[] = ['hall', 'living', 'kitchen', 'bedroom', 'bath', 'other', 'balcony', 'corridor']
+const byRoomOrder = (a: PlanRoom, b: PlanRoom) => ROOM_ORDER.indexOf(a.kind) - ROOM_ORDER.indexOf(b.kind) || a.name.localeCompare(b.name)
 
 function makeBuilding(cb: ComplexSpec['buildings'][number]): BuildingData {
   const spec = cb.spec
-  // rooms without furniture (e.g. imported plans) get simple furniture placed automatically
-  const plan: Plan = { ...spec.plan, furniture: [...spec.plan.furniture, ...autoFurnish(spec.plan)] }
-  const bounds = planBounds(plan)
+  // rooms without furniture (e.g. imported plans) get furniture placed automatically
+  const furnished = (p: Plan): Plan => ({ ...p, furniture: [...p.furniture, ...autoFurnish(p)] })
+  const plans = [spec.plan, ...(spec.floorPlans ?? []).map((f) => f.plan)].map(furnished)
+  const planIndexOf = (n: number) => {
+    const i = (spec.floorPlans ?? []).findIndex((f) => n >= f.from && n <= f.to)
+    return i < 0 ? 0 : i + 1
+  }
+  const plan = plans[0]
+  const bounds = boundsOf(plans.map(planBounds))
   const toWorld = (x: number, y: number) => siteToWorld(x + cb.x, y + cb.y)
   const [wx, wz] = toWorld((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2)
   const floorBaseY = (n: number) => (n - 1) * spec.floorHeight
@@ -147,13 +162,15 @@ function makeBuilding(cb: ComplexSpec['buildings'][number]): BuildingData {
   const floors: Floor[] = []
   const firstResidential = spec.groundIsLobby ? 2 : 1
   for (let n = 1; n <= spec.floors; n++) {
+    const pi = planIndexOf(n)
     if (n < firstResidential) {
-      floors.push({ number: n, units: [] })
+      floors.push({ number: n, units: [], plan: pi })
       continue
     }
-    const units = plan.units.map((pu): Unit => {
-      const rooms = plan.rooms.filter((r) => r.unit === pu.slot)
-      const area = Math.round(rooms.reduce((s, r) => s + r.area, 0) * 10) / 10
+    const fp = plans[pi]
+    const units = [...fp.units].sort((a, b) => a.slot.localeCompare(b.slot, undefined, { numeric: true })).map((pu): Unit => {
+      const rooms = fp.rooms.filter((r) => r.unit === pu.slot).sort(byRoomOrder)
+      const area = Math.round(rooms.reduce((s, r) => s + r.area, 0) * 100) / 100
       const bbox = boundsOf(rooms.flatMap((r) => r.rects))
       const cx = rooms.reduce((s, r) => s + r.cx * r.area, 0) / (area || 1)
       const cy = rooms.reduce((s, r) => s + r.cy * r.area, 0) / (area || 1)
@@ -176,7 +193,7 @@ function makeBuilding(cb: ComplexSpec['buildings'][number]): BuildingData {
         bbox,
       }
     })
-    floors.push({ number: n, units })
+    floors.push({ number: n, units, plan: pi })
   }
   const units = floors.flatMap((f) => f.units)
   return {
@@ -184,6 +201,9 @@ function makeBuilding(cb: ComplexSpec['buildings'][number]): BuildingData {
     label: cb.label,
     spec,
     plan,
+    plans,
+    planOf: (n) => plans[planIndexOf(n)],
+    planIndexOf,
     floors,
     units,
     roomCounts: [...new Set(units.map((u) => u.roomCount))].sort((a, b) => a - b),

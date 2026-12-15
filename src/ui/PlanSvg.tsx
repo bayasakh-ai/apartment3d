@@ -21,7 +21,9 @@ const rect = (r: R, key: string | number, fill: string, stroke?: string) => (
 /** Clean 2D floor plan in metres (SVG), for brochures and the QR cards. */
 export function PlanSvg({ b, highlight, floorUnits, lang, className }: Props) {
   const BOUNDS = b.bounds
-  const PLAN = b.plan
+  // the plan of the floor being shown (lower floors can differ from the typical one)
+  const floor = highlight?.floor ?? floorUnits?.[0]?.floor
+  const PLAN = floor ? b.planOf(floor) : b.plan
   const pad = 1.2
   const vb = `${BOUNDS.x0 - pad} ${BOUNDS.y0 - pad} ${BOUNDS.x1 - BOUNDS.x0 + pad * 2} ${BOUNDS.y1 - BOUNDS.y0 + pad * 2}`
   const slots = PLAN.units.map((u) => u.slot)

@@ -10,11 +10,11 @@ const area = (r: R) => (r.x1 - r.x0) * (r.y1 - r.y0)
 const gap = (a: R, b: R) => Math.max(0, a.x0 - b.x1, b.x0 - a.x1) + Math.max(0, a.y0 - b.y1, b.y0 - a.y1)
 
 /** Stand inside the room's main rectangle, facing its largest window (or along its long side). */
-function roomEye(b: BuildingData, room: PlanRoom) {
+function roomEye(b: BuildingData, room: PlanRoom, floor: number) {
   const main = [...room.rects].sort((a, b) => area(b) - area(a))[0]
   const c = new Vector2((main.x0 + main.x1) / 2, (main.y0 + main.y1) / 2)
   const half = new Vector2((main.x1 - main.x0) / 2, (main.y1 - main.y0) / 2)
-  const wins = b.plan.windows.filter((w) => room.rects.some((r) => gap(r, w) < 0.4))
+  const wins = b.planOf(floor).windows.filter((w) => room.rects.some((r) => gap(r, w) < 0.4))
   wins.sort((a, b) => Math.max(b.x1 - b.x0, b.y1 - b.y0) - Math.max(a.x1 - a.x0, a.y1 - a.y0))
   let dir: Vector2
   if (wins[0]) {
@@ -106,7 +106,7 @@ export function CameraRig() {
 
     const room = unit.rooms.find((r) => r.id === roomId)
     if (!room) return
-    const { eye, look } = roomEye(b, room)
+    const { eye, look } = roomEye(b, room, unit.floor)
     const [ex, ez] = toWorld(eye.x, eye.y)
     const [lx, lz] = toWorld(look.x, look.y)
     const e = new Vector3(ex, y + 1.6, ez)

@@ -78,6 +78,7 @@ export const KIND_NAME: Record<RoomKind, string> = {
   kitchen: 'Kitchen',
   bath: 'Bathroom',
   hall: 'Hall',
+  balcony: 'Balcony',
   corridor: 'Corridor',
   other: 'Room',
 }

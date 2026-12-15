@@ -126,11 +126,14 @@ export function useT() {
 
 // Room and apartment names come from plans in English; show them in Mongolian when they are standard names.
 const ROOM_MN: [RegExp, string][] = [
-  [/^living \+ kitchen/i, 'Зочны өрөө + гал тогоо'],
+  [/^living \+ kitchen/i, 'Зочны өрөө, гал тогоо'],
+  [/^entrance hall/i, 'Үүдний өрөө'],
+  [/^dressing room/i, 'Хувцасны өрөө'],
+  [/^balcony/i, 'Тагт'],
   [/^living room/i, 'Зочны өрөө'],
   [/^bedroom/i, 'Унтлагын өрөө'],
   [/^kitchen/i, 'Гал тогоо'],
-  [/^bathroom/i, 'Угаалгын өрөө'],
+  [/^bathroom/i, 'Ариун цэврийн өрөө'],
   [/^hall/i, 'Үүдний хэсэг'],
   [/^corridor/i, 'Коридор'],
   [/^room/i, 'Өрөө'],

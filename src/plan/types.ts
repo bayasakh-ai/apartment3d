@@ -3,7 +3,7 @@
 
 export type R = { x0: number; y0: number; x1: number; y1: number }
 
-export type RoomKind = 'living' | 'bedroom' | 'kitchen' | 'bath' | 'hall' | 'corridor' | 'other'
+export type RoomKind = 'living' | 'bedroom' | 'kitchen' | 'bath' | 'hall' | 'corridor' | 'balcony' | 'other'
 
 export type PlanRoom = {
   id: string
@@ -18,7 +18,9 @@ export type PlanRoom = {
 
 export type PlanWindow = R & { axis: 'h' | 'v' }
 
-export type PlanFurniture = R & { kind: 'sofa' | 'table' | 'bed' | 'counter' | 'tub' | 'wardrobe' | 'tv' | 'rug'; h: number; room: string }
+export type FurnitureKind = 'sofa' | 'table' | 'bed' | 'counter' | 'tub' | 'wardrobe' | 'tv' | 'rug' | 'nightstand' | 'dining' | 'plant' | 'toilet' | 'basin' | 'cabinet'
+/** `face`: the side of the room the piece's front looks towards (n = up on the drawing). */
+export type PlanFurniture = R & { kind: FurnitureKind; h: number; room: string; face?: 'n' | 's' | 'w' | 'e' }
 
 export type PlanUnit = { slot: string; name: string }
 
@@ -45,7 +47,10 @@ export type BuildingSpec = {
   northAngle?: number
   /** exterior look */
   facade?: { style: FacadeStyle; color: string; balconies?: boolean }
+  /** the typical floor plan */
   plan: Plan
+  /** floors whose plan differs from the typical one (inclusive floor ranges) */
+  floorPlans?: { from: number; to: number; plan: Plan }[]
 }
 
 /** A хотхон: several buildings placed on one site (metres, y down like the drawings). */

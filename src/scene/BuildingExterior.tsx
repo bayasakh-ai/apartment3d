@@ -14,7 +14,7 @@ const LIFT = 10
 
 function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: boolean }) {
   const group = useRef<Group>(null)
-  const geo = geoOf(b)
+  const geo = geoOf(b, b.planIndexOf(n))
   const base = b.floorBaseY(n)
   const lobby = !hasUnits
   // not every floor has its lights on to the same degree at night
@@ -113,7 +113,7 @@ function Roof({ b }: { b: BuildingData }) {
   })
   return (
     <group ref={group} position-y={b.floorBaseY(top + 1)}>
-      <mesh geometry={geoOf(b).slab} position-y={0.2} castShadow receiveShadow>
+      <mesh geometry={geoOf(b, b.planIndexOf(top)).slab} position-y={0.2} castShadow receiveShadow>
         <meshStandardMaterial {...roofMat} />
       </mesh>
     </group>
@@ -148,7 +148,6 @@ function Stack({ geometry, material, floors, b, shadow }: { geometry: BufferGeom
 }
 
 export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: boolean }) {
-  const geo = geoOf(b)
   const style = useStore((s) => s.facadeStyle)
   const color = useStore((s) => s.facadeColor)
   const balconies = useStore((s) => s.balconies)
@@ -156,8 +155,17 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
   const lobbyMats = useMemo(() => facadeMaterials(style, color, true), [style, color])
   useEffect(() => () => [...Object.values(mats), ...Object.values(lobbyMats)].forEach((m) => typeof m === 'object' && m.dispose()), [mats, lobbyMats])
 
-  const resid = useMemo(() => b.floors.filter((f) => f.units.length).map((f) => f.number), [b])
-  const lobby = useMemo(() => b.floors.filter((f) => !f.units.length).map((f) => f.number), [b])
+  // floors that share a plan and a look are drawn together as instances
+  const groups = useMemo(() => {
+    const g = new Map<string, { pi: number; lobby: boolean; floors: number[] }>()
+    for (const f of b.floors) {
+      const lobby = !f.units.length
+      const k = `${f.plan}:${lobby}`
+      if (!g.has(k)) g.set(k, { pi: f.plan, lobby, floors: [] })
+      g.get(k)!.floors.push(f.number)
+    }
+    return [...g.values()]
+  }, [b])
 
   useFrame(() => {
     const { hour, season, hoverBuilding, view } = useStore.getState()
@@ -172,6 +180,7 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
   })
 
   const { goBuilding, setHoverBuilding } = useStore.getState()
+  const top = b.spec.floors
   return (
     <group
       onPointerOver={(e) => {
@@ -186,25 +195,26 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
         goBuilding(b.id)
       }}
     >
-      {[
-        { m: mats, floors: resid },
-        { m: lobbyMats, floors: lobby },
-      ].map(({ m, floors }, i) => (
-        <group key={i}>
-          <Stack b={b} floors={floors} geometry={geo.slab} material={m.slab} shadow />
-          <Stack b={b} floors={floors} geometry={geo.facade} material={m.wall} shadow />
-          <Stack b={b} floors={floors} geometry={geo.glassFull} material={m.glass} />
-          <Stack b={b} floors={floors} geometry={geo.frames} material={m.frame} />
-          {balconies && i === 0 && (
-            <>
-              <Stack b={b} floors={floors} geometry={geo.balconySlabs} material={m.balcony} shadow />
-              <Stack b={b} floors={floors} geometry={geo.balconyRails} material={m.frame} />
-              <Stack b={b} floors={floors} geometry={geo.balconyGlass} material={m.railGlass} />
-            </>
-          )}
-        </group>
-      ))}
-      <mesh geometry={geo.slab} position-y={b.floorBaseY(b.spec.floors + 1) + 0.2} castShadow receiveShadow>
+      {groups.map(({ pi, lobby, floors }) => {
+        const geo = geoOf(b, pi)
+        const m = lobby ? lobbyMats : mats
+        return (
+          <group key={`${pi}:${lobby}`}>
+            <Stack b={b} floors={floors} geometry={geo.slab} material={m.slab} shadow />
+            <Stack b={b} floors={floors} geometry={geo.facade} material={m.wall} shadow />
+            <Stack b={b} floors={floors} geometry={geo.glassFull} material={m.glass} />
+            <Stack b={b} floors={floors} geometry={geo.frames} material={m.frame} />
+            {balconies && !lobby && (
+              <>
+                <Stack b={b} floors={floors} geometry={geo.balconySlabs} material={m.balcony} shadow />
+                <Stack b={b} floors={floors} geometry={geo.balconyRails} material={m.frame} />
+                <Stack b={b} floors={floors} geometry={geo.balconyGlass} material={m.railGlass} />
+              </>
+            )}
+          </group>
+        )
+      })}
+      <mesh geometry={geoOf(b, b.planIndexOf(top)).slab} position-y={b.floorBaseY(top + 1) + 0.2} castShadow receiveShadow>
         <meshStandardMaterial {...roofMat} />
       </mesh>
     </group>
