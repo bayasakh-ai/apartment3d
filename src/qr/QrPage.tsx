@@ -1,7 +1,7 @@
 import QRCode from 'qrcode'
 import { useEffect, useMemo, useState } from 'react'
 import { BUILDINGS, COMPLEX, MULTI, SOURCE, formatMNT, type Unit } from '../data/building'
-import { floorLink, unitLink } from '../route'
+import { VIEWER, floorLink, unitLink } from '../route'
 import { localName } from '../i18n'
 import { useStore } from '../store'
 import { PlanSvg } from '../ui/PlanSvg'
@@ -141,7 +141,7 @@ export function QrPage() {
   return (
     <div className="qr-page">
       <header className="qr-top no-print">
-        <a href="#/">{tx.back}</a>
+        <a href={VIEWER}>{tx.back}</a>
         <b>{tx.title}</b>
         <div className="lang">
           {(['mn', 'en'] as const).map((l) => (

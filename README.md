@@ -23,6 +23,20 @@ npm run build      # type-check + production build into dist/
 
 The time slider moves the sun and switches the building lights on at night.
 
+## Website pages
+
+| Address | Page |
+|---|---|
+| `/` | Product home: hero, how it works, features, projects, demo request form |
+| `/#/about`, `/#/contact` | About us; contact form and contact cards |
+| `/#/p/sample` | Project page: key facts, apartment types with live prices and availability, site plan, developer, how to buy, FAQ, question form |
+| `/#/p/sample/3d…` | The 3D viewer (deep links: `…/3d/b/3/unit/903`); older `#/b/…` links redirect here |
+| `/#/admin`, `/#/qr`, `/#/import` | Staff tools |
+
+**All texts, names, phones, addresses and FAQ are in `src/content/site.ts`** (Mongolian + English, placeholders for now). Page images are real screenshots in `public/img/`.
+
+Navigation floats on every public page: a bottom tab bar on phones, a side rail on desktop. **Settings** (gear) has language, 3D quality (Auto / High / Battery saver), shadows, smooth camera and price format, saved per visitor.
+
 ## Deploy (Cloudflare Workers)
 
 The site is static and deploys as a Cloudflare Worker with static assets (`wrangler.jsonc`).

@@ -1,0 +1,235 @@
+import type { Project } from '../../content/site'
+import { BUILDINGS, COMPLEX, MULTI, SITE, formatMNT, type Unit } from '../../data/building'
+import { useT } from '../../i18n'
+import { VIEWER } from '../../route'
+import { useStore } from '../../store'
+import { ContactForm } from '../ContactForm'
+import { SiteFooter } from '../Footer'
+import { IconArrow } from '../icons'
+import { ContactCard } from './ContactPage'
+import { useL } from '../useL'
+
+const TX = {
+  delivery: { mn: 'Ашиглалтад орох', en: 'Ready' },
+  buildings: { mn: 'Байр', en: 'Buildings' },
+  floors: { mn: 'Давхар', en: 'Floors' },
+  apartments: { mn: 'Нийт айл', en: 'Apartments' },
+  availableNow: { mn: 'Одоо сул', en: 'Available now' },
+  types: { mn: 'Айлын төрлүүд', en: 'Apartment types' },
+  rooms: { mn: '{n} өрөө', en: '{n}-room' },
+  area: { mn: '{a}–{b} м²', en: '{a}–{b} m²' },
+  from: { mn: '{p}-өөс', en: 'from {p}' },
+  left: { mn: '{n} сул', en: '{n} available' },
+  soldOut: { mn: 'Дууссан', en: 'Sold out' },
+  plan: { mn: 'Хотхоны байршил', en: 'Site plan' },
+  planHint: { mn: 'Байр дээр дарж 3D-ээр үзээрэй', en: 'Tap a building to explore it in 3D' },
+  developer: { mn: 'Барилгын компани', en: 'The developer' },
+  since: { mn: '{y} оноос', en: 'since {y}' },
+  delivered: { mn: 'ашиглалтад оруулсан төсөл', en: 'projects delivered' },
+  built: { mn: 'айл барьсан', en: 'apartments built' },
+  buying: { mn: 'Худалдан авах нөхцөл', en: 'How to buy' },
+  faq: { mn: 'Түгээмэл асуулт', en: 'FAQ' },
+  ask: { mn: 'Асуулт асуух', en: 'Ask a question' },
+  book: { mn: 'Үзлэгт бүртгүүлэх', en: 'Book a viewing' },
+}
+
+function SitePlan() {
+  const pad = 4
+  const w = SITE.x1 - SITE.x0 + pad * 2
+  const h = SITE.y1 - SITE.y0 + pad * 2
+  const fs = Math.max(w, h) / 16
+  return (
+    <svg className="site-plan" viewBox={`${SITE.x0 - pad} ${SITE.y0 - pad} ${w} ${h}`}>
+      {(COMPLEX.courtyard ?? []).map((r, i) => (
+        <rect key={i} x={r.x0} y={r.y0} width={r.x1 - r.x0} height={r.y1 - r.y0} fill="#6f8f57" opacity={0.75} />
+      ))}
+      {COMPLEX.buildings.map((cb) => {
+        const b = BUILDINGS.find((x) => x.id === cb.id)!
+        const rects = [...b.plan.rooms.flatMap((r) => r.rects), ...b.plan.walls, ...b.plan.solids]
+        const cx = (b.bounds.x0 + b.bounds.x1) / 2 + cb.x
+        const cy = (b.bounds.y0 + b.bounds.y1) / 2 + cb.y
+        const free = b.units.filter((u) => u.status === 'available').length
+        return (
+          <a key={cb.id} href={MULTI ? `${VIEWER}/b/${cb.id}` : VIEWER} className="sp-building">
+            {rects.map((r, i) => (
+              <rect key={i} x={r.x0 + cb.x} y={r.y0 + cb.y} width={r.x1 - r.x0} height={r.y1 - r.y0} />
+            ))}
+            <text x={cx} y={cy + fs * 0.1} fontSize={fs} textAnchor="middle" fontWeight={800}>
+              {cb.label}
+            </text>
+            <text x={cx} y={cy + fs * 0.95} fontSize={fs * 0.55} textAnchor="middle" className="sp-free">
+              {free}
+            </text>
+          </a>
+        )
+      })}
+    </svg>
+  )
+}
+
+export function ProjectPage({ project }: { project: Project }) {
+  const t = useT()
+  const l = useL()
+  const lang = useStore((s) => s.lang)
+  useStore((s) => s.dataVersion)
+  const units: Unit[] = BUILDINGS.flatMap((b) => b.units)
+  const free = units.filter((u) => u.status === 'available')
+  const floors = BUILDINGS.map((b) => b.spec.floors)
+  const minF = Math.min(...floors)
+  const maxF = Math.max(...floors)
+
+  // apartment types by number of rooms
+  const counts = [...new Set(units.map((u) => u.roomCount))].sort((a, b) => a - b)
+  const types = counts.map((n) => {
+    const all = units.filter((u) => u.roomCount === n)
+    const av = all.filter((u) => u.status === 'available')
+    const areas = all.map((u) => u.area)
+    return { n, min: Math.min(...areas), max: Math.max(...areas), free: av.length, from: av.length ? Math.min(...av.map((u) => u.price)) : 0 }
+  })
+
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+
+  return (
+    <div className="page">
+      <section className="hero project">
+        <div className="hero-text">
+          <p className="eyebrow">{l(project.district)}</p>
+          <h1>{l(project.name)}</h1>
+          <p className="lead">{l(project.tagline)}</p>
+          <div className="hero-cta">
+            <a className="btn primary" href={VIEWER}>
+              {t('open3d')} <IconArrow size={18} />
+            </a>
+            <button className="btn ghost" onClick={() => scrollTo('contact')}>
+              {TX.book[lang]}
+            </button>
+          </div>
+        </div>
+        <a className="hero-shot" href={VIEWER} aria-label={t('open3d')}>
+          <img src="/img/site.jpg" alt="" width={1200} height={760} />
+        </a>
+      </section>
+
+      <section className="block stats">
+        <div>
+          <b>{l(project.delivery)}</b>
+          <span>{TX.delivery[lang]}</span>
+        </div>
+        <div>
+          <b>{BUILDINGS.length}</b>
+          <span>{TX.buildings[lang]}</span>
+        </div>
+        <div>
+          <b>{minF === maxF ? minF : `${minF}–${maxF}`}</b>
+          <span>{TX.floors[lang]}</span>
+        </div>
+        <div>
+          <b>{units.length}</b>
+          <span>{TX.apartments[lang]}</span>
+        </div>
+        <div className="hl">
+          <b>{free.length}</b>
+          <span>{TX.availableNow[lang]}</span>
+        </div>
+      </section>
+
+      <section className="block">
+        <div className="feature-grid four">
+          {project.highlights.map((h, i) => (
+            <article key={i} className="feature">
+              <span className="feature-icon">{h.icon}</span>
+              <h3>{l(h.title)}</h3>
+              <p>{l(h.text)}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="block">
+        <h2>{TX.types[lang]}</h2>
+        <div className="types">
+          {types.map((ty) => (
+            <a
+              key={ty.n}
+              className="type-card"
+              href={VIEWER}
+              onClick={() => useStore.setState({ roomsFilter: ty.n })}
+            >
+              <h3>{TX.rooms[lang].replace('{n}', String(ty.n))}</h3>
+              <p className="muted">{TX.area[lang].replace('{a}', String(ty.min)).replace('{b}', String(ty.max))}</p>
+              <p className="price">{ty.free ? TX.from[lang].replace('{p}', formatMNT(ty.from)) : TX.soldOut[lang]}</p>
+              <p className={ty.free ? 'ok' : 'muted'}>{TX.left[lang].replace('{n}', String(ty.free))}</p>
+              <span className="link-arrow">
+                {t('open3d')} <IconArrow size={16} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {MULTI && (
+        <section className="block two-col">
+          <div>
+            <h2>{TX.plan[lang]}</h2>
+            <p className="muted">{TX.planHint[lang]}</p>
+            <div className="legend-row">
+              <i className="lg-free" /> {TX.availableNow[lang]}
+            </div>
+          </div>
+          <SitePlan />
+        </section>
+      )}
+
+      <section className="block two-col">
+        <div>
+          <p className="eyebrow">{TX.developer[lang]}</p>
+          <h2>{project.developer.name}</h2>
+          <p className="lead">{l(project.developer.about)}</p>
+          <div className="dev-stats">
+            <div>
+              <b>{TX.since[lang].replace('{y}', String(project.developer.founded))}</b>
+            </div>
+            <div>
+              <b>{project.developer.delivered}</b> <span>{TX.delivered[lang]}</span>
+            </div>
+            <div>
+              <b>{project.developer.apartmentsBuilt.toLocaleString('en-US')}</b> <span>{TX.built[lang]}</span>
+            </div>
+          </div>
+        </div>
+        <ContactCard title={project.developer.name} c={project.developer.contact} />
+      </section>
+
+      <section className="block">
+        <h2>{TX.buying[lang]}</h2>
+        <div className="feature-grid four">
+          {project.buying.map((b, i) => (
+            <article key={i} className="feature">
+              <h3>{l(b.title)}</h3>
+              <p>{l(b.text)}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="block narrow">
+        <h2>{TX.faq[lang]}</h2>
+        <div className="faq">
+          {project.faq.map((f, i) => (
+            <details key={i}>
+              <summary>{l(f.q)}</summary>
+              <p>{l(f.a)}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="block narrow" id="contact">
+        <h2>{TX.ask[lang]}</h2>
+        <ContactForm topic="project" />
+      </section>
+
+      <SiteFooter />
+    </div>
+  )
+}

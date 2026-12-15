@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BUILDINGS, MULTI, formatMNT, type UnitStatus } from '../data/building'
 import { basePricePerM2, refreshLive } from '../data/live'
+import { unitLink } from '../route'
 import { useStore } from '../store'
 import { ApiError, LEAD_STATUSES, deleteLead, getHealth, getLeads, getToken, getUnits, login, logout, patchLead, putUnits, type Health, type Lead, type LeadStatus, type UnitRow } from './api'
 import './admin.css'
@@ -32,6 +33,8 @@ const TXT = {
     del: 'Устгах',
     sure: 'Устгах уу?',
     general: 'Ерөнхий',
+    topicDeveloper: 'Хөгжүүлэгч / компани',
+    topicProject: 'Төслийн асуулт',
     lead: { new: 'Шинэ', contacted: 'Холбогдсон', viewing: 'Үзлэг товлосон', won: 'Гэрээ хийсэн', lost: 'Татгалзсан' } as Record<LeadStatus, string>,
     unit: { available: 'Боломжтой', reserved: 'Захиалагдсан', sold: 'Зарагдсан' } as Record<UnitStatus, string>,
     building: 'Байр',
@@ -86,6 +89,8 @@ const TXT = {
     del: 'Delete',
     sure: 'Delete?',
     general: 'General',
+    topicDeveloper: 'Developer / company',
+    topicProject: 'Project question',
     lead: { new: 'New', contacted: 'Contacted', viewing: 'Viewing booked', won: 'Signed', lost: 'Lost' } as Record<LeadStatus, string>,
     unit: { available: 'Available', reserved: 'Reserved', sold: 'Sold' } as Record<UnitStatus, string>,
     building: 'Building',
@@ -160,7 +165,7 @@ function Login({ tx, onDone, health }: { tx: T; onDone: () => void; health: Heal
 
 // ---------------- leads ----------------
 function csvOf(leads: Lead[]) {
-  const cols: (keyof Lead)[] = ['id', 'created_at', 'name', 'phone', 'building', 'unit', 'message', 'status', 'note', 'page']
+  const cols: (keyof Lead)[] = ['id', 'created_at', 'topic', 'name', 'phone', 'building', 'unit', 'message', 'status', 'note', 'page']
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
   return '﻿' + [cols.join(','), ...leads.map((l) => cols.map((c) => esc(l[c])).join(','))].join('\n')
 }
@@ -254,10 +259,14 @@ function LeadsTab({ tx, onAuthFail }: { tx: T; onAuthFail: () => void }) {
                   </td>
                   <td className="nowrap">
                     {l.unit ? (
-                      <a href={MULTI && l.building ? `#/b/${l.building}/unit/${l.unit}` : `#/unit/${l.unit}`} target="_blank" rel="noreferrer">
+                      <a href={unitLink('', l.building ?? BUILDINGS[0].id, l.unit)} target="_blank" rel="noreferrer">
                         {MULTI && l.building ? `${f(tx.buildingN, l.building)} · ` : ''}
                         {l.unit}
                       </a>
+                    ) : l.topic === 'developer' ? (
+                      <span className="adm-topic dev">{tx.topicDeveloper}</span>
+                    ) : l.topic === 'project' ? (
+                      <span className="adm-topic">{tx.topicProject}</span>
                     ) : (
                       tx.general
                     )}

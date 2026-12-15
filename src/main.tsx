@@ -4,6 +4,7 @@ import App from './App'
 import { startLiveData } from './data/live'
 import { startRouting } from './route'
 import './styles.css'
+import './site/site.css'
 
 startRouting()
 startLiveData()

@@ -35,10 +35,14 @@ function Bridge() {
 
 export default function Scene() {
   const setHoverFloor = useStore((s) => s.setHoverFloor)
+  const { quality, shadows } = useStore((s) => s.settings)
+  const dpr: [number, number] = quality === 'low' ? [1, 1] : quality === 'high' ? [1, 2] : [1, MAX_DPR]
   return (
     <Canvas
-      shadows
-      dpr={[1, MAX_DPR]}
+      // a new canvas when quality changes: shadow and resolution settings apply at creation
+      key={`${quality}-${shadows}`}
+      shadows={shadows}
+      dpr={dpr}
       camera={{ position: [60, 90, 120], fov: 42, near: 0.05, far: 3000 }}
       gl={{ antialias: true, preserveDrawingBuffer: true }}
       onPointerMissed={() => setHoverFloor(null)}

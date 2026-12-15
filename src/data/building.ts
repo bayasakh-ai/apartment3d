@@ -1,3 +1,4 @@
+import { DEFAULT_PROJECT } from '../content/site'
 import { autoFurnish } from '../plan/furnish'
 import type { BuildingSpec, ComplexSpec, Plan, PlanRoom, R, RoomKind } from '../plan/types'
 import { SAMPLE_COMPLEX } from './sample'
@@ -95,7 +96,7 @@ export function switchBuilding(to: Source) {
   } catch {
     /* ignore */
   }
-  window.location.hash = '#/'
+  window.location.hash = `#/p/${DEFAULT_PROJECT.slug}/3d`
   window.location.reload()
 }
 
@@ -210,7 +211,11 @@ export const STATUS_COLOR: Record<UnitStatus, string> = {
   sold: '#c25a4e',
 }
 
+/** set from the settings: show full numbers instead of "сая / тэрбум" */
+export const priceFormat = { full: false }
+
 export function formatMNT(v: number) {
+  if (priceFormat.full) return `${Math.round(v).toLocaleString('en-US')} ₮`
   if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(2)} тэрбум ₮`
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)} сая ₮`
   return `${v.toLocaleString()} ₮`

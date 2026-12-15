@@ -1,8 +1,29 @@
 import { create } from 'zustand'
-import { BUILDINGS, MULTI, getBuilding } from './data/building'
+import { BUILDINGS, MULTI, getBuilding, priceFormat } from './data/building'
 import type { Lang } from './i18n'
 import type { FacadeStyle } from './plan/types'
 import type { Season } from './scene/solar'
+
+export type Settings = {
+  /** 3D quality: auto picks by device */
+  quality: 'auto' | 'high' | 'low'
+  shadows: boolean
+  /** smooth camera moves (off = instant, for motion sensitivity or slow phones) */
+  motion: boolean
+  /** prices as "249.6 сая ₮" or "249,600,000 ₮" */
+  priceFormat: 'short' | 'full'
+}
+const SETTINGS_KEY = 'apt3d-settings'
+export const DEFAULT_SETTINGS: Settings = { quality: 'auto', shadows: true, motion: true, priceFormat: 'short' }
+function initialSettings(): Settings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY)
+    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }
+  } catch {
+    /* ignore */
+  }
+  return DEFAULT_SETTINGS
+}
 
 export type View = 'site' | 'building' | 'floor' | 'unit' | 'room'
 
@@ -12,6 +33,10 @@ type State = {
   hoverBuilding: string | null
   /** true once live statuses/prices came from the backend */
   live: boolean
+  settings: Settings
+  settingsOpen: boolean
+  setSettings: (patch: Partial<Settings>) => void
+  setSettingsOpen: (open: boolean) => void
   /** bumps whenever live data changes, so views re-render */
   dataVersion: number
   floor: number | null
@@ -58,6 +83,20 @@ export const useStore = create<State>((set, get) => ({
   buildingId: BUILDINGS[0].id,
   hoverBuilding: null,
   live: false,
+  settings: initialSettings(),
+  settingsOpen: false,
+  setSettings: (patch) =>
+    set((s) => {
+      const settings = { ...s.settings, ...patch }
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+      } catch {
+        /* ignore */
+      }
+      priceFormat.full = settings.priceFormat === 'full'
+      return { settings }
+    }),
+  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
   dataVersion: 0,
   floor: null,
   unitId: null,
@@ -119,3 +158,5 @@ export function useBuilding() {
   return getBuilding(useStore((s) => s.buildingId))
 }
 export const activeBuilding = () => getBuilding(useStore.getState().buildingId)
+
+priceFormat.full = useStore.getState().settings.priceFormat === 'full'

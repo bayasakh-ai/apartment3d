@@ -1,12 +1,20 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { DEFAULT_PROJECT, findProject } from './content/site'
 import { useT } from './i18n'
-import { Panel } from './ui/Panel'
-import { TimeSlider } from './ui/TimeSlider'
+import { isViewerHash } from './route'
+import { FloatingNav } from './site/Nav'
+import { AboutPage } from './site/pages/AboutPage'
+import { ContactPage } from './site/pages/ContactPage'
+import { HomePage } from './site/pages/HomePage'
+import { ProjectPage } from './site/pages/ProjectPage'
+import { SettingsSheet } from './site/Settings'
 import { MiniMap } from './ui/MiniMap'
+import { Panel } from './ui/Panel'
 import { SceneLabels } from './ui/SceneLabels'
+import { TimeSlider } from './ui/TimeSlider'
 import { TopBar } from './ui/TopBar'
 
-// The 3D engine (three.js) is the heavy part: load it after the page is visible.
+// The 3D engine (three.js) is the heavy part: load it only when the viewer opens.
 const Scene = lazy(() => import('./scene/Scene'))
 const ImportPage = lazy(() => import('./import/ImportPage').then((m) => ({ default: m.ImportPage })))
 const QrPage = lazy(() => import('./qr/QrPage').then((m) => ({ default: m.QrPage })))
@@ -23,33 +31,8 @@ function useHash() {
   return hash
 }
 
-export default function App() {
-  const hash = useHash()
+function Viewer() {
   const t = useT()
-  if (hash.startsWith('#/admin'))
-    return (
-      <Suspense fallback={null}>
-        <AdminPage />
-      </Suspense>
-    )
-  if (hash.startsWith('#/qr'))
-    return (
-      <Suspense fallback={null}>
-        <QrPage />
-      </Suspense>
-    )
-  if (hash.startsWith('#/import'))
-    return (
-      <Suspense fallback={null}>
-        <ImportPage />
-      </Suspense>
-    )
-  if (hash.startsWith('#/editor'))
-    return (
-      <Suspense fallback={null}>
-        <Editor />
-      </Suspense>
-    )
   return (
     <div className="app">
       <div className="stage">
@@ -67,11 +50,41 @@ export default function App() {
         <TopBar />
         <MiniMap />
         <TimeSlider />
-        <a className="viewer-link" href="#/import">
-          {t('importPlan')}
-        </a>
       </div>
       <Panel />
     </div>
   )
+}
+
+/** Public pages share the floating navigation and the settings sheet. */
+function PublicPage({ hash }: { hash: string }) {
+  let page: React.ReactNode
+  const project = hash.match(/^#\/p\/([^/]+)\/?$/)
+  if (isViewerHash(hash)) page = <Viewer />
+  else if (project) page = <ProjectPage project={findProject(project[1]) ?? DEFAULT_PROJECT} />
+  else if (hash.startsWith('#/about')) page = <AboutPage />
+  else if (hash.startsWith('#/contact')) page = <ContactPage />
+  else page = <HomePage />
+  return (
+    <div className={`shell ${isViewerHash(hash) ? 'in-viewer' : 'in-page'}`}>
+      {page}
+      <FloatingNav hash={hash} />
+      <SettingsSheet />
+    </div>
+  )
+}
+
+export default function App() {
+  const hash = useHash()
+  // new page: start at the top (the viewer keeps its own state)
+  useEffect(() => {
+    if (!isViewerHash(hash)) document.querySelector('.page')?.scrollTo(0, 0)
+  }, [hash])
+
+  const tool = (el: React.ReactNode) => <Suspense fallback={null}>{el}</Suspense>
+  if (hash.startsWith('#/admin')) return tool(<AdminPage />)
+  if (hash.startsWith('#/qr')) return tool(<QrPage />)
+  if (hash.startsWith('#/import')) return tool(<ImportPage />)
+  if (hash.startsWith('#/editor')) return tool(<Editor />)
+  return <PublicPage hash={hash} />
 }

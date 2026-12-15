@@ -25,6 +25,8 @@ const SHADOW = SITE_SIZE * 0.75 + 15
 export function Environment() {
   const hour = useStore((s) => s.hour)
   const inside = useStore((s) => s.view === 'room')
+  const quality = useStore((s) => s.settings.quality)
+  const shadowMap = quality === 'low' ? 1024 : quality === 'high' ? 2048 : SHADOW_MAP
   const season = useStore((s) => s.season)
   const sun = useMemo(() => sunState(hour, season), [hour, season])
   const dayLight = 1 - sun.night
@@ -46,7 +48,7 @@ export function Environment() {
         intensity={2.6 * dayLight}
         color={sun.elevation < 0.25 ? '#ffc58a' : '#fff6e8'}
         castShadow
-        shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
+        shadow-mapSize={[shadowMap, shadowMap]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
         shadow-camera-left={-SHADOW}

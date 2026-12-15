@@ -67,6 +67,12 @@ async function ensureSchema(db: D1Database) {
       status TEXT NOT NULL DEFAULT 'new', note TEXT, page TEXT, ip_hash TEXT)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS leads_created ON leads (created_at)`),
   ])
+  // added later: which form the request came from (unit, project, developer, general)
+  try {
+    await db.prepare('ALTER TABLE leads ADD COLUMN topic TEXT').run()
+  } catch {
+    /* column already exists */
+  }
   schemaReady = true
 }
 
@@ -129,6 +135,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
     const building = String(body.building ?? '').slice(0, 20)
     const unit = String(body.unit ?? '').slice(0, 20)
     const page = String(body.page ?? '').slice(0, 300)
+    const topic = ['unit', 'project', 'developer', 'general'].includes(String(body.topic)) ? String(body.topic) : unit ? 'unit' : 'general'
     if (!name) return bad('name required')
     if (!/^[+\d][\d\s-]{5,}$/.test(phone)) return bad('phone invalid')
 
@@ -140,10 +147,10 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
       if ((recent?.n ?? 0) >= 5) return bad('too many requests, try again later', 429)
     }
     const now = new Date().toISOString()
-    const res = await env.DB.prepare('INSERT INTO leads (created_at, name, phone, building, unit, message, page, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(now, name, phone, building || null, unit || null, message || null, page || null, ipHash)
+    const res = await env.DB.prepare('INSERT INTO leads (created_at, name, phone, building, unit, message, page, ip_hash, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(now, name, phone, building || null, unit || null, message || null, page || null, ipHash, topic)
       .run()
-    const where = unit ? `${building ? `${building}-р байр, ` : ''}${unit} тоот` : 'ерөнхий'
+    const where = unit ? `${building ? `${building}-р байр, ` : ''}${unit} тоот` : topic === 'developer' ? 'хөгжүүлэгч / компани' : topic === 'project' ? 'төслийн ерөнхий асуулт' : 'ерөнхий'
     ctx.waitUntil(notifyTelegram(env, `🏠 Шинэ хүсэлт: ${where}\n👤 ${name}\n📞 ${phone}${message ? `\n💬 ${message}` : ''}${page ? `\n🔗 ${page}` : ''}`))
     return json({ ok: true, id: res.meta.last_row_id })
   }
@@ -161,7 +168,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
     if (!(await isAdmin(req, env))) return bad('unauthorized', 401)
 
     if (path === '/api/admin/leads' && method === 'GET') {
-      const { results } = await env.DB.prepare('SELECT id, created_at, name, phone, building, unit, message, status, note, page FROM leads ORDER BY id DESC LIMIT 1000').all()
+      const { results } = await env.DB.prepare('SELECT id, created_at, name, phone, building, unit, message, status, note, page, topic FROM leads ORDER BY id DESC LIMIT 1000').all()
       return json({ leads: results })
     }
     const m = path.match(/^\/api\/admin\/leads\/(\d+)$/)

@@ -1,3 +1,4 @@
+import { VIEWER } from '../route'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Room } from '../data/types'
 import {
@@ -381,7 +382,7 @@ export function Editor() {
   return (
     <div className="editor">
       <header className="ed-top">
-        <a href="#/" className="ed-back">
+        <a href={VIEWER} className="ed-back">
           ← Viewer
         </a>
         <b>Plan tracer</b>

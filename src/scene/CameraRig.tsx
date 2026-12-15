@@ -37,6 +37,7 @@ export function CameraRig() {
   const roomId = useStore((s) => s.roomId)
   const buildingId = useStore((s) => s.buildingId)
   const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const motion = useStore((s) => s.settings.motion)
 
   useEffect(() => {
     const c = ref.current
@@ -115,5 +116,5 @@ export function CameraRig() {
     c.setLookAt(e.x, e.y, e.z, t.x, t.y, t.z, true)
   }, [view, floor, unitId, roomId, buildingId, camera])
 
-  return <CameraControls ref={ref} makeDefault smoothTime={0.55} />
+  return <CameraControls ref={ref} makeDefault smoothTime={motion ? 0.55 : 0.05} />
 }

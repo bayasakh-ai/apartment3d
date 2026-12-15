@@ -63,3 +63,5 @@ i.st-sold { background: #c25a4e; }
 .adm-setup ol { padding-left: 18px; font-size: 14px; line-height: 1.7; color: #cfd2d8; }
 .adm-setup ol li { margin-bottom: 6px; }
 .adm-setup code { background: #23272d; padding: 1px 6px; border-radius: 4px; }
+.adm-topic { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #2a2f36; font-size: 12px; }
+.adm-topic.dev { background: #3b2f57; color: #e2d4ff; }

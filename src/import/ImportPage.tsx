@@ -1,3 +1,4 @@
+import { VIEWER } from '../route'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { STORAGE_ACTIVE, STORAGE_BUILDING } from '../data/building'
 import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
@@ -268,7 +269,7 @@ export function ImportPage() {
       flash('Could not save to browser storage.')
       return
     }
-    window.location.hash = '#/'
+    window.location.hash = VIEWER
     window.location.reload()
   }
   const downloadSpec = () => {
@@ -293,7 +294,7 @@ export function ImportPage() {
   return (
     <div className="editor">
       <header className="ed-top">
-        <a href="#/" className="ed-back">
+        <a href={VIEWER} className="ed-back">
           ← Viewer
         </a>
         <b>Import floor plan</b>
