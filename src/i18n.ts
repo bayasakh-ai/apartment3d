@@ -75,6 +75,8 @@ const D = {
   theme: { mn: 'Өнгө', en: 'Appearance' },
   themeLight: { mn: 'Цайвар', en: 'Light' },
   themeDark: { mn: 'Бараан', en: 'Dark' },
+  realMapSetting: { mn: 'Бодит газрын зураг', en: 'Real map ground' },
+  realMapHint: { mn: 'Хотхоны байршлын хиймэл дагуулын зураг', en: 'Satellite photo of the real location' },
   darkMode: { mn: 'Бараан горим', en: 'Dark mode' },
   bookTour: { mn: 'Үзлэгт бүртгүүлэх', en: 'Book a tour' },
   listProject: { mn: 'Төслөө нэмүүлэх', en: 'List your project' },

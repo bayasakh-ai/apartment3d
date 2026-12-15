@@ -53,10 +53,17 @@ function Viewer() {
         <TopBar />
         <MiniMap />
         <TimeSlider />
+        <MapCredit />
       </div>
       <Panel />
     </div>
   )
+}
+
+/** Attribution required by the satellite imagery provider. */
+function MapCredit() {
+  const credit = useStore((s) => s.mapCredit)
+  return credit ? <div className="map-credit">{credit}</div> : null
 }
 
 /** Public pages share the floating navigation and the settings sheet. */

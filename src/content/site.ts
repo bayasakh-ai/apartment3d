@@ -19,6 +19,8 @@ export type Project = {
   developer: { name: string; about: L; founded: number; delivered: number; apartmentsBuilt: number; contact: Contact; socials: Social[] }
   buying: { title: L; text: L }[]
   faq: { q: L; a: L }[]
+  /** centre of the site on the map (for the satellite ground in 3D) */
+  location?: { lat: number; lon: number }
 }
 
 // ---------------- the product (your company) ----------------
@@ -81,6 +83,7 @@ export const PRODUCT = {
 export const PROJECTS: Project[] = [
   {
     slug: 'sample',
+    location: { lat: 47.920194, lon: 106.964139 }, // 47°55'12.7"N 106°57'50.9"E
     name: t('Жишээ хотхон', 'Sample Residence'),
     tagline: t('Төвийн цэцэрлэгт хүрээлэн бүхий 6 байрны хотхон', 'Six buildings around a private green courtyard'),
     district: t('Хан-Уул дүүрэг, Улаанбаатар', 'Khan-Uul District, Ulaanbaatar'),

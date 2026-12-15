@@ -79,6 +79,7 @@ export function SettingsSheet() {
           <small>{t('qualityHint')}</small>
         </div>
         <Toggle label={t('shadowsSetting')} on={settings.shadows} onChange={(shadows) => set({ shadows })} />
+        <Toggle label={t('realMapSetting')} on={settings.realMap} onChange={(realMap) => set({ realMap })} />
         <Toggle label={t('motionSetting')} on={settings.motion} onChange={(motion) => set({ motion })} />
         <div className="sheet-row col">
           <span>{t('priceSetting')}</span>

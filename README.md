@@ -46,6 +46,17 @@ Navigation floats on every public page: a glass header on desktop, a glass tab b
 - Fonts: Manrope (headings) and Inter (body), self-hosted from npm (`@fontsource/*`). The kit's Plus Jakarta Sans has no basic Cyrillic, so Manrope stands in for Mongolian headings.
 - Buttons are pills (brass = main action, harbor-mist = soft, glass on dark). Glass = translucent fill + `blur(24px) saturate(170%)` + a 1px top highlight instead of a border.
 
+## Real map under the хотхон
+
+The 3D ground is a satellite photo of the real site (`location` of the project in `src/content/site.ts`, now 47°55'12.7"N 106°57'50.9"E), turned so its north matches the site's `northAngle`. Two layers: a sharp one over ~600 m around the site and a softer one to ~3 km. The stand-in grey neighbour blocks and road are hidden while it is on. If the photos can't load, the plain green ground comes back. Visitors can switch it off in Settings ("Бодит газрын зураг").
+
+| Provider | How to turn on | Tiles per 3D visit | Free each month |
+|---|---|---|---|
+| Esri (default) | nothing (preview); for production add `VITE_ESRI_KEY` from a free ArcGIS Location Platform account | 52 without key, 13 with key | 2 million tiles with key |
+| Google | `VITE_GOOGLE_MAPS_KEY` (Map Tiles API enabled, billing on, key restricted to your domain) and `VITE_MAP_PROVIDER=google` | 52 | 100,000 tiles |
+
+These are **build variables**: set them in Cloudflare → Workers → apartment3d → Settings → Build → Variables (not as Worker secrets), then redeploy. To compare on the live site add `?map=esri`, `?map=google` or `?map=off` before the `#`. The provider's credit line is shown at the bottom-right of the 3D view, as their terms require.
+
 ## Deploy (Cloudflare Workers)
 
 The site is static and deploys as a Cloudflare Worker with static assets (`wrangler.jsonc`).

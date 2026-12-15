@@ -1,9 +1,12 @@
 import { Environment as EnvMap, Lightformer, Sky } from '@react-three/drei'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { DEFAULT_PROJECT } from '../content/site'
 import { Color } from 'three'
 import { COMPLEX, SITE, SITE_SIZE, siteToWorld } from '../data/building'
 import { SHADOW_MAP } from '../device'
 import { useStore } from '../store'
+import { MapGround } from './MapGround'
+import { mapProvider } from './mapTiles'
 import { sunState } from './sun'
 
 const NEIGHBOURS: [number, number, number, number, number][] = [
@@ -30,6 +33,10 @@ export function Environment() {
   const season = useStore((s) => s.season)
   const sun = useMemo(() => sunState(hour, season), [hour, season])
   const dayLight = 1 - sun.night
+  // real satellite ground (falls back to the plain ground if the photos can't load)
+  const realMapOn = useStore((s) => s.settings.realMap)
+  const [mapFailed, setMapFailed] = useState(false)
+  const realMap = realMapOn && !mapFailed && !!DEFAULT_PROJECT.location && mapProvider() !== 'off'
 
   return (
     <>
@@ -41,7 +48,7 @@ export function Environment() {
         <Lightformer form="rect" intensity={0.7} color="#cfe0ff" scale={[40, 10, 1]} position={[-30, 6, 0]} rotation-y={Math.PI / 2} />
         <Lightformer form="rect" intensity={0.35} color="#8a8f7a" scale={[80, 80, 1]} position={[0, -10, 0]} rotation-x={-Math.PI / 2} />
       </EnvMap>
-      <Sky sunPosition={sun.position} turbidity={6} rayleigh={sun.night > 0.5 ? 0.2 : 1.2} mieCoefficient={0.004} />
+      <Sky ref={(sky: { renderOrder: number } | null) => { if (sky) sky.renderOrder = -10 }} sunPosition={sun.position} turbidity={6} rayleigh={sun.night > 0.5 ? 0.2 : 1.2} mieCoefficient={0.004} />
       <hemisphereLight args={[new Color('#dfe9f5'), new Color('#6b6a5e'), 0.25 + 0.55 * dayLight + (inside ? 0.45 : 0)]} />
       <directionalLight
         position={sun.position}
@@ -61,19 +68,23 @@ export function Environment() {
       {/* faint moonlight so night views stay readable */}
       <directionalLight position={[-40, 60, 30]} intensity={0.25 * sun.night} color="#9fb4ff" />
 
-      {/* ground + plaza */}
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
-        <planeGeometry args={[1200, 1200]} />
-        <meshStandardMaterial color="#8f9a79" roughness={1} />
-      </mesh>
+      {/* ground: the real place, or a plain field */}
+      {realMap ? (
+        <MapGround onFail={() => setMapFailed(true)} />
+      ) : (
+        <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
+          <planeGeometry args={[1200, 1200]} />
+          <meshStandardMaterial color="#8f9a79" roughness={1} />
+        </mesh>
+      )}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[SITE_W + 16, SITE_D + 16]} />
         <meshStandardMaterial color="#c9c4ba" roughness={0.95} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, SITE_D / 2 + 14]} receiveShadow>
+      {!realMap && <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, SITE_D / 2 + 14]} receiveShadow>
         <planeGeometry args={[400, 9]} />
         <meshStandardMaterial color="#4a4d52" roughness={0.9} />
-      </mesh>
+      </mesh>}
 
       {/* shared courtyard (area 7): lawn for now, landscaping comes later */}
       {(COMPLEX.courtyard ?? []).map((r, i) => {
@@ -85,7 +96,8 @@ export function Environment() {
           </mesh>
         )
       })}
-      {NEIGHBOURS.map(([x, z, w, d, h], i) => (
+      {/* stand-in neighbour blocks only without the real map */}
+      {!realMap && NEIGHBOURS.map(([x, z, w, d, h], i) => (
         <mesh key={i} position={[x * SPREAD, h / 2, z * SPREAD]} castShadow receiveShadow>
           <boxGeometry args={[w, h, d]} />
           <meshStandardMaterial color="#b9b4ab" roughness={0.9} emissive="#ffcf8a" emissiveIntensity={0.05 * sun.night} />

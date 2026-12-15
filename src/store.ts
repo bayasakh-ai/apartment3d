@@ -14,9 +14,11 @@ export type Settings = {
   priceFormat: 'short' | 'full'
   /** colour theme of the site */
   theme: 'light' | 'dark'
+  /** satellite photo of the real location under the 3D model */
+  realMap: boolean
 }
 const SETTINGS_KEY = 'apt3d-settings'
-export const DEFAULT_SETTINGS: Settings = { quality: 'auto', shadows: true, motion: true, priceFormat: 'short', theme: 'light' }
+export const DEFAULT_SETTINGS: Settings = { quality: 'auto', shadows: true, motion: true, priceFormat: 'short', theme: 'light', realMap: true }
 function initialSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
@@ -39,6 +41,9 @@ type State = {
   settingsOpen: boolean
   setSettings: (patch: Partial<Settings>) => void
   setSettingsOpen: (open: boolean) => void
+  /** attribution line of the map imagery shown in 3D ('' = none) */
+  mapCredit: string
+  setMapCredit: (credit: string) => void
   /** side menu (drawer) */
   menuOpen: boolean
   setMenuOpen: (open: boolean) => void
@@ -116,6 +121,8 @@ export const useStore = create<State>((set, get) => ({
       return { settings }
     }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen, menuOpen: false }),
+  mapCredit: '',
+  setMapCredit: (mapCredit) => set({ mapCredit }),
   menuOpen: false,
   setMenuOpen: (menuOpen) => set({ menuOpen }),
   saved: initialSaved(),
