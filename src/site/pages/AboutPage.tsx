@@ -22,7 +22,7 @@ export function AboutPage() {
         <span className="blob brass" />
         <p className="eyebrow">{t('navAbout')}</p>
         <h1>
-          Nest<span className="brass">3D</span>
+          Bayasakh<span className="brass">3D</span>
         </h1>
         <p className="lead">{l(PRODUCT.about.story)}</p>
       </section>
