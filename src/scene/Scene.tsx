@@ -29,8 +29,10 @@ function Bridge() {
   const size = useThree((s) => s.size)
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
+  const controls = useThree((s) => s.controls)
+  const invalidate = useThree((s) => s.invalidate)
   // ?perf in the address shows render stats in the console
-  if (import.meta.env.DEV || location.search.includes('perf')) Object.assign(window, { __gl: gl, __scene: scene })
+  if (import.meta.env.DEV || location.search.includes('perf')) Object.assign(window, { __gl: gl, __scene: scene, __controls: controls, __invalidate: invalidate })
   useFrame(() => {
     bridge.camera = camera
     bridge.width = size.width

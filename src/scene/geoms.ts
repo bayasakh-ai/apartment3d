@@ -1,8 +1,7 @@
 import type { BufferGeometry } from 'three'
 import type { BuildingData } from '../data/building'
-import { exteriorParts } from '../plan/exterior'
 import { boxes3Geometry, glassGeometry, rectsGeometry, wallsGeometry, worldUV } from '../plan/geometry'
-import { footprintRects, shellPlan } from '../plan/shell'
+import { buildFacade } from '../plan/facade'
 
 export const CUT_HEIGHT = 1.2 // section cut for the floor overview, like an architectural plan
 
@@ -10,17 +9,17 @@ export const CUT_HEIGHT = 1.2 // section cut for the floor overview, like an arc
 function build(b: BuildingData, pi: number) {
   const { spec, toWorld } = b
   const plan = b.plans[pi]
-  // real plans draw their balconies as rooms; only plans without them get generated ones
-  const ext = exteriorParts(plan, !plan.rooms.some((r) => r.kind === 'balcony'))
-  const shell = shellPlan(plan)
+  // the outside is rebuilt from the floor's outline (clean corners, windows cut into the wall,
+  // glazed balcony fronts); the traced walls are used only inside
+  const f = buildFacade(plan, spec.floorHeight)
   return {
-    facade: worldUV(wallsGeometry(shell, spec.floorHeight, spec.floorHeight, toWorld)),
-    glassFull: glassGeometry(shell, spec.wallHeight, toWorld),
-    slab: rectsGeometry(footprintRects(plan), -0.2, 0, toWorld),
-    frames: boxes3Geometry(ext.frames, toWorld),
-    balconySlabs: boxes3Geometry(ext.balconySlabs, toWorld),
-    balconyGlass: boxes3Geometry(ext.balconyGlass, toWorld),
-    balconyRails: boxes3Geometry(ext.balconyRails, toWorld),
+    facade: worldUV(boxes3Geometry(f.walls, toWorld)),
+    glassFull: boxes3Geometry(f.glass, toWorld),
+    slab: rectsGeometry(f.slab, -0.2, 0, toWorld),
+    frames: boxes3Geometry(f.frames, toWorld),
+    balconySlabs: boxes3Geometry([], toWorld),
+    balconyGlass: boxes3Geometry(f.balconyGlass, toWorld),
+    balconyRails: boxes3Geometry(f.balconyRails, toWorld),
   }
 }
 export type Geo = ReturnType<typeof build>

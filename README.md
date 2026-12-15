@@ -64,7 +64,13 @@ All buildings have 20 floors; the ground floor is shops and the lobby. Apartment
 
 Furniture is placed automatically per room (`src/plan/furnish.ts`) and drawn with low-poly models (`src/scene/furnitureModels.ts`): sofa with cushions, bed with pillows and nightstands, kitchen run with sink, hob, upper cabinets and fridge, dining set, TV unit, rug, bath, toilet, vanity with mirror, wardrobe, shoe cabinet and plants.
 
-## Real map under the хотхон
+## Outside walls
+
+From outside, every floor is rebuilt from its outline (`src/plan/facade.ts`): the plan is rasterised at 10 cm, closed, and its outline walked into solid wall, wall with a window (sill, glass, frames, mullions) or a glazed balcony front (parapet, glass, posts). Traced wall pieces are used only inside, so corners, window openings and balconies stay clean.
+
+## Real map under the хотхон (off)
+
+Switched off for now: the 3D ground is the courtyard drawn from the site plan. `?map=esri` in the address or the build variable `VITE_MAP_PROVIDER=esri|google` brings the satellite photo back.
 
 The 3D ground is a satellite photo of the real site (`location` of the project in `src/content/site.ts`, now 47°55'12.7"N 106°57'50.9"E), turned so its north matches the site's `northAngle`. Two layers: a sharp one over ~600 m around the site and a softer one to ~3 km. The stand-in grey neighbour blocks and road are hidden while it is on. If the photos can't load, the plain green ground comes back. Visitors can switch it off in Settings ("Бодит газрын зураг").
 

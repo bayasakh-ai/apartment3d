@@ -22,10 +22,11 @@ export function mapProvider(): Provider {
   const q = new URLSearchParams(location.search).get('map')
   if (q === 'esri' || q === 'off') return q
   if (q === 'google') return GOOGLE_KEY ? 'google' : 'esri'
+  // switched off for now (the user didn't like the look); ?map=esri or VITE_MAP_PROVIDER brings it back
   const env = ENV.VITE_MAP_PROVIDER
-  if (env === 'off') return 'off'
   if (env === 'google' && GOOGLE_KEY) return 'google'
-  return 'esri'
+  if (env === 'esri') return 'esri'
+  return 'off'
 }
 
 type Source = {
