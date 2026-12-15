@@ -23,6 +23,8 @@ npm run build      # type-check + production build into dist/
 
 The time slider moves the sun and switches the building lights on at night.
 
+**Performance.** From outside, buildings are drawn as shells only: outer walls, windows and one slab plate per floor (`src/plan/shell.ts`). Inner walls are built only when a floor is opened (`interiorOf` in `src/scene/geoms.ts`). The canvas renders on demand, so nothing is drawn while the view is still, and the sun's shadow map is redrawn only when something that casts a shadow changes (`src/scene/frame.ts`). Add `?perf` before the `#` to get `window.__gl` (render stats) in the browser console.
+
 ## Website pages
 
 | Address | Page |

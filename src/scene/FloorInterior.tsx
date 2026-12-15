@@ -4,7 +4,7 @@ import { STATUS_COLOR, type BuildingData, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
 import { useBuilding, useStore } from '../store'
 import { sunState } from './sun'
-import { geoOf, roomFloorGeometry } from './geoms'
+import { geoOf, interiorOf, roomFloorGeometry } from './geoms'
 
 const ROOM_FLOOR: Record<RoomKind, string> = {
   living: '#c39a70',
@@ -116,6 +116,7 @@ export function FloorInterior() {
   if (floor === null || view === 'building' || view === 'site') return null
 
   const GEO = geoOf(b)
+  const IN = interiorOf(b)
   const units = b.floors.find((f) => f.number === floor)?.units ?? []
   const selected = units.find((u) => u.id === unitId)
   const full = view === 'unit' || view === 'room'
@@ -124,8 +125,8 @@ export function FloorInterior() {
   return (
     <group position-y={b.floorBaseY(floor)}>
       <mesh geometry={GEO.slab} material={slabMat} receiveShadow />
-      <mesh geometry={full ? GEO.wallsFull : GEO.wallsCut} material={wallMat} castShadow receiveShadow />
-      <mesh geometry={full ? GEO.glassFull : GEO.glassCut} material={glassMat} />
+      <mesh geometry={full ? IN.wallsFull : IN.wallsCut} material={wallMat} castShadow receiveShadow />
+      <mesh geometry={full ? IN.glassFull : IN.glassCut} material={glassMat} />
       {full && <mesh geometry={GEO.frames} material={frameMat} castShadow />}
       {balconies && (
         <>

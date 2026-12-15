@@ -5,6 +5,7 @@ import type { BuildingData } from '../data/building'
 import { useStore } from '../store'
 import { facadeMaterials } from './facade'
 import { geoOf } from './geoms'
+import { dirtyShadows } from './frame'
 import { sunState } from './sun'
 
 const LIFT = 10
@@ -26,7 +27,7 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
   const mats = useMemo(() => facadeMaterials(style, color, lobby), [style, color, lobby])
   useEffect(() => () => Object.values(mats).forEach((m) => typeof m === 'object' && m.dispose()), [mats])
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const g = group.current
     if (!g) return
     const { view, floor, hoverFloor, hour, season } = useStore.getState()
@@ -39,6 +40,10 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
     const k = 1 - Math.pow(0.0015, dt)
     g.position.y += (base + targetLift - g.position.y) * k
 
+    if (Math.abs(base + targetLift - g.position.y) > 0.005 || Math.abs(targetOpacity - mats.wall.opacity) > 0.004) {
+      state.invalidate()
+      dirtyShadows(2)
+    }
     const cur = mats.wall.opacity + (targetOpacity - mats.wall.opacity) * k
     mats.wall.opacity = cur
     mats.slab.opacity = cur
@@ -93,12 +98,16 @@ const roofMat = { color: '#9c968c', roughness: 0.85 }
 function Roof({ b }: { b: BuildingData }) {
   const group = useRef<Group>(null)
   const top = b.spec.floors
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const g = group.current
     if (!g) return
     const { view, floor } = useStore.getState()
     const cut = floor !== null && (view === 'floor' || view === 'unit')
     const target = b.floorBaseY(top + 1) + (cut ? LIFT + (top - (floor ?? 0) + 1) * 1.2 : 0)
+    if (Math.abs(target - g.position.y) > 0.005) {
+      state.invalidate()
+      dirtyShadows(2)
+    }
     g.position.y += (target - g.position.y) * (1 - Math.pow(0.0015, dt))
     g.visible = !cut
   })
