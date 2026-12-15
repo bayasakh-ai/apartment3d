@@ -1,5 +1,6 @@
 import { COMPLEX, MULTI, STATUS_COLOR } from '../data/building'
 import { useName, useT } from '../i18n'
+import { MenuButton } from '../site/Nav'
 import { useBuilding, useStore } from '../store'
 
 export function TopBar() {
@@ -20,6 +21,7 @@ export function TopBar() {
 
   return (
     <header className="topbar">
+      <MenuButton className="m-only glass-btn" />
       {s.view !== (MULTI ? 'site' : 'building') && (
         <button className="back" onClick={s.back} aria-label={t('back')}>
           ←
@@ -39,13 +41,6 @@ export function TopBar() {
             <i style={{ background: STATUS_COLOR[k] }} />
             {t(k)}
           </span>
-        ))}
-      </div>
-      <div className="lang">
-        {(['mn', 'en'] as const).map((l) => (
-          <button key={l} className={s.lang === l ? 'on' : ''} onClick={() => s.setLang(l)}>
-            {l.toUpperCase()}
-          </button>
         ))}
       </div>
     </header>

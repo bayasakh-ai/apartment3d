@@ -91,7 +91,9 @@ export function ProjectPage({ project }: { project: Project }) {
 
   return (
     <div className="page">
-      <section className="hero project">
+      <section className="hero-card project">
+        <span className="blob harbor" />
+        <span className="blob brass" />
         <div className="hero-text">
           <p className="eyebrow">{l(project.district)}</p>
           <h1>{l(project.name)}</h1>
@@ -100,17 +102,26 @@ export function ProjectPage({ project }: { project: Project }) {
             <a className="btn primary" href={VIEWER}>
               {t('open3d')} <IconArrow size={18} />
             </a>
-            <button className="btn ghost" onClick={() => scrollTo('contact')}>
+            <button className="btn glass" onClick={() => scrollTo('contact')}>
               {TX.book[lang]}
             </button>
           </div>
         </div>
         <a className="hero-shot" href={VIEWER} aria-label={t('open3d')}>
           <img src="/img/site.jpg" alt="" width={1200} height={760} />
+          <span className="shot-bar">
+            <span>
+              <b>{t('nav3dTour')}</b>
+              <small>{TX.availableNow[lang]}: {free.length}</small>
+            </span>
+            <span className="round-cta" aria-hidden>
+              <IconArrow size={20} />
+            </span>
+          </span>
         </a>
       </section>
 
-      <section className="block stats">
+      <section className="block stats overlap-sm">
         <div>
           <b>{l(project.delivery)}</b>
           <span>{TX.delivery[lang]}</span>
@@ -224,9 +235,15 @@ export function ProjectPage({ project }: { project: Project }) {
         </div>
       </section>
 
-      <section className="block narrow" id="contact">
-        <h2>{TX.ask[lang]}</h2>
-        <ContactForm topic="project" />
+      <section className="block harbor-panel" id="contact">
+        <span className="blob brass" />
+        <div>
+          <p className="eyebrow">{l(project.name)}</p>
+          <h2>{TX.ask[lang]}</h2>
+        </div>
+        <div className="glass-card">
+          <ContactForm topic="project" dark />
+        </div>
       </section>
 
       <SiteFooter />

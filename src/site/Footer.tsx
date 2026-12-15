@@ -2,6 +2,7 @@ import { DEFAULT_PROJECT, PRODUCT } from '../content/site'
 import { useT } from '../i18n'
 import { VIEWER } from '../route'
 import { IconMail, IconPhone, IconPin, SocialIcon } from './icons'
+import { Logo } from './Logo'
 import { useL } from './useL'
 
 export function SiteFooter() {
@@ -11,7 +12,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-grid">
         <div>
-          <div className="brand">{PRODUCT.name}</div>
+          <Logo size={24} />
           <p className="muted">{l(PRODUCT.tagline)}</p>
           <div className="socials">
             {PRODUCT.socials.map((s) => (
@@ -25,6 +26,7 @@ export function SiteFooter() {
           <a href="#/">{t('navHome')}</a>
           <a href={`#/p/${DEFAULT_PROJECT.slug}`}>{l(DEFAULT_PROJECT.name)}</a>
           <a href={VIEWER}>{t('open3d')}</a>
+          <a href="#/saved">{t('navSaved')}</a>
           <a href="#/about">{t('navAbout')}</a>
           <a href="#/contact">{t('contactUs')}</a>
         </nav>

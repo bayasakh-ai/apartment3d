@@ -3,7 +3,8 @@ import { BUILDINGS, COMPLEX, MULTI, PUBLISHED, SOURCE, STATUS_COLOR, formatMNT, 
 import { sendLead } from '../data/live'
 import { useName, useT } from '../i18n'
 import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
-import { useBuilding, useStore } from '../store'
+import { IconHeart } from '../site/icons'
+import { savedKey, useBuilding, useStore } from '../store'
 
 function StatusBadge({ s }: { s: UnitStatus }) {
   const t = useT()
@@ -244,6 +245,17 @@ function BookViewing({ unit }: { unit: Unit }) {
   )
 }
 
+function SaveHeart({ buildingId, unitId }: { buildingId: string; unitId: string }) {
+  const t = useT()
+  const on = useStore((s) => s.saved.includes(savedKey(buildingId, unitId)))
+  const toggle = useStore((s) => s.toggleSaved)
+  return (
+    <button className={`round-btn heart${on ? ' on' : ''}`} onClick={() => toggle(buildingId, unitId)} aria-pressed={on} aria-label={on ? t('unsaveUnit') : t('saveUnit')} title={on ? t('unsaveUnit') : t('saveUnit')}>
+      <IconHeart size={18} />
+    </button>
+  )
+}
+
 function UnitPanel() {
   const t = useT()
   const nm = useName()
@@ -257,6 +269,7 @@ function UnitPanel() {
       <div className="title-row">
         <h2>{t('unitN', { n: unit.id })}</h2>
         <StatusBadge s={unit.status} />
+        <SaveHeart buildingId={b.id} unitId={unit.id} />
       </div>
       <p className="muted">
         {t('rooms', { n: unit.roomCount })} · {nm(unit.name)} · {t('floorLower', { n: unit.floor })}

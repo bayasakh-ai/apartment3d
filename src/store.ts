@@ -12,9 +12,11 @@ export type Settings = {
   motion: boolean
   /** prices as "249.6 сая ₮" or "249,600,000 ₮" */
   priceFormat: 'short' | 'full'
+  /** colour theme of the site */
+  theme: 'light' | 'dark'
 }
 const SETTINGS_KEY = 'apt3d-settings'
-export const DEFAULT_SETTINGS: Settings = { quality: 'auto', shadows: true, motion: true, priceFormat: 'short' }
+export const DEFAULT_SETTINGS: Settings = { quality: 'auto', shadows: true, motion: true, priceFormat: 'short', theme: 'light' }
 function initialSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
@@ -37,6 +39,12 @@ type State = {
   settingsOpen: boolean
   setSettings: (patch: Partial<Settings>) => void
   setSettingsOpen: (open: boolean) => void
+  /** side menu (drawer) */
+  menuOpen: boolean
+  setMenuOpen: (open: boolean) => void
+  /** saved apartments, as "buildingId:unitId", kept on this device */
+  saved: string[]
+  toggleSaved: (buildingId: string, unitId: string) => void
   /** bumps whenever live data changes, so views re-render */
   dataVersion: number
   floor: number | null
@@ -68,6 +76,17 @@ type State = {
   setRoomsFilter: (n: number | null) => void
 }
 
+const SAVED_KEY = 'apt3d-saved'
+function initialSaved(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(SAVED_KEY) ?? '[]')
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+export const savedKey = (buildingId: string, unitId: string) => `${buildingId}:${unitId}`
+
 function initialLang(): Lang {
   try {
     const v = localStorage.getItem('apt3d-lang')
@@ -96,7 +115,21 @@ export const useStore = create<State>((set, get) => ({
       priceFormat.full = settings.priceFormat === 'full'
       return { settings }
     }),
-  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  setSettingsOpen: (settingsOpen) => set({ settingsOpen, menuOpen: false }),
+  menuOpen: false,
+  setMenuOpen: (menuOpen) => set({ menuOpen }),
+  saved: initialSaved(),
+  toggleSaved: (buildingId, unitId) =>
+    set((s) => {
+      const k = savedKey(buildingId, unitId)
+      const saved = s.saved.includes(k) ? s.saved.filter((x) => x !== k) : [...s.saved, k]
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(saved))
+      } catch {
+        /* ignore */
+      }
+      return { saved }
+    }),
   dataVersion: 0,
   floor: null,
   unitId: null,

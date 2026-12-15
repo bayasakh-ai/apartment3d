@@ -54,6 +54,17 @@ export function SettingsSheet() {
             onChange={setLang}
           />
         </div>
+        <div className="sheet-row">
+          <span>{t('theme')}</span>
+          <Segmented<Settings['theme']>
+            value={settings.theme}
+            options={[
+              { v: 'light', label: t('themeLight') },
+              { v: 'dark', label: t('themeDark') },
+            ]}
+            onChange={(theme) => set({ theme })}
+          />
+        </div>
         <div className="sheet-row col">
           <span>{t('quality')}</span>
           <Segmented<Settings['quality']>

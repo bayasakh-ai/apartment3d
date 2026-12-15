@@ -32,23 +32,33 @@ export function HomePage() {
 
   return (
     <div className="page">
-      <section className="hero">
+      <section className="hero-card">
+        <span className="blob harbor" />
+        <span className="blob brass" />
         <div className="hero-text">
-          <p className="eyebrow">{PRODUCT.name}</p>
+          <p className="eyebrow">{TX.forBuyers[lang]}</p>
           <h1>{l(PRODUCT.tagline)}</h1>
           <p className="lead">{l(PRODUCT.intro)}</p>
           <div className="hero-cta">
             <a className="btn primary" href={VIEWER}>
               {t('open3d')} <IconArrow size={18} />
             </a>
-            <a className="btn ghost" href="#for-developers" onClick={(e) => { e.preventDefault(); document.getElementById('for-developers')?.scrollIntoView({ behavior: 'smooth' }) }}>
+            <a className="btn glass" href="#for-developers" onClick={(e) => { e.preventDefault(); document.getElementById('for-developers')?.scrollIntoView({ behavior: 'smooth' }) }}>
               {TX.forDev[lang]}
             </a>
           </div>
         </div>
         <a className="hero-shot" href={VIEWER} aria-label={t('open3d')}>
           <img src="/img/site.jpg" alt="" width={1200} height={760} />
-          <span className="shot-badge">{TX.available[lang].replace('{n}', String(free.length))}</span>
+          <span className="shot-bar">
+            <span>
+              <b>{l(DEFAULT_PROJECT.name)}</b>
+              <small>{TX.available[lang].replace('{n}', String(free.length))}</small>
+            </span>
+            <span className="round-cta" aria-hidden>
+              <IconArrow size={20} />
+            </span>
+          </span>
         </a>
       </section>
 
@@ -114,13 +124,16 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="block dev-cta" id="for-developers">
+      <section className="block harbor-panel" id="for-developers">
+        <span className="blob brass" />
         <div>
           <p className="eyebrow">{TX.forDev[lang]}</p>
           <h2>{TX.talk[lang]}</h2>
           <p className="lead">{l(PRODUCT.forDevelopers)}</p>
         </div>
-        <ContactForm topic="developer" withCompany />
+        <div className="glass-card">
+          <ContactForm topic="developer" withCompany dark />
+        </div>
       </section>
 
       <SiteFooter />

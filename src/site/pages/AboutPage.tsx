@@ -17,27 +17,37 @@ export function AboutPage() {
   const lang = useStore((s) => s.lang)
   return (
     <div className="page">
-      <section className="block narrow">
+      <section className="dark-hero">
+        <span className="blob harbor" />
+        <span className="blob brass" />
         <p className="eyebrow">{t('navAbout')}</p>
-        <h1>{PRODUCT.name}</h1>
+        <h1>
+          Nest<span className="brass">3D</span>
+        </h1>
         <p className="lead">{l(PRODUCT.about.story)}</p>
       </section>
-      <section className="block narrow quote">
-        <h2>{TX.mission[lang]}</h2>
-        <blockquote>{l(PRODUCT.about.mission)}</blockquote>
-      </section>
-      <section className="block narrow">
-        <h2>{TX.values[lang]}</h2>
+      <section className="block overlap">
         <div className="feature-grid three">
           {PRODUCT.about.values.map((v, i) => (
             <article key={i} className="feature">
+              <span className="step-n">{i + 1}</span>
               <h3>{l(v.title)}</h3>
               <p>{l(v.text)}</p>
             </article>
           ))}
         </div>
       </section>
-      <section className="block narrow">
+      <section className="block two-col story">
+        <div>
+          <p className="eyebrow">{TX.values[lang]}</p>
+          <h2>{TX.mission[lang]}</h2>
+          <blockquote>{l(PRODUCT.about.mission)}</blockquote>
+        </div>
+        <figure className="photo">
+          <img src="/img/room.jpg" alt="" loading="lazy" width={800} height={520} />
+        </figure>
+      </section>
+      <section className="block">
         <h2>{TX.team[lang]}</h2>
         <div className="team">
           {PRODUCT.about.team.map((m, i) => (
@@ -49,7 +59,7 @@ export function AboutPage() {
           ))}
         </div>
       </section>
-      <section className="block narrow center">
+      <section className="block center cta-strip">
         <h2>{TX.talk[lang]}</h2>
         <a className="btn primary" href="#/contact">
           {t('contactUs')}

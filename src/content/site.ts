@@ -23,7 +23,7 @@ export type Project = {
 
 // ---------------- the product (your company) ----------------
 export const PRODUCT = {
-  name: 'Орон3D',
+  name: 'Nest3D',
   nameEn: 'Oron3D',
   tagline: t('Байраа баригдахаас нь өмнө 3D-ээр үзээрэй', 'See your apartment in 3D before it is built'),
   intro: t(

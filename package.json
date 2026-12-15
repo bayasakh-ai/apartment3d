@@ -10,6 +10,8 @@
     "dev:api": "vite build && wrangler dev"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/manrope": "^5.3.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "qrcode": "^1.5.4",

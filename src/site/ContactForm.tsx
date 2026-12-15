@@ -3,14 +3,14 @@ import { sendLead } from '../data/live'
 import { useT } from '../i18n'
 
 /** General contact form; requests land in the admin page like viewing requests. */
-export function ContactForm({ topic, withCompany }: { topic: 'developer' | 'project' | 'general'; withCompany?: boolean }) {
+export function ContactForm({ topic, withCompany, dark }: { topic: 'developer' | 'project' | 'general'; withCompany?: boolean; dark?: boolean }) {
   const t = useT()
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'invalid' | 'rate' | 'offline'>('idle')
-  if (state === 'sent') return <p className="ok big">{t('thanksContact')}</p>
+  if (state === 'sent') return <p className={dark ? 'sent-note on-dark' : 'ok big'}>{t('thanksContact')}</p>
   const err = state === 'invalid' ? t('errInvalid') : state === 'rate' ? t('errRate') : state === 'offline' ? t('errOffline') : null
   return (
     <form
-      className="cform"
+      className={dark ? 'cform on-dark' : 'cform'}
       onSubmit={async (e) => {
         e.preventDefault()
         const f = new FormData(e.currentTarget)

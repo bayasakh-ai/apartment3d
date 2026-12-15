@@ -2,7 +2,10 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { DEFAULT_PROJECT, findProject } from './content/site'
 import { useT } from './i18n'
 import { isViewerHash } from './route'
-import { FloatingNav } from './site/Nav'
+import { SiteHeader, TabBar } from './site/Nav'
+import { SideMenu } from './site/SideMenu'
+import { SavedPage } from './site/pages/SavedPage'
+import { useStore } from './store'
 import { AboutPage } from './site/pages/AboutPage'
 import { ContactPage } from './site/pages/ContactPage'
 import { HomePage } from './site/pages/HomePage'
@@ -64,11 +67,14 @@ function PublicPage({ hash }: { hash: string }) {
   else if (project) page = <ProjectPage project={findProject(project[1]) ?? DEFAULT_PROJECT} />
   else if (hash.startsWith('#/about')) page = <AboutPage />
   else if (hash.startsWith('#/contact')) page = <ContactPage />
+  else if (hash.startsWith('#/saved')) page = <SavedPage />
   else page = <HomePage />
   return (
     <div className={`shell ${isViewerHash(hash) ? 'in-viewer' : 'in-page'}`}>
       {page}
-      <FloatingNav hash={hash} />
+      <SiteHeader hash={hash} />
+      <TabBar hash={hash} />
+      <SideMenu hash={hash} />
       <SettingsSheet />
     </div>
   )
@@ -80,6 +86,15 @@ export default function App() {
   useEffect(() => {
     if (!isViewerHash(hash)) document.querySelector('.page')?.scrollTo(0, 0)
   }, [hash])
+
+  // colour theme: the staff tools keep their original dark look
+  const theme = useStore((s) => s.settings.theme)
+  const isTool = /^#\/(admin|qr|import|editor)/.test(hash)
+  useEffect(() => {
+    const v = isTool ? 'tool' : theme
+    document.documentElement.dataset.theme = v
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'light' ? '#F3F5F7' : '#0B1522')
+  }, [isTool, theme])
 
   const tool = (el: React.ReactNode) => <Suspense fallback={null}>{el}</Suspense>
   if (hash.startsWith('#/admin')) return tool(<AdminPage />)

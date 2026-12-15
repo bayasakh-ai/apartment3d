@@ -44,16 +44,31 @@ const TX = {
 }
 
 export function ContactPage() {
+  const t = useT()
   const l = useL()
   const lang = useStore((s) => s.lang)
   return (
     <div className="page">
-      <section className="block narrow">
-        <h1>{TX.title[lang]}</h1>
-        <p className="lead">{TX.sub[lang]}</p>
+      <section className="block harbor-panel contact-panel">
+        <span className="blob brass" />
+        <div>
+          <p className="eyebrow">{t('navContact')}</p>
+          <h1>{TX.title[lang]}</h1>
+          <p className="lead">{TX.sub[lang]}</p>
+          <div className="quick-lines">
+            <a href={`tel:${PRODUCT.contact.phone.replace(/\s/g, '')}`}>
+              <IconPhone size={18} /> {PRODUCT.contact.phone}
+            </a>
+            <a href={`mailto:${PRODUCT.contact.email}`}>
+              <IconMail size={18} /> {PRODUCT.contact.email}
+            </a>
+          </div>
+        </div>
+        <div className="glass-card">
+          <ContactForm topic="general" withCompany dark />
+        </div>
       </section>
-      <section className="block narrow contact-layout">
-        <ContactForm topic="general" withCompany />
+      <section className="block">
         <div className="contact-cards">
           <ContactCard title={`${PRODUCT.name} · ${TX.company[lang]}`} c={PRODUCT.contact} />
           {PROJECTS.map((p) => (

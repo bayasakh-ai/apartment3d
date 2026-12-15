@@ -30,12 +30,19 @@ The time slider moves the sun and switches the building lights on at night.
 | `/` | Product home: hero, how it works, features, projects, demo request form |
 | `/#/about`, `/#/contact` | About us; contact form and contact cards |
 | `/#/p/sample` | Project page: key facts, apartment types with live prices and availability, site plan, developer, how to buy, FAQ, question form |
+| `/#/saved` | Apartments the visitor saved with ♥ (kept in their browser) |
 | `/#/p/sample/3d…` | The 3D viewer (deep links: `…/3d/b/3/unit/903`); older `#/b/…` links redirect here |
 | `/#/admin`, `/#/qr`, `/#/import` | Staff tools |
 
 **All texts, names, phones, addresses and FAQ are in `src/content/site.ts`** (Mongolian + English, placeholders for now). Page images are real screenshots in `public/img/`.
 
-Navigation floats on every public page: a bottom tab bar on phones, a side rail on desktop. **Settings** (gear) has language, 3D quality (Auto / High / Battery saver), shadows, smooth camera and price format, saved per visitor.
+Navigation floats on every public page: a glass header on desktop, a glass tab bar with a raised 3D button on phones, and a side menu (☰) with every page, language, dark mode and settings. **Settings** has light/dark theme, language, 3D quality (Auto / High / Battery saver), shadows, smooth camera and price format, saved per visitor.
+
+### Design ("Harbor & Brass", from the Claude Design UI kit)
+
+- Colours, radii and glass are CSS variables at the top of `src/styles.css`: Ink `#0F1B2D`, Harbor `#1F4E5F`, Brass `#C9A26B`, Mist `#F3F5F7`, Slate `#5B6676`. Light is the default; `[data-theme='dark']` holds the dark values. Staff tools use `[data-theme='tool']` and keep the original dark look.
+- Fonts: Manrope (headings) and Inter (body), self-hosted from npm (`@fontsource/*`). The kit's Plus Jakarta Sans has no basic Cyrillic, so Manrope stands in for Mongolian headings.
+- Buttons are pills (brass = main action, harbor-mist = soft, glass on dark). Glass = translucent fill + `blur(24px) saturate(170%)` + a 1px top highlight instead of a border.
 
 ## Deploy (Cloudflare Workers)
 
