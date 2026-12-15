@@ -2,6 +2,7 @@ import type { Project } from '../../content/site'
 import { BUILDINGS, forSale, COMPLEX, MULTI, SITE, formatMNT, type Unit } from '../../data/building'
 import { useT } from '../../i18n'
 import GROUND from '../../data/real/site_ground.json'
+import { Mortgage } from '../../ui/Mortgage'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
 import { ContactForm } from '../ContactForm'
@@ -29,6 +30,8 @@ const TX = {
   delivered: { mn: 'ашиглалтад оруулсан төсөл', en: 'projects delivered' },
   built: { mn: 'айл барьсан', en: 'apartments built' },
   buying: { mn: 'Худалдан авах нөхцөл', en: 'How to buy' },
+  mgTitle: { mn: 'Сард хэд төлөх вэ?', en: 'What would you pay each month?' },
+  mgLead: { mn: 'Байрны үнэ, урьдчилгаа, хугацаагаа оруулаад сарын төлбөрөө тооцоорой. Айл бүрийн 3D хуудсанд ч мөн адил тооцоолуур бий.', en: 'Enter the price, down payment and term to see your monthly payment. Every apartment in 3D has the same calculator.' },
   faq: { mn: 'Түгээмэл асуулт', en: 'FAQ' },
   ask: { mn: 'Асуулт асуух', en: 'Ask a question' },
   book: { mn: 'Үзлэгт бүртгүүлэх', en: 'Book a viewing' },
@@ -110,7 +113,7 @@ export function ProjectPage({ project }: { project: Project }) {
           </div>
         </div>
         <a className="hero-shot" href={VIEWER} aria-label={t('open3d')}>
-          <img src="/img/site.jpg" alt="" width={1200} height={760} />
+          <img src={project.cover ?? "/img/site.jpg"} alt="" width={1200} height={760} />
           <span className="shot-bar">
             <span>
               <b>{t('nav3dTour')}</b>
@@ -222,6 +225,17 @@ export function ProjectPage({ project }: { project: Project }) {
               <p>{l(b.text)}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="block two-col mg-section" id="mortgage">
+        <div>
+          <p className="eyebrow">{t('mortgage')}</p>
+          <h2>{TX.mgTitle[lang]}</h2>
+          <p className="lead">{TX.mgLead[lang]}</p>
+        </div>
+        <div className="mg-card">
+          <Mortgage initialPrice={free.length ? Math.min(...free.map((u) => u.price)) : undefined} />
         </div>
       </section>
 

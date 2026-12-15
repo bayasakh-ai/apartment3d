@@ -1,5 +1,5 @@
 import { useStore } from '../store'
-import { BUILDINGS, type UnitStatus } from './building'
+import { SCOPE, BUILDINGS, type UnitStatus } from './building'
 
 // Live apartment statuses and prices from the backend (set on the admin page).
 // Without a backend (local dev, static hosting) the sample statuses stay as they are.
@@ -19,7 +19,7 @@ export function applyOverrides(list: UnitOverride[]) {
   const map = new Map(list.map((o) => [`${o.b}/${o.u}`, o]))
   for (const b of BUILDINGS)
     for (const u of b.units) {
-      const o = map.get(`${b.id}/${u.id}`)
+      const o = map.get(`${SCOPE}${b.id}/${u.id}`)
       const orig = base.get(`${b.id}/${u.id}`)!
       // with a live backend, apartments without a saved status are on sale
       u.status = o?.status ?? 'available'

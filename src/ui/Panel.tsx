@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { BUILDINGS, COMPLEX, MULTI, PUBLISHED, SOURCE, STATUS_COLOR, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
+import { BUILDINGS, COMPLEX, MULTI, PUBLISHED, SCOPE, SOURCE, STATUS_COLOR, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
 import { sendLead } from '../data/live'
 import { useName, useT } from '../i18n'
 import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
 import { IconHeart } from '../site/icons'
+import { Mortgage } from './Mortgage'
 import { savedKey, useBuilding, useStore } from '../store'
 
 function StatusBadge({ s, lease }: { s: UnitStatus; lease?: boolean }) {
@@ -264,7 +265,7 @@ function BookViewing({ unit }: { unit: Unit }) {
           phone: String(f.get('phone') ?? ''),
           message: String(f.get('message') ?? ''),
           website: String(f.get('website') ?? ''),
-          building: unit.buildingId,
+          building: SCOPE + unit.buildingId,
           unit: unit.id,
           topic: unit.lease ? 'lease' : 'unit',
         })
@@ -347,6 +348,12 @@ function UnitPanel() {
             <b>{formatMNT(unit.pricePerM2)}</b>
           </div>
         </div>
+      )}
+      {!unit.lease && unit.status !== 'sold' && (
+        <details className="mg-box">
+          <summary>{t('mortgage')}</summary>
+          <Mortgage key={unit.id} price={unit.price} compact />
+        </details>
       )}
       <h3>{t('roomsTap')}</h3>
       <ul className="list">

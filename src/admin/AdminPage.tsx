@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BUILDINGS, MULTI, formatMNT, type UnitStatus } from '../data/building'
+import { DEFAULT_PROJECT } from '../content/site'
+import { ProjectsTab } from './ProjectsTab'
+import { BUILDINGS, MULTI, SCOPE, formatMNT, type UnitStatus } from '../data/building'
 import { basePricePerM2, refreshLive } from '../data/live'
 import { unitLink } from '../route'
 import { useStore } from '../store'
@@ -332,7 +334,8 @@ function UnitsTab({ tx, onAuthFail }: { tx: T; onAuthFail: () => void }) {
 
   useEffect(() => {
     getUnits()
-      .then((us) => setServer(new Map(us.map((u) => [`${u.b}/${u.u}`, u]))))
+      // rows of this project only (admin-added projects store buildings as "<project>:<id>")
+      .then((us) => setServer(new Map(us.filter((u) => (SCOPE ? u.b.startsWith(SCOPE) : !u.b.includes(':'))).map((u) => [`${u.b.slice(SCOPE.length)}/${u.u}`, { ...u, b: u.b.slice(SCOPE.length) }]))))
       .catch((e) => (e instanceof ApiError && e.status === 401 ? onAuthFail() : setMsg(tx.noServer)))
   }, [onAuthFail, tx])
 
@@ -363,7 +366,7 @@ function UnitsTab({ tx, onAuthFail }: { tx: T; onAuthFail: () => void }) {
       return { b: bb, u: uu, status: r.status, pricePerM2: r.pricePerM2 !== baseP ? r.pricePerM2 : null, price: r.price, note: r.note }
     })
     try {
-      await putUnits(items)
+      await putUnits(items.map((it) => ({ ...it, b: SCOPE + it.b })))
       setServer((m) => {
         const next = new Map(m)
         for (const it of items) next.set(`${it.b}/${it.u}`, it)
@@ -563,7 +566,7 @@ export function AdminPage() {
   const setLang = useStore((s) => s.setLang)
   const tx = TXT[lang]
   const [authed, setAuthed] = useState(!!getToken())
-  const [tab, setTab] = useState<'leads' | 'units' | 'setup'>('leads')
+  const [tab, setTab] = useState<'leads' | 'units' | 'projects' | 'setup'>('leads')
   const [health, setHealth] = useState<Health | null | 'down'>(null)
   const [notice, setNotice] = useState('')
 
@@ -583,11 +586,12 @@ export function AdminPage() {
       <header className="adm-top">
         <a href="#/">{tx.viewer}</a>
         <b>{tx.title}</b>
+        {authed && <span className="pj-badge good">{DEFAULT_PROJECT.name[lang] || DEFAULT_PROJECT.slug}</span>}
         {authed && (
           <nav className="adm-tabs">
-            {(['leads', 'units', 'setup'] as const).map((k) => (
+            {(['leads', 'units', 'projects', 'setup'] as const).map((k) => (
               <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
-                {tx[k]}
+                {k === 'projects' ? (lang === 'mn' ? 'Төслүүд' : 'Projects') : tx[k]}
               </button>
             ))}
           </nav>
@@ -627,6 +631,8 @@ export function AdminPage() {
           <LeadsTab tx={tx} onAuthFail={onAuthFail} />
         ) : tab === 'units' ? (
           <UnitsTab tx={tx} onAuthFail={onAuthFail} />
+        ) : tab === 'projects' ? (
+          <ProjectsTab lang={lang} onAuthFail={onAuthFail} />
         ) : health && health !== 'down' ? (
           <SetupHelp tx={tx} health={health} />
         ) : (

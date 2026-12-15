@@ -361,3 +361,7 @@ button.drawer-row:hover { background: var(--soft-bg); }
   .in-viewer .hnav-links { display: none; }
   .in-viewer .hnav-pill .logo { margin-right: auto; }
 }
+.mg-section { align-items: start; }
+.mg-card { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 22px; }
+.mg-card .mortgage { padding-bottom: 0; }
+.mg-card .mg-presets .chip { background: var(--surface-2); }

@@ -49,7 +49,7 @@ export function HomePage() {
           </div>
         </div>
         <a className="hero-shot" href={VIEWER} aria-label={t('open3d')}>
-          <img src="/img/site.jpg" alt="" width={1200} height={760} />
+          <img src={DEFAULT_PROJECT.cover ?? "/img/site.jpg"} alt="" width={1200} height={760} />
           <span className="shot-bar">
             <span>
               <b>{l(DEFAULT_PROJECT.name)}</b>
@@ -103,7 +103,7 @@ export function HomePage() {
         <div className="project-cards">
           {PROJECTS.map((p) => (
             <a key={p.slug} className="project-card" href={`#/p/${p.slug}`}>
-              <img src="/img/site.jpg" alt="" loading="lazy" width={600} height={380} />
+              <img src={p.cover ?? "/img/site.jpg"} alt="" loading="lazy" width={600} height={380} />
               <div>
                 <h3>{l(p.name)}</h3>
                 <p className="muted">{l(p.district)}</p>
@@ -112,6 +112,8 @@ export function HomePage() {
                     {TX.available[lang].replace('{n}', String(free.length))}
                     {minPrice ? ` · ${TX.from[lang].replace('{p}', formatMNT(minPrice))}` : ''}
                   </p>
+                ) : p.status === 'selling' ? (
+                  <p className="ok">{lang === 'mn' ? 'Борлуулж байна' : 'On sale'}</p>
                 ) : (
                   <p className="muted">{TX.coming[lang]}</p>
                 )}

@@ -21,7 +21,34 @@ export type Project = {
   faq: { q: L; a: L }[]
   /** centre of the site on the map (for the satellite ground in 3D) */
   location?: { lat: number; lon: number }
+  /** loan options shown in the mortgage calculator (defaults: LOAN_PRESETS) */
+  loans?: LoanPreset[]
+  /** cover picture (data URL) for projects added in admin; built-in projects use /img/site.jpg */
+  cover?: string
 }
+
+/** A loan offer for the calculator: rate per year, smallest down payment, longest term, largest loan. */
+export type LoanPreset = { name: L; rate: number; minDown: number; maxYears: number; maxLoan?: number; note?: L }
+
+// Checked December 2026: the government 6% mortgage (TDB, Golomt, XacBank: 30% down, up to 30 years,
+// up to MNT 150–160 million) and a typical commercial bank housing loan (~16% a year).
+export const LOAN_PRESETS: LoanPreset[] = [
+  {
+    name: t('6%-ийн ипотек', '6% mortgage'),
+    rate: 6,
+    minDown: 30,
+    maxYears: 30,
+    maxLoan: 150_000_000,
+    note: t('Засгийн газар, Монголбанкны хөтөлбөр. Дээд хэмжээ 150 сая ₮, банк бүрт өөр байж болно.', 'Government and Bank of Mongolia programme. Up to MNT 150 million; banks may differ.'),
+  },
+  {
+    name: t('Банкны зээл', 'Bank loan'),
+    rate: 16,
+    minDown: 30,
+    maxYears: 20,
+    note: t('Арилжааны банкны орон сууцны зээлийн ойролцоо хүү.', 'Typical commercial bank housing loan rate.'),
+  },
+]
 
 // ---------------- the product (your company) ----------------
 export const PRODUCT = {
@@ -133,5 +160,23 @@ export const PROJECTS: Project[] = [
   },
 ]
 
-export const DEFAULT_PROJECT = PROJECTS[0]
+/** Projects built into the site (their 3D comes from src/data); more are added in admin. */
+export const BUILT_IN_SLUGS = PROJECTS.map((p) => p.slug)
+
+/**
+ * The project whose 3D model is loaded. Set once at start-up (src/boot.ts) from the address,
+ * before the rest of the app is loaded; opening another project reloads the page.
+ */
+export let DEFAULT_PROJECT: Project = PROJECTS[0]
+/** 3D model of an admin-added project (null for built-in projects) */
+export let ACTIVE_MODEL: unknown = null
+
+export function addProjects(list: Project[]) {
+  for (const p of list) if (!PROJECTS.some((x) => x.slug === p.slug)) PROJECTS.push(p)
+}
+export function setActiveProject(p: Project, model: unknown) {
+  addProjects([p])
+  DEFAULT_PROJECT = PROJECTS.find((x) => x.slug === p.slug)!
+  ACTIVE_MODEL = model
+}
 export const findProject = (slug: string | undefined) => PROJECTS.find((p) => p.slug === slug) ?? null

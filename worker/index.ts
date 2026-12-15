@@ -66,6 +66,10 @@ async function ensureSchema(db: D1Database) {
       name TEXT NOT NULL, phone TEXT NOT NULL, building TEXT, unit TEXT, message TEXT,
       status TEXT NOT NULL DEFAULT 'new', note TEXT, page TEXT, ip_hash TEXT)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS leads_created ON leads (created_at)`),
+    // projects added from admin: texts as JSON, the 3D model gzipped + base64 (big)
+    db.prepare(`CREATE TABLE IF NOT EXISTS projects (
+      slug TEXT PRIMARY KEY, data TEXT NOT NULL, model TEXT,
+      published INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)`),
   ])
   // added later: which form the request came from (unit, project, developer, general)
   try {
@@ -132,7 +136,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
     const name = String(body.name ?? '').trim().slice(0, 80)
     const phone = String(body.phone ?? '').trim().slice(0, 30)
     const message = String(body.message ?? '').trim().slice(0, 600)
-    const building = String(body.building ?? '').slice(0, 20)
+    const building = String(body.building ?? '').slice(0, 60)
     const unit = String(body.unit ?? '').slice(0, 20)
     const page = String(body.page ?? '').slice(0, 300)
     const topic = ['unit', 'lease', 'project', 'developer', 'general'].includes(String(body.topic)) ? String(body.topic) : unit ? 'unit' : 'general'
@@ -150,12 +154,28 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
     const res = await env.DB.prepare('INSERT INTO leads (created_at, name, phone, building, unit, message, page, ip_hash, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(now, name, phone, building || null, unit || null, message || null, page || null, ipHash, topic)
       .run()
-    const where = topic === 'lease' ? `ТҮРЭЭС: үйлчилгээний төв, ${unit}` : unit ? `${building ? `${building}-р байр, ` : ''}${unit} тоот` : topic === 'developer' ? 'хөгжүүлэгч / компани' : topic === 'project' ? 'төслийн ерөнхий асуулт' : 'ерөнхий'
+    // building ids of admin-added projects look like "<project>:<building>"
+    const [proj, bld] = building.includes(':') ? building.split(':') : ['', building]
+    const pre = proj ? `${proj} · ` : ''
+    const where = topic === 'lease' ? `${pre}ТҮРЭЭС: үйлчилгээний төв, ${unit}` : unit ? `${pre}${bld ? `${bld}-р байр, ` : ''}${unit} тоот` : topic === 'developer' ? 'хөгжүүлэгч / компани' : topic === 'project' ? 'төслийн ерөнхий асуулт' : 'ерөнхий'
     ctx.waitUntil(notifyTelegram(env, `🏠 Шинэ хүсэлт: ${where}\n👤 ${name}\n📞 ${phone}${message ? `\n💬 ${message}` : ''}${page ? `\n🔗 ${page}` : ''}`))
     return json({ ok: true, id: res.meta.last_row_id })
   }
 
   // ---------- admin ----------
+  // ---- projects (public) ----
+  if (path === '/api/projects' && method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT slug, data FROM projects WHERE published = 1 ORDER BY sort, updated_at').all<{ slug: string; data: string }>()
+    return json({ projects: results.map((r) => ({ ...JSON.parse(r.data), slug: r.slug })) })
+  }
+  const pm = path.match(/^\/api\/projects\/([a-z0-9-]{2,40})$/)
+  if (pm && method === 'GET') {
+    const admin = await isAdmin(req, env)
+    const row = await env.DB.prepare('SELECT slug, data, model, published FROM projects WHERE slug = ?').bind(pm[1]).first<{ slug: string; data: string; model: string | null; published: number }>()
+    if (!row || (!row.published && !admin)) return bad('not found', 404)
+    return json({ project: { ...JSON.parse(row.data), slug: row.slug }, model: row.model, published: !!row.published })
+  }
+
   if (path === '/api/admin/login' && method === 'POST') {
     if (!env.ADMIN_PASSWORD) return bad('admin password is not set on the server', 503)
     const body = (await req.json().catch(() => ({}))) as { password?: string }
@@ -185,6 +205,36 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
       return json({ ok: true })
     }
 
+    if (path === '/api/admin/projects' && method === 'GET') {
+      const { results } = await env.DB.prepare('SELECT slug, data, published, sort, updated_at, length(model) AS model_size FROM projects ORDER BY sort, updated_at').all<{ slug: string; data: string; published: number; sort: number; updated_at: string; model_size: number | null }>()
+      return json({ projects: results.map((r) => ({ project: { ...JSON.parse(r.data), slug: r.slug }, published: !!r.published, sort: r.sort, updatedAt: r.updated_at, modelSize: r.model_size ?? 0 })) })
+    }
+    const apm = path.match(/^\/api\/admin\/projects\/([a-z0-9-]{2,40})$/)
+    if (apm && method === 'PUT') {
+      if (apm[1] === 'sample') return bad('this name is taken by the built-in project')
+      const body = (await req.json().catch(() => null)) as { project?: Record<string, unknown>; model?: string | null; published?: boolean; sort?: number } | null
+      if (!body?.project || typeof body.project !== 'object') return bad('project data missing')
+      const data = JSON.stringify({ ...body.project, slug: undefined })
+      if (data.length > 1_500_000) return bad('project data too large (cover image?)')
+      if (typeof body.model === 'string' && body.model.length > 1_900_000) return bad('3D model too large')
+      const old = await env.DB.prepare('SELECT model FROM projects WHERE slug = ?').bind(apm[1]).first<{ model: string | null }>()
+      const model = body.model === undefined ? (old?.model ?? null) : body.model
+      if (body.published && !model) return bad('add a 3D model before publishing')
+      await env.DB.prepare(
+        `INSERT INTO projects (slug, data, model, published, sort, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT (slug) DO UPDATE SET data = excluded.data, model = excluded.model, published = excluded.published, sort = excluded.sort, updated_at = excluded.updated_at`,
+      )
+        .bind(apm[1], data, model, body.published ? 1 : 0, Math.round(Number(body.sort) || 0), new Date().toISOString())
+        .run()
+      return json({ ok: true })
+    }
+    if (apm && method === 'DELETE') {
+      if (apm[1] === 'sample') return bad('the built-in project cannot be deleted')
+      await env.DB.prepare('DELETE FROM projects WHERE slug = ?').bind(apm[1]).run()
+      await env.DB.prepare('DELETE FROM units WHERE building LIKE ?').bind(`${apm[1]}:%`).run()
+      return json({ ok: true })
+    }
+
     if (path === '/api/admin/units' && method === 'GET') return json({ units: await listUnits(env.DB) })
     if (path === '/api/admin/units' && method === 'PUT') {
       const body = (await req.json().catch(() => ({}))) as { items?: { b: string; u: string; status?: string | null; pricePerM2?: number | null; price?: number | null; note?: string | null }[] }
@@ -201,7 +251,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
             `INSERT INTO units (building, unit, status, price_per_m2, price, note, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (building, unit) DO UPDATE SET status = excluded.status, price_per_m2 = excluded.price_per_m2,
              price = excluded.price, note = excluded.note, updated_at = excluded.updated_at`,
-          ).bind(String(it.b).slice(0, 20), String(it.u).slice(0, 20), status, ppm, price, it.note ? String(it.note).slice(0, 500) : null, now),
+          ).bind(String(it.b).slice(0, 60), String(it.u).slice(0, 20), status, ppm, price, it.note ? String(it.note).slice(0, 500) : null, now),
         )
       }
       for (let i = 0; i < stmts.length; i += 100) await env.DB.batch(stmts.slice(i, i + 100))

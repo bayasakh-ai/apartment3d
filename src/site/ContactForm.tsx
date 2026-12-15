@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SCOPE } from '../data/building'
 import { sendLead } from '../data/live'
 import { useT } from '../i18n'
 
@@ -23,6 +24,8 @@ export function ContactForm({ topic, withCompany, dark }: { topic: 'developer' |
           message: company ? `[${company}] ${message}` : message,
           website: String(f.get('website') ?? ''),
           topic,
+          // admin-added projects: tell the team which project the question is about
+          building: topic === 'project' && SCOPE ? SCOPE : undefined,
         })
         setState(res ?? 'sent')
       }}

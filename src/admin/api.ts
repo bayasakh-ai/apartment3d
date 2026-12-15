@@ -1,3 +1,4 @@
+import type { Project } from '../content/site'
 // Admin API client. The token is kept in this browser only and expires after 12 hours.
 const KEY = 'apt3d-admin-token'
 
@@ -78,3 +79,12 @@ export const putUnits = (items: UnitRow[]) => call<{ saved: number }>('/api/admi
 
 export type Health = { ok: boolean; db: boolean; admin: boolean; telegram: boolean }
 export const getHealth = () => call<Health>('/api/health')
+
+// ---- projects (added from admin) ----
+export type ProjectRow = { project: Project; published: boolean; sort: number; updatedAt: string; modelSize: number }
+export const getProjects = () => call<{ projects: ProjectRow[] }>('/api/admin/projects').then((r) => r.projects)
+export const getProject = (slug: string) => call<{ project: Project; model: string | null; published: boolean }>(`/api/projects/${slug}`)
+/** model: undefined = keep the stored one, null = remove, string = packed new model */
+export const putProject = (slug: string, body: { project: Project; model?: string | null; published: boolean; sort?: number }) =>
+  call(`/api/admin/projects/${slug}`, { method: 'PUT', body: JSON.stringify(body) })
+export const deleteProject = (slug: string) => call(`/api/admin/projects/${slug}`, { method: 'DELETE' })

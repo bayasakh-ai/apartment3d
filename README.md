@@ -64,6 +64,21 @@ All buildings have 20 floors; the ground floor is shops and the lobby. Apartment
 
 Furniture is placed automatically per room (`src/plan/furnish.ts`) and drawn with low-poly models (`src/scene/furnitureModels.ts`): sofa with cushions, bed with pillows and nightstands, kitchen run with sink, hob, upper cabinets and fridge, dining set, TV unit, rug, bath, toilet, vanity with mirror, wardrobe, shoe cabinet and plants.
 
+## Mortgage calculator
+
+Every apartment in 3D has a "Зээлийн тооцоолуур" (monthly payment from price, down payment, term and rate), and the project page has one with a free price field. Loan options come from `LOAN_PRESETS` in `src/content/site.ts` (the government 6% mortgage: 30% down, up to 30 years, up to MNT 150 million; and a ~16% bank loan) or from each project's own list in admin.
+
+## Projects (admin → Төслүүд)
+
+The built-in project (`sample`) lives in code. More projects are added in admin without code:
+
+1. **+ Шинэ төсөл**: address (`#/p/<slug>`), name, tagline, location, delivery, cover picture, developer and contacts, highlights, how-to-buy, FAQ and loan options, all in МН/EN.
+2. **3D model**: upload the building JSON from the import tool (`#/import` → Download building JSON; several files become buildings side by side), use the building imported in this browser, or copy the sample complex.
+3. Tick **Сайт дээр нийтлэх** and save. The project appears on the home page and at `#/p/<slug>`.
+4. **Удирдах** switches admin to that project: the Байрнууд tab then sets its prices and statuses.
+
+Projects are stored in D1 (`projects` table; the 3D model gzipped, about 10× smaller). Unit statuses of admin-added projects are stored as building `<slug>:<id>`, and their enquiries show the project in admin and Telegram. The site loads the project named in the address before starting (`src/boot.ts`); opening another project reloads the page.
+
 ## Outside walls
 
 From outside, every floor is rebuilt from its outline (`src/plan/facade.ts`): the plan is rasterised at 10 cm, closed, and its outline walked into solid wall, wall with a window (sill, glass, frames, mullions) or a glazed balcony front (parapet, glass, posts). Traced wall pieces are used only inside, so corners, window openings and balconies stay clean.

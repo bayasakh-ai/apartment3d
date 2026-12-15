@@ -1,4 +1,4 @@
-import { DEFAULT_PROJECT } from '../content/site'
+import { ACTIVE_MODEL, DEFAULT_PROJECT } from '../content/site'
 import { autoFurnish } from '../plan/furnish'
 import type { BuildingSpec, ComplexSpec, Plan, PlanRoom, R, RoomKind } from '../plan/types'
 import { REAL_COMPLEX } from './real'
@@ -74,6 +74,8 @@ export const PUBLISHED: ComplexSpec | null = firstPublished ? asComplex(firstPub
 export type Source = 'sample' | 'published' | 'imported'
 
 function loadComplex(): { complex: ComplexSpec; source: Source } {
+  // a project added in admin brings its own 3D model
+  if (ACTIVE_MODEL) return { complex: { ...asComplex(ACTIVE_MODEL as Published), name: DEFAULT_PROJECT.name.mn || DEFAULT_PROJECT.slug }, source: 'published' }
   let active: string | null = null
   try {
     active = localStorage.getItem(STORAGE_ACTIVE)
@@ -91,6 +93,8 @@ const loaded = loadComplex()
 export const COMPLEX = loaded.complex
 export const SOURCE = loaded.source
 export const MULTI = COMPLEX.buildings.length > 1
+/** Unit statuses and leads of admin-added projects are stored as "<project>:<building>". */
+export const SCOPE = ACTIVE_MODEL ? `${DEFAULT_PROJECT.slug}:` : ''
 
 export function hasImported() {
   try {
