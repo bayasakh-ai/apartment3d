@@ -1,6 +1,7 @@
 import type { Project } from '../../content/site'
-import { BUILDINGS, COMPLEX, MULTI, SITE, formatMNT, type Unit } from '../../data/building'
+import { BUILDINGS, forSale, COMPLEX, MULTI, SITE, formatMNT, type Unit } from '../../data/building'
 import { useT } from '../../i18n'
+import GROUND from '../../data/real/site_ground.json'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
 import { ContactForm } from '../ContactForm'
@@ -40,26 +41,27 @@ function SitePlan() {
   const fs = Math.max(w, h) / 16
   return (
     <svg className="site-plan" viewBox={`${SITE.x0 - pad} ${SITE.y0 - pad} ${w} ${h}`}>
-      {(COMPLEX.courtyard ?? []).map((r, i) => (
-        <rect key={i} x={r.x0} y={r.y0} width={r.x1 - r.x0} height={r.y1 - r.y0} fill="#6f8f57" opacity={0.75} />
-      ))}
+      <image href="/img/site-ground.jpg" x={GROUND.x0} y={GROUND.y0} width={GROUND.x1 - GROUND.x0} height={GROUND.y1 - GROUND.y0} preserveAspectRatio="none" opacity={0.9} />
       {COMPLEX.buildings.map((cb) => {
         const b = BUILDINGS.find((x) => x.id === cb.id)!
         const rects = [...b.plan.rooms.flatMap((r) => r.rects), ...b.plan.walls, ...b.plan.solids]
         const cx = (b.bounds.x0 + b.bounds.x1) / 2 + cb.x
         const cy = (b.bounds.y0 + b.bounds.y1) / 2 + cb.y
         const free = b.units.filter((u) => u.status === 'available').length
+        const low = !!b.spec.use && b.spec.use !== 'residential'
         return (
           <a key={cb.id} href={MULTI ? `${VIEWER}/b/${cb.id}` : VIEWER} className="sp-building">
             {rects.map((r, i) => (
               <rect key={i} x={r.x0 + cb.x} y={r.y0 + cb.y} width={r.x1 - r.x0} height={r.y1 - r.y0} />
             ))}
-            <text x={cx} y={cy + fs * 0.1} fontSize={fs} textAnchor="middle" fontWeight={800}>
-              {cb.label}
+            <text x={cx} y={cy + fs * (low ? 0.3 : 0.1)} fontSize={low ? fs * 0.55 : fs} textAnchor="middle" fontWeight={800}>
+              {low ? (b.spec.use === 'service' ? '🛍' : '🧸') : cb.label}
             </text>
-            <text x={cx} y={cy + fs * 0.95} fontSize={fs * 0.55} textAnchor="middle" className="sp-free">
-              {free}
-            </text>
+            {!low && (
+              <text x={cx} y={cy + fs * 0.95} fontSize={fs * 0.55} textAnchor="middle" className="sp-free">
+                {free}
+              </text>
+            )}
           </a>
         )
       })}
@@ -72,9 +74,9 @@ export function ProjectPage({ project }: { project: Project }) {
   const l = useL()
   const lang = useStore((s) => s.lang)
   useStore((s) => s.dataVersion)
-  const units: Unit[] = BUILDINGS.flatMap((b) => b.units)
+  const units: Unit[] = BUILDINGS.flatMap((b) => b.units).filter(forSale)
   const free = units.filter((u) => u.status === 'available')
-  const floors = BUILDINGS.map((b) => b.spec.floors)
+  const floors = BUILDINGS.filter((b) => !b.spec.use || b.spec.use === 'residential').map((b) => b.spec.floors)
   const minF = Math.min(...floors)
   const maxF = Math.max(...floors)
 
@@ -127,7 +129,7 @@ export function ProjectPage({ project }: { project: Project }) {
           <span>{TX.delivery[lang]}</span>
         </div>
         <div>
-          <b>{BUILDINGS.length}</b>
+          <b>{BUILDINGS.filter((b) => !b.spec.use || b.spec.use === 'residential').length}</b>
           <span>{TX.buildings[lang]}</span>
         </div>
         <div>

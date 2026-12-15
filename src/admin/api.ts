@@ -63,7 +63,7 @@ export type Lead = {
   status: LeadStatus
   note: string | null
   page: string | null
-  topic: 'unit' | 'project' | 'developer' | 'general' | null
+  topic: 'unit' | 'lease' | 'project' | 'developer' | 'general' | null
 }
 export const LEAD_STATUSES = ['new', 'contacted', 'viewing', 'won', 'lost'] as const
 export type LeadStatus = (typeof LEAD_STATUSES)[number]

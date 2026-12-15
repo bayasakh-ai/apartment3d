@@ -1,5 +1,5 @@
 import { DEFAULT_PROJECT, PRODUCT, PROJECTS } from '../../content/site'
-import { BUILDINGS, formatMNT } from '../../data/building'
+import { BUILDINGS, forSale, formatMNT } from '../../data/building'
 import { useT } from '../../i18n'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
@@ -26,7 +26,7 @@ export function HomePage() {
   const l = useL()
   const lang = useStore((s) => s.lang)
   useStore((s) => s.dataVersion)
-  const units = BUILDINGS.flatMap((b) => b.units)
+  const units = BUILDINGS.flatMap((b) => b.units).filter(forSale)
   const free = units.filter((u) => u.status === 'available')
   const minPrice = free.length ? Math.min(...free.map((u) => u.price)) : 0
 

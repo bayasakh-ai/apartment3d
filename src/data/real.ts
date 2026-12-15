@@ -6,7 +6,9 @@ import p1F34 from './real/plan_1R_f34.json'
 import p1F2 from './real/plan_1R_f2.json'
 import p4Typ from './real/plan_4R_typ.json'
 import p4F2 from './real/plan_4R_f2.json'
-import { LONG_PLAN } from './sample'
+import pDay from './real/plan_daycare.json'
+import pSvc from './real/plan_service.json'
+import POS from './real/site_positions.json'
 
 const plan = (p: unknown) => p as Plan
 
@@ -22,6 +24,20 @@ export function mirrorPlan(p: Plan, width: number): Plan {
     furniture: p.furniture.map(m),
   }
 }
+/** Turn a plan half a turn (building 3 is building 1's plan turned around). */
+export function rotatePlan180(p: Plan, width: number, height: number): Plan {
+  const m = <T extends R>(r: T): T => ({ ...r, x0: width - r.x1, x1: width - r.x0, y0: height - r.y1, y1: height - r.y0 })
+  const face = { n: 's', s: 'n', w: 'e', e: 'w' } as const
+  return {
+    walls: p.walls.map(m),
+    windows: p.windows.map(m),
+    solids: p.solids.map(m),
+    rooms: p.rooms.map((r) => ({ ...r, rects: r.rects.map(m), cx: width - r.cx, cy: height - r.cy })),
+    units: p.units,
+    furniture: p.furniture.map((f) => ({ ...m(f), face: f.face && face[f.face] })),
+  }
+}
+const heightOf = (...ps: Plan[]) => Math.max(...ps.flatMap((p) => [...p.walls, ...p.windows].map((r) => r.y1)))
 const widthOf = (...ps: Plan[]) => Math.max(...ps.flatMap((p) => [...p.walls, ...p.windows].map((r) => r.x1)))
 
 const base = {
@@ -41,6 +57,11 @@ function block1R(mirror: boolean): Pick<BuildingSpec, 'plan' | 'floorPlans'> {
   const [typ, f34, f2] = mirror ? ps.map((p) => mirrorPlan(p, w)) : ps
   return { plan: typ, floorPlans: [{ from: 2, to: 2, plan: f2 }, { from: 3, to: 4, plan: f34 }] }
 }
+/** Building 3: the typical 1R plan turned 180° on every floor (the site plan shows its A/B wing on floor 2 too). */
+function block1Rturned(): Pick<BuildingSpec, 'plan' | 'floorPlans'> {
+  const p = plan(p1Typ)
+  return { plan: rotatePlan180(p, widthOf(p), heightOf(p)) }
+}
 function block4R(mirror: boolean): Pick<BuildingSpec, 'plan' | 'floorPlans'> {
   const ps = [plan(p4Typ), plan(p4F2)]
   const w = widthOf(...ps)
@@ -48,27 +69,26 @@ function block4R(mirror: boolean): Pick<BuildingSpec, 'plan' | 'floorPlans'> {
   return { plan: typ, floorPlans: [{ from: 2, to: 2, plan: f2 }] }
 }
 
-// Site in metres, y down. Corner blocks ≈ 30.6 × 27.4 m; middle blocks keep the sample plan for now.
-const GAP = 9
-const CW = 30.6
-const CH = 27.4
-const COURT = 30
-const MID_X = CW + GAP
-const RIGHT_X = MID_X + 28 + GAP
-const BOTTOM_Y = CH + COURT
+// Site in metres, y down (north up), read off the developer's combined floor-2 site plan:
+// each building's plan corner was matched onto that drawing (20.45 px per metre).
+const P = POS as unknown as Record<string, [number, number]>
+const lowRise = { ...base, groundIsLobby: false, floors: 2, basePricePerM2: 0 }
 
 export const REAL_COMPLEX: ComplexSpec = {
   name: 'Жишээ хотхон',
   address: 'Ulaanbaatar',
   northAngle: 0,
   buildings: [
-    { id: '1', label: '1', x: RIGHT_X, y: BOTTOM_Y, spec: { ...base, name: '1', floors: FLOORS, ...block1R(false) } },
-    { id: '2', label: '2', x: 0, y: BOTTOM_Y, spec: { ...base, name: '2', floors: FLOORS, ...block1R(true) } },
-    { id: '3', label: '3', x: 0, y: 0, spec: { ...base, name: '3', floors: FLOORS, ...block4R(true) } },
-    { id: '4', label: '4', x: RIGHT_X, y: 0, spec: { ...base, name: '4', floors: FLOORS, ...block4R(false) } },
-    { id: '5', label: '5', x: MID_X, y: BOTTOM_Y + (CH - 14) / 2, spec: { ...base, name: '5', floors: FLOORS, plan: LONG_PLAN } },
-    { id: '6', label: '6', x: MID_X, y: (CH - 14) / 2, spec: { ...base, name: '6', floors: FLOORS, plan: LONG_PLAN } },
+    { id: '1', label: '1', x: P['1'][0], y: P['1'][1], spec: { ...base, name: '1', floors: FLOORS, ...block1R(false) } },
+    { id: '2', label: '2', x: P['2'][0], y: P['2'][1], spec: { ...base, name: '2', floors: FLOORS, ...block1R(true) } },
+    { id: '3', label: '3', x: P['3'][0], y: P['3'][1], spec: { ...base, name: '3', floors: FLOORS, ...block1Rturned() } },
+    { id: '4', label: '4', x: P['4'][0], y: P['4'][1], spec: { ...base, name: '4', floors: FLOORS, ...block4R(false) } },
+    // F-block: shops and offices for lease, 2 floors (the sheet shows floor 2; floor 1 assumed the same)
+    { id: '5', label: '5', x: P['5'][0], y: P['5'][1], spec: { ...lowRise, name: 'Service', use: 'service', plan: plan(pSvc) } },
+    // G-block: daycare, 2 floors (floor 2 as drawn; floor 1 assumed the same)
+    { id: '6', label: '6', x: P['6'][0], y: P['6'][1], spec: { ...lowRise, name: 'Daycare', use: 'daycare', plan: plan(pDay) } },
   ],
   // area 7: the shared courtyard (to be landscaped)
-  courtyard: [{ x0: 6, y0: CH + 5, x1: RIGHT_X + CW - 6, y1: BOTTOM_Y - 5 }],
+  // area 7: the courtyard with its driveway loop (drawn from the site plan, see CourtyardGround)
+  courtyard: [{ x0: 33.3, y0: 28.6, x1: 104.4, y1: 48.0 }],
 }

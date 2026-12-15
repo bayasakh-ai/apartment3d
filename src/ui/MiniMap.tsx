@@ -1,4 +1,5 @@
 import { BUILDINGS, COMPLEX, MULTI, NORTH_ANGLE, SITE } from '../data/building'
+import GROUND from '../data/real/site_ground.json'
 import { useT } from '../i18n'
 import { useStore } from '../store'
 
@@ -19,14 +20,12 @@ export function MiniMap() {
   return (
     <div className="minimap" aria-label={t('complexTitle')}>
       <svg viewBox={`${SITE.x0 - pad} ${SITE.y0 - pad} ${w} ${h}`}>
-        {(COMPLEX.courtyard ?? []).map((r, i) => (
-          <rect key={i} x={r.x0} y={r.y0} width={r.x1 - r.x0} height={r.y1 - r.y0} fill="#5f7d4a" opacity={0.7} />
-        ))}
-        {COMPLEX.courtyard && (
-          <text x={(COMPLEX.courtyard[0].x0 + COMPLEX.courtyard[0].x1) / 2} y={(COMPLEX.courtyard[0].y0 + COMPLEX.courtyard[0].y1) / 2 + fs * 0.35} fontSize={fs} textAnchor="middle" fill="#dfe8d6">
-            7
-          </text>
-        )}
+        <defs>
+          <clipPath id="mm-site">
+            <rect x={SITE.x0 - pad} y={SITE.y0 - pad} width={w} height={h} rx={3} />
+          </clipPath>
+        </defs>
+        <image href="/img/site-ground.jpg" x={GROUND.x0} y={GROUND.y0} width={GROUND.x1 - GROUND.x0} height={GROUND.y1 - GROUND.y0} preserveAspectRatio="none" clipPath="url(#mm-site)" />
         {COMPLEX.buildings.map((cb) => {
           const b = BUILDINGS.find((x) => x.id === cb.id)!
           const on = cb.id === active
@@ -47,7 +46,7 @@ export function MiniMap() {
                 <rect key={i} x={r.x0 + cb.x} y={r.y0 + cb.y} width={r.x1 - r.x0} height={r.y1 - r.y0} fill={fill} />
               ))}
               <text x={cx} y={cy + fs * 0.35} fontSize={fs} textAnchor="middle" fontWeight={800} fill={on ? '#1b1a17' : '#fff'}>
-                {cb.label}
+                {b.spec.use === 'service' ? '🛍' : b.spec.use === 'daycare' ? '🧸' : cb.label}
               </text>
             </g>
           )

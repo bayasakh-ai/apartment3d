@@ -1,11 +1,13 @@
 import { COMPLEX, MULTI, STATUS_COLOR } from '../data/building'
 import { useName, useT } from '../i18n'
 import { MenuButton } from '../site/Nav'
+import { useBuildingTitle } from './Panel'
 import { useBuilding, useStore } from '../store'
 
 export function TopBar() {
   const s = useStore()
   const t = useT()
+  const title = useBuildingTitle()
   const nm = useName()
   const b = useBuilding()
   const unit = b.findUnit(s.unitId)
@@ -14,9 +16,9 @@ export function TopBar() {
   const crumbs: { label: string; go?: () => void }[] = MULTI
     ? [{ label: COMPLEX.name, go: s.view !== 'site' ? s.goSite : undefined }]
     : [{ label: COMPLEX.name, go: s.view !== 'building' ? () => s.goBuilding() : undefined }]
-  if (MULTI && s.view !== 'site') crumbs.push({ label: t('buildingN', { n: b.label }), go: s.view !== 'building' ? () => s.goBuilding() : undefined })
+  if (MULTI && s.view !== 'site') crumbs.push({ label: title(b), go: s.view !== 'building' ? () => s.goBuilding() : undefined })
   if (s.floor !== null) crumbs.push({ label: t('floorN', { n: s.floor }), go: s.view !== 'floor' ? () => s.goFloor(s.floor!) : undefined })
-  if (unit) crumbs.push({ label: t('unitN', { n: unit.id }), go: s.view === 'room' ? () => s.goUnit(unit.id, unit.floor) : undefined })
+  if (unit) crumbs.push({ label: unit.lease ? t('leaseUnitN', { n: unit.slot }) : t('unitN', { n: unit.id }), go: s.view === 'room' ? () => s.goUnit(unit.id, unit.floor) : undefined })
   if (room) crumbs.push({ label: nm(room.name) })
 
   return (

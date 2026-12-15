@@ -34,6 +34,7 @@ const TXT = {
     sure: 'Устгах уу?',
     general: 'Ерөнхий',
     topicDeveloper: 'Хөгжүүлэгч / компани',
+    topicLease: 'Түрээс',
     topicProject: 'Төслийн асуулт',
     lead: { new: 'Шинэ', contacted: 'Холбогдсон', viewing: 'Үзлэг товлосон', won: 'Гэрээ хийсэн', lost: 'Татгалзсан' } as Record<LeadStatus, string>,
     unit: { available: 'Боломжтой', reserved: 'Захиалагдсан', sold: 'Зарагдсан' } as Record<UnitStatus, string>,
@@ -90,6 +91,7 @@ const TXT = {
     sure: 'Delete?',
     general: 'General',
     topicDeveloper: 'Developer / company',
+    topicLease: 'Lease',
     topicProject: 'Project question',
     lead: { new: 'New', contacted: 'Contacted', viewing: 'Viewing booked', won: 'Signed', lost: 'Lost' } as Record<LeadStatus, string>,
     unit: { available: 'Available', reserved: 'Reserved', sold: 'Sold' } as Record<UnitStatus, string>,
@@ -260,7 +262,7 @@ function LeadsTab({ tx, onAuthFail }: { tx: T; onAuthFail: () => void }) {
                   <td className="nowrap">
                     {l.unit ? (
                       <a href={unitLink('', l.building ?? BUILDINGS[0].id, l.unit)} target="_blank" rel="noreferrer">
-                        {MULTI && l.building ? `${f(tx.buildingN, l.building)} · ` : ''}
+                        {l.topic === 'lease' ? <span className="adm-topic dev">{tx.topicLease}</span> : MULTI && l.building ? `${f(tx.buildingN, l.building)} · ` : ''}
                         {l.unit}
                       </a>
                     ) : l.topic === 'developer' ? (

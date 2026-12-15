@@ -7,6 +7,8 @@ export type UnitStatus = 'available' | 'reserved' | 'sold'
 
 export type Unit = {
   id: string // floor + slot, e.g. "7A" (unique within its building)
+  /** a rental unit in the service building: leased, not sold */
+  lease?: boolean
   buildingId: string
   floor: number
   slot: string
@@ -178,6 +180,7 @@ function makeBuilding(cb: ComplexSpec['buildings'][number]): BuildingData {
       const pricePerM2 = Math.round((spec.basePricePerM2 * (1 + 0.015 * (n - firstResidential))) / 1000) * 1000
       return {
         id,
+        lease: spec.use === 'service' || undefined,
         buildingId: cb.id,
         floor: n,
         slot: pu.slot,
@@ -206,7 +209,7 @@ function makeBuilding(cb: ComplexSpec['buildings'][number]): BuildingData {
     planIndexOf,
     floors,
     units,
-    roomCounts: [...new Set(units.map((u) => u.roomCount))].sort((a, b) => a - b),
+    roomCounts: [...new Set(units.filter((u) => !u.lease).map((u) => u.roomCount))].sort((a, b) => a - b),
     bounds,
     size: Math.max(bounds.x1 - bounds.x0, bounds.y1 - bounds.y0),
     height: spec.floors * spec.floorHeight,
@@ -217,6 +220,8 @@ function makeBuilding(cb: ComplexSpec['buildings'][number]): BuildingData {
   }
 }
 
+/** apartments for sale (rental units of the service building are leased) */
+export const forSale = (u: Unit) => !u.lease
 export const BUILDINGS: BuildingData[] = COMPLEX.buildings.map(makeBuilding)
 export const NORTH_ANGLE = COMPLEX.northAngle ?? BUILDINGS[0]?.spec.northAngle ?? 0
 export const MAX_HEIGHT = Math.max(...BUILDINGS.map((b) => b.height))

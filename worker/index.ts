@@ -135,7 +135,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
     const building = String(body.building ?? '').slice(0, 20)
     const unit = String(body.unit ?? '').slice(0, 20)
     const page = String(body.page ?? '').slice(0, 300)
-    const topic = ['unit', 'project', 'developer', 'general'].includes(String(body.topic)) ? String(body.topic) : unit ? 'unit' : 'general'
+    const topic = ['unit', 'lease', 'project', 'developer', 'general'].includes(String(body.topic)) ? String(body.topic) : unit ? 'unit' : 'general'
     if (!name) return bad('name required')
     if (!/^[+\d][\d\s-]{5,}$/.test(phone)) return bad('phone invalid')
 
@@ -150,7 +150,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
     const res = await env.DB.prepare('INSERT INTO leads (created_at, name, phone, building, unit, message, page, ip_hash, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(now, name, phone, building || null, unit || null, message || null, page || null, ipHash, topic)
       .run()
-    const where = unit ? `${building ? `${building}-р байр, ` : ''}${unit} тоот` : topic === 'developer' ? 'хөгжүүлэгч / компани' : topic === 'project' ? 'төслийн ерөнхий асуулт' : 'ерөнхий'
+    const where = topic === 'lease' ? `ТҮРЭЭС: үйлчилгээний төв, ${unit}` : unit ? `${building ? `${building}-р байр, ` : ''}${unit} тоот` : topic === 'developer' ? 'хөгжүүлэгч / компани' : topic === 'project' ? 'төслийн ерөнхий асуулт' : 'ерөнхий'
     ctx.waitUntil(notifyTelegram(env, `🏠 Шинэ хүсэлт: ${where}\n👤 ${name}\n📞 ${phone}${message ? `\n💬 ${message}` : ''}${page ? `\n🔗 ${page}` : ''}`))
     return json({ ok: true, id: res.meta.last_row_id })
   }

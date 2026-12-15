@@ -6,14 +6,22 @@ import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
 import { IconHeart } from '../site/icons'
 import { savedKey, useBuilding, useStore } from '../store'
 
-function StatusBadge({ s }: { s: UnitStatus }) {
+function StatusBadge({ s, lease }: { s: UnitStatus; lease?: boolean }) {
   const t = useT()
   return (
     <span className="badge" style={{ background: STATUS_COLOR[s] }}>
-      {t(s)}
+      {lease ? (s === 'available' ? t('forLease') : s === 'sold' ? t('leased') : t('reserved')) : t(s)}
     </span>
   )
 }
+
+/** Title of a building: residential blocks are numbered, the low-rise ones have names. */
+export function useBuildingTitle() {
+  const t = useT()
+  return (b: { label: string; spec: { use?: string } }) =>
+    b.spec.use === 'service' ? t('serviceBuilding') : b.spec.use === 'daycare' ? t('daycareBuilding') : t('buildingN', { n: b.label })
+}
+const unitTitle = (t: ReturnType<typeof useT>, u: Unit) => (u.lease ? t('leaseUnitN', { n: u.slot }) : t('unitN', { n: u.id }))
 
 function RoomsFilter() {
   const t = useT()
@@ -21,6 +29,7 @@ function RoomsFilter() {
   const setRoomsFilter = useStore((s) => s.setRoomsFilter)
   const b = useBuilding()
   const opts: (number | null)[] = [null, ...b.roomCounts]
+  if (b.roomCounts.length < 2) return null
   return (
     <div className="chips">
       {opts.map((o) => (
@@ -34,6 +43,7 @@ function RoomsFilter() {
 
 function SitePanel() {
   const t = useT()
+  const title = useBuildingTitle()
   const hover = useStore((s) => s.hoverBuilding)
   const { goBuilding, setHoverBuilding } = useStore.getState()
   return (
@@ -43,6 +53,7 @@ function SitePanel() {
       <ul className="list">
         {BUILDINGS.map((b) => {
           const free = b.units.filter((u) => u.status === 'available').length
+          const use = b.spec.use
           return (
             <li key={b.id}>
               <button
@@ -51,13 +62,16 @@ function SitePanel() {
                 onMouseLeave={() => setHoverBuilding(null)}
                 onClick={() => goBuilding(b.id)}
               >
-                <b>{t('buildingN', { n: b.label })}</b>
+                <b>{title(b)}</b>
                 <span className="muted">
-                  {t('floorsN', { n: b.spec.floors })} · {t('unitsCount', { n: b.units.length })}
+                  {t('floorsN', { n: b.spec.floors })}
+                  {use === 'daycare' ? '' : ` · ${use === 'service' ? t('nForLease', { n: free }) : t('unitsCount', { n: b.units.length })}`}
                 </span>
-                <span className={free ? 'badge' : 'badge none'} style={{ background: free ? STATUS_COLOR.available : '#555' }}>
-                  {t('nAvailable', { n: free })}
-                </span>
+                {use !== 'daycare' && (
+                  <span className={free ? 'badge' : 'badge none'} style={{ background: free ? STATUS_COLOR.available : '#555' }}>
+                    {use === 'service' ? t('forLease') : t('nAvailable', { n: free })}
+                  </span>
+                )}
               </button>
             </li>
           )
@@ -78,11 +92,37 @@ function BuildingPanel() {
   const b = useBuilding()
   const floors = b.floors.filter((f) => f.units.length > 0).reverse()
   const match = (u: Unit) => roomsFilter === null || u.roomCount === roomsFilter
+  const title = useBuildingTitle()
+  const nm = useName()
+
+  if (b.spec.use === 'daycare') {
+    const rooms = b.plan.rooms.filter((r) => r.kind !== 'corridor')
+    return (
+      <>
+        <p className="eyebrow">{COMPLEX.name}</p>
+        <h2>{title(b)}</h2>
+        <p className="muted">{t('floorsN', { n: b.spec.floors })}</p>
+        <p>{t('daycareInfo')}</p>
+        <h3>{t('roomsIn')}</h3>
+        <ul className="list">
+          {rooms.map((r) => (
+            <li key={r.id}>
+              <div className="row">
+                <b>{nm(r.name)}</b>
+                <span className="muted">{r.area.toFixed(1)} м²</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
 
   return (
     <>
-      {MULTI && <p className="eyebrow">{t('buildingN', { n: b.label })}</p>}
+      {MULTI && <p className="eyebrow">{title(b)}</p>}
       <h2>{t('chooseFloor')}</h2>
+      {b.spec.use === 'service' && <p className="muted">{t('leaseHint')}</p>}
       <RoomsFilter />
       <ul className="list">
         {floors.map((f) => {
@@ -96,7 +136,7 @@ function BuildingPanel() {
                 onClick={() => goFloor(f.number)}
               >
                 <b>{t('floorN', { n: f.number })}</b>
-                <span className={free ? 'muted' : 'muted none'}>{free ? t('nAvailable', { n: free }) : t('noneAvailable')}</span>
+                <span className={free ? 'muted' : 'muted none'}>{free ? (b.spec.use === 'service' ? t('nForLease', { n: free }) : t('nAvailable', { n: free })) : t('noneAvailable')}</span>
               </button>
             </li>
           )
@@ -187,12 +227,10 @@ function FloorPanel() {
           .map((u) => (
             <li key={u.id}>
               <button className="row" onMouseEnter={() => setHoverUnit(u.id)} onMouseLeave={() => setHoverUnit(null)} onClick={() => goUnit(u.id, u.floor)}>
-                <b>{u.id}</b>
-                <span>
-                  {t('rooms', { n: u.roomCount })} · {u.area} м²
-                </span>
-                <span className="muted">{formatMNT(u.price)}</span>
-                <StatusBadge s={u.status} />
+                <b>{u.lease ? u.slot : u.id}</b>
+                <span>{u.lease ? `${u.area} м²` : `${t('rooms', { n: u.roomCount })} · ${u.area} м²`}</span>
+                <span className="muted">{u.lease ? '' : formatMNT(u.price)}</span>
+                <StatusBadge s={u.status} lease={u.lease} />
               </button>
             </li>
           ))}
@@ -205,12 +243,12 @@ function BookViewing({ unit }: { unit: Unit }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'invalid' | 'rate' | 'offline'>('idle')
-  if (unit.status === 'sold') return <p className="muted">{t('soldOut')}</p>
-  if (state === 'sent') return <p className="ok">{t('sent', { n: unit.id })}</p>
+  if (unit.status === 'sold') return <p className="muted">{unit.lease ? t('leased') : t('soldOut')}</p>
+  if (state === 'sent') return <p className="ok">{t('sent', { n: unit.lease ? unit.slot : unit.id })}</p>
   if (!open)
     return (
       <button className="primary" onClick={() => setOpen(true)}>
-        {t('bookViewing')}
+        {unit.lease ? t('leaseEnquiry') : t('bookViewing')}
       </button>
     )
   const err = state === 'invalid' ? t('errInvalid') : state === 'rate' ? t('errRate') : state === 'offline' ? t('errOffline') : null
@@ -228,6 +266,7 @@ function BookViewing({ unit }: { unit: Unit }) {
           website: String(f.get('website') ?? ''),
           building: unit.buildingId,
           unit: unit.id,
+          topic: unit.lease ? 'lease' : 'unit',
         })
         setState(res ?? 'sent')
       }}
@@ -258,6 +297,7 @@ function SaveHeart({ buildingId, unitId }: { buildingId: string; unitId: string 
 
 function UnitPanel() {
   const t = useT()
+  const title = useBuildingTitle()
   const nm = useName()
   const b = useBuilding()
   const unit = b.findUnit(useStore((s) => s.unitId))
@@ -265,29 +305,49 @@ function UnitPanel() {
   if (!unit) return null
   return (
     <>
-      {MULTI && <p className="eyebrow">{t('buildingN', { n: b.label })}</p>}
+      {MULTI && <p className="eyebrow">{title(b)}</p>}
       <div className="title-row">
-        <h2>{t('unitN', { n: unit.id })}</h2>
-        <StatusBadge s={unit.status} />
+        <h2>{unitTitle(t, unit)}</h2>
+        <StatusBadge s={unit.status} lease={unit.lease} />
         <SaveHeart buildingId={b.id} unitId={unit.id} />
       </div>
       <p className="muted">
-        {t('rooms', { n: unit.roomCount })} · {nm(unit.name)} · {t('floorLower', { n: unit.floor })}
+        {unit.lease ? t('floorLower', { n: unit.floor }) : `${t('rooms', { n: unit.roomCount })} · ${nm(unit.name)} · ${t('floorLower', { n: unit.floor })}`}
       </p>
-      <div className="facts">
-        <div>
-          <span>{t('area')}</span>
-          <b>{unit.area} м²</b>
+      {unit.lease ? (
+        <>
+          <div className="facts">
+            <div>
+              <span>{t('area')}</span>
+              <b>{unit.area} м²</b>
+            </div>
+            <div>
+              <span>{t('monthlyRent')}</span>
+              <b>{t('rentNegotiable')}</b>
+            </div>
+            <div>
+              <span>{t('floorWord')}</span>
+              <b>{unit.floor}</b>
+            </div>
+          </div>
+          <p className="muted">{t('leaseHint')}</p>
+        </>
+      ) : (
+        <div className="facts">
+          <div>
+            <span>{t('area')}</span>
+            <b>{unit.area} м²</b>
+          </div>
+          <div>
+            <span>{t('price')}</span>
+            <b>{formatMNT(unit.price)}</b>
+          </div>
+          <div>
+            <span>{t('perM2')}</span>
+            <b>{formatMNT(unit.pricePerM2)}</b>
+          </div>
         </div>
-        <div>
-          <span>{t('price')}</span>
-          <b>{formatMNT(unit.price)}</b>
-        </div>
-        <div>
-          <span>{t('perM2')}</span>
-          <b>{formatMNT(unit.pricePerM2)}</b>
-        </div>
-      </div>
+      )}
       <h3>{t('roomsTap')}</h3>
       <ul className="list">
         {unit.rooms.map((r) => (
@@ -317,7 +377,7 @@ function RoomPanel() {
     <>
       <h2>{nm(room.name)}</h2>
       <p className="muted">
-        {t('unitN', { n: unit.id })} · {room.rects.length === 1 ? `${rectDims(room.rects[0])} · ` : ''}
+        {unitTitle(t, unit)} · {room.rects.length === 1 ? `${rectDims(room.rects[0])} · ` : ''}
         {room.area.toFixed(1)} м²
       </p>
       <p className="hint">{t('lookAround')}</p>

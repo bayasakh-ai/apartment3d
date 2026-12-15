@@ -1,8 +1,9 @@
-import { Environment as EnvMap, Lightformer, Sky } from '@react-three/drei'
-import { useMemo, useState } from 'react'
+import { Environment as EnvMap, Lightformer, Sky, useTexture } from '@react-three/drei'
+import { Suspense, useMemo, useState } from 'react'
 import { DEFAULT_PROJECT } from '../content/site'
-import { Color } from 'three'
-import { COMPLEX, SITE, SITE_SIZE, siteToWorld } from '../data/building'
+import { Color, SRGBColorSpace } from 'three'
+import GROUND from '../data/real/site_ground.json'
+import { SITE_SIZE, siteToWorld } from '../data/building'
 import { SHADOW_MAP } from '../device'
 import { useStore } from '../store'
 import { MapGround } from './MapGround'
@@ -21,9 +22,20 @@ const NEIGHBOURS: [number, number, number, number, number][] = [
 ]
 
 const SPREAD = Math.max(1, SITE_SIZE / 28) // keep neighbours clear of the site
-const SITE_W = SITE.x1 - SITE.x0
-const SITE_D = SITE.y1 - SITE.y0
 const SHADOW = SITE_SIZE * 0.75 + 15
+
+function SiteGround() {
+  const tex = useTexture('/img/site-ground.jpg')
+  tex.colorSpace = SRGBColorSpace
+  tex.anisotropy = 8
+  const [x, z] = siteToWorld((GROUND.x0 + GROUND.x1) / 2, (GROUND.y0 + GROUND.y1) / 2)
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[x, 0.01, z]} receiveShadow>
+      <planeGeometry args={[GROUND.x1 - GROUND.x0, GROUND.y1 - GROUND.y0]} />
+      <meshStandardMaterial map={tex} roughness={0.95} />
+    </mesh>
+  )
+}
 
 export function Environment() {
   const hour = useStore((s) => s.hour)
@@ -77,25 +89,10 @@ export function Environment() {
           <meshStandardMaterial color="#8f9a79" roughness={1} />
         </mesh>
       )}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[SITE_W + 16, SITE_D + 16]} />
-        <meshStandardMaterial color="#c9c4ba" roughness={0.95} />
-      </mesh>
-      {!realMap && <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, SITE_D / 2 + 14]} receiveShadow>
-        <planeGeometry args={[400, 9]} />
-        <meshStandardMaterial color="#4a4d52" roughness={0.9} />
-      </mesh>}
-
-      {/* shared courtyard (area 7): lawn for now, landscaping comes later */}
-      {(COMPLEX.courtyard ?? []).map((r, i) => {
-        const [x, z] = siteToWorld((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
-        return (
-          <mesh key={`c${i}`} rotation-x={-Math.PI / 2} position={[x, 0.02 + i * 0.003, z]} receiveShadow>
-            <planeGeometry args={[r.x1 - r.x0, r.y1 - r.y0]} />
-            <meshStandardMaterial color="#7f9a62" roughness={1} />
-          </mesh>
-        )
-      })}
+      {/* the site itself: paving, driveway loop, lawn, paths and planting beds, from the developer's site plan */}
+      <Suspense fallback={null}>
+        <SiteGround />
+      </Suspense>
       {/* stand-in neighbour blocks only without the real map */}
       {!realMap && NEIGHBOURS.map(([x, z, w, d, h], i) => (
         <mesh key={i} position={[x * SPREAD, h / 2, z * SPREAD]} castShadow receiveShadow>

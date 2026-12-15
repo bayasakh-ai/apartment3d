@@ -98,6 +98,11 @@ export function CameraRig() {
       const out = new Vector2(ux - bx, uz - bz)
       if (out.length() < 1) out.set(bx, bz)
       if (out.length() < 1) out.set(0, -1)
+      // long low buildings sit between towers: look in across the long side, never from the ends
+      const bw = b.bounds.x1 - b.bounds.x0
+      const bd = b.bounds.y1 - b.bounds.y0
+      if (bw > bd * 1.5) out.set(0, out.y >= 0 ? 1 : -1)
+      else if (bd > bw * 1.5) out.set(out.x >= 0 ? 1 : -1, 0)
       out.normalize()
       const d = s * 0.8 + 4
       c.setLookAt(ux + out.x * d + out.y * d * 0.35, y + s * 1.1 + 4, uz + out.y * d - out.x * d * 0.35, ux, y, uz, true)

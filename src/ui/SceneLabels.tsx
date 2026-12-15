@@ -38,7 +38,7 @@ export function SceneLabels() {
           >
             <b>{x.label}</b>
             <small>
-              {t('floorsN', { n: x.spec.floors })} · {t('nAvailable', { n: free })}
+              {x.spec.use === 'daycare' ? t('daycareBuilding') : x.spec.use === 'service' ? t('nForLease', { n: free }) : `${t('floorsN', { n: x.spec.floors })} · ${t('nAvailable', { n: free })}`}
             </small>
           </button>
         ),
@@ -54,10 +54,8 @@ export function SceneLabels() {
         pos: [x, b.floorBaseY(floor) + 2.2, z],
         node: (
           <button className={`unit-badge ${u.status}`} onClick={() => goUnit(u.id, u.floor)}>
-            {u.id}
-            <small>
-              {t('rooms', { n: u.roomCount })} · {u.area} м²
-            </small>
+            {u.lease ? u.slot : u.id}
+            <small>{u.lease ? `${u.area} м²` : `${t('rooms', { n: u.roomCount })} · ${u.area} м²`}</small>
           </button>
         ),
       })

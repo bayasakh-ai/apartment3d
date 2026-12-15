@@ -61,7 +61,7 @@ export function startLiveData() {
   }, 60_000)
 }
 
-export type LeadInput = { name: string; phone: string; message?: string; building?: string; unit?: string; website?: string; topic?: 'unit' | 'developer' | 'project' | 'general' }
+export type LeadInput = { name: string; phone: string; message?: string; building?: string; unit?: string; website?: string; topic?: 'unit' | 'lease' | 'developer' | 'project' | 'general' }
 
 /** Send a booking request. Returns an error key or null on success. */
 export async function sendLead(input: LeadInput): Promise<null | 'invalid' | 'rate' | 'offline'> {

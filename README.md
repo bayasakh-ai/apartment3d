@@ -52,9 +52,13 @@ Buildings 1–4 use the developer's real plans (`src/data/real/`, traced from th
 
 | Building | Plan | Floors |
 |---|---|---|
-| 1 (2 = mirror) | 1R block | 2: N, O, P, C, D, E · 3–4: N, O, F, C, D, E · 5–20: A–F |
-| 4 (3 = mirror) | 4R block | 2: G–L, Q · 3–20: G–M |
-| 5, 6 | sample plan (waiting for sheets) | 2–20 |
+| 1 (bottom right), 2 (bottom left, mirrored) | 1R block | 2: N, O, P, C, D, E · 3–4: N, O, F, C, D, E · 5–20: A–F |
+| 3 (top left) | 1R block turned 180° | 2–20: A–F (as on the site plan) |
+| 4 (top right) | 4R block | 2: G–L, Q · 3–20: G–M |
+| 5 (F-block, bottom middle) | service building, 2 floors | rental units T4–T11 per floor, **for lease** (lease enquiries arrive in admin as "Түрээс") |
+| 6 (G-block, top middle) | daycare, 2 floors | info only: group rooms, kitchen, medical room |
+
+Positions, building 3's orientation, the daycare and service plans and the courtyard come from the developer's combined floor-2 site plan (north up): each traced plan was matched onto that drawing (`tools/trace/sitereg.py`, 20.45 px per metre). The courtyard ground (`public/img/site-ground.jpg`: driveway loop, lawn, paths, planting beds) is drawn from the same sheet (`tools/trace/ground.py`). Floor 1 of the low-rise buildings is assumed equal to floor 2.
 
 All buildings have 20 floors; the ground floor is shops and the lobby. Apartment numbers are floor + letter (`7A`). A building can have several plans (`floorPlans` in `BuildingSpec`); floors that share a plan share geometry. The sheets call room 4 of N and O a bedroom at 4.3 m²; the renders show a bathroom, so it is shown as one.
 

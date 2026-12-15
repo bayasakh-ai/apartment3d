@@ -85,7 +85,7 @@ export const PROJECTS: Project[] = [
     slug: 'sample',
     location: { lat: 47.920194, lon: 106.964139 }, // 47°55'12.7"N 106°57'50.9"E
     name: t('Жишээ хотхон', 'Sample Residence'),
-    tagline: t('Төвийн цэцэрлэгт хүрээлэн бүхий 6 байрны хотхон', 'Six buildings around a private green courtyard'),
+    tagline: t('Ногоон хашаа, өдөр өнжүүлэх төв, үйлчилгээний төвтэй 4 байрны хотхон', 'Four towers around a green courtyard, with a daycare and a service building'),
     district: t('Хан-Уул дүүрэг, Улаанбаатар', 'Khan-Uul District, Ulaanbaatar'),
     delivery: t('2028 оны 3-р улиралд ашиглалтад орно', 'Ready in Q3 2028'),
     status: 'selling',

@@ -49,6 +49,8 @@ export type BuildingSpec = {
   facade?: { style: FacadeStyle; color: string; balconies?: boolean }
   /** the typical floor plan */
   plan: Plan
+  /** what the building is for; service units are leased, the daycare has no units */
+  use?: 'residential' | 'service' | 'daycare'
   /** floors whose plan differs from the typical one (inclusive floor ranges) */
   floorPlans?: { from: number; to: number; plan: Plan }[]
 }
