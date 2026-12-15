@@ -4,6 +4,7 @@ import { sendLead } from '../data/live'
 import { useName, useT } from '../i18n'
 import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
 import { IconHeart } from '../site/icons'
+import { Finishes } from './Finishes'
 import { Mortgage } from './Mortgage'
 import { savedKey, useBuilding, useStore } from '../store'
 
@@ -349,6 +350,7 @@ function UnitPanel() {
           </div>
         </div>
       )}
+      {!unit.lease && <Finishes />}
       {!unit.lease && unit.status !== 'sold' && (
         <details className="mg-box">
           <summary>{t('mortgage')}</summary>
@@ -397,6 +399,7 @@ function RoomPanel() {
             </button>
           ))}
       </div>
+      {!unit.lease && <Finishes open />}
     </>
   )
 }

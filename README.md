@@ -64,6 +64,10 @@ All buildings have 20 floors; the ground floor is shops and the lobby. Apartment
 
 Furniture is placed automatically per room (`src/plan/furnish.ts`) and drawn with low-poly models (`src/scene/furnitureModels.ts`): sofa with cushions, bed with pillows and nightstands, kitchen run with sink, hob, upper cabinets and fridge, dining set, TV unit, rug, bath, toilet, vanity with mirror, wardrobe, shoe cabinet and plants.
 
+## Interior finishes
+
+"Дотор засал" on every apartment (open in room view) lets buyers try 6 floors (light oak, walnut, herringbone, grey oak, porcelain tile, marble) and 6 wall finishes (white, beige, sage paint; striped, art-deco and leaf wallpaper). All are drawn in code (`src/scene/finishes.ts`), no image downloads. Bathrooms keep tiles; from above, walls show the finish's plain colour and the pattern appears inside rooms.
+
 ## Mortgage calculator
 
 Every apartment in 3D has a "Зээлийн тооцоолуур" (monthly payment from price, down payment, term and rate), and the project page has one with a free price field. Loan options come from `LOAN_PRESETS` in `src/content/site.ts` (the government 6% mortgage: 30% down, up to 30 years, up to MNT 150 million; and a ~16% bank loan) or from each project's own list in admin.

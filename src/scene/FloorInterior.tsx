@@ -5,6 +5,7 @@ import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
 import { useBuilding, useStore } from '../store'
 import { sunState } from './sun'
 import { mainRect } from '../plan/furnish'
+import { floorMaterial, tileMaterial, wallMaterial, wallTintMaterial } from './finishes'
 import { furnitureGeometry } from './furnitureModels'
 import { geoOf, interiorOf, roomFloorGeometry } from './geoms'
 
@@ -43,6 +44,7 @@ function RoomFloor({ b, room, units, pi }: { b: BuildingData; room: PlanRoom; un
   const selected = !!unit && unit.id === selectedId
   const filteredOut = !!unit && roomsFilter !== null && unit.roomCount !== roomsFilter
 
+  const floorStyle = useStore((s) => s.floorStyle)
   let color: string | Color = ROOM_FLOOR[room.kind]
   if (focus) color = selected ? ROOM_FLOOR[room.kind] : unit ? '#a7a49e' : '#bdb8b0'
   else if (unit) {
@@ -50,10 +52,14 @@ function RoomFloor({ b, room, units, pi }: { b: BuildingData; room: PlanRoom; un
     if (hoverUnit === unit.id) c.offsetHSL(0, 0, 0.12)
     color = c
   }
+  // the opened apartment shows its real finishes: chosen floor in dry rooms, tiles in bathrooms
+  const finished = focus && selected && room.kind !== 'balcony' && room.kind !== 'corridor'
+  const finishMat = finished ? (room.kind === 'bath' ? tileMaterial() : floorMaterial(floorStyle)) : null
 
   return (
     <mesh
       geometry={roomFloorGeometry(b, room.id, pi)}
+      material={finishMat ?? undefined}
       receiveShadow
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -68,7 +74,7 @@ function RoomFloor({ b, room, units, pi }: { b: BuildingData; room: PlanRoom; un
         else goUnit(unit.id, unit.floor)
       }}
     >
-      <meshStandardMaterial color={color} roughness={0.85} />
+      {!finishMat && <meshStandardMaterial color={color} roughness={0.85} />}
     </mesh>
   )
 }
@@ -133,11 +139,14 @@ export function FloorInterior() {
   const selected = units.find((u) => u.id === unitId)
   const full = view === 'unit' || view === 'room'
   const balconies = useStore.getState().balconies && units.length > 0
+  const wallStyle = useStore((s) => s.wallStyle)
+  // walls take the chosen finish when an apartment is open (neighbours' walls get it too: shared walls)
+  const walls = view === 'room' ? wallMaterial(wallStyle) : full ? wallTintMaterial(wallStyle) : wallMat
 
   return (
     <group position-y={b.floorBaseY(floor)}>
       <mesh geometry={GEO.slab} material={slabMat} receiveShadow />
-      <mesh geometry={full ? IN.wallsFull : IN.wallsCut} material={wallMat} castShadow receiveShadow />
+      <mesh geometry={full ? IN.wallsFull : IN.wallsCut} material={walls} castShadow receiveShadow />
       <mesh geometry={full ? IN.glassFull : IN.glassCut} material={glassMat} />
       {full && <mesh geometry={GEO.frames} material={frameMat} castShadow />}
       {balconies && (

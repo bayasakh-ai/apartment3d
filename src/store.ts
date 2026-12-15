@@ -1,3 +1,4 @@
+import type { FloorStyle, WallStyle } from './scene/finishes'
 import { create } from 'zustand'
 import { BUILDINGS, MULTI, getBuilding, priceFormat } from './data/building'
 import type { Lang } from './i18n'
@@ -76,6 +77,10 @@ type State = {
   setLang: (l: Lang) => void
   setFacade: (style: FacadeStyle, color: string) => void
   setBalconies: (on: boolean) => void
+  /** interior finishes the buyer is trying (whole apartment) */
+  floorStyle: FloorStyle
+  wallStyle: WallStyle
+  setFinish: (f: { floorStyle?: FloorStyle; wallStyle?: WallStyle }) => void
   setHoverFloor: (f: number | null) => void
   setHoverUnit: (u: string | null) => void
   setRoomsFilter: (n: number | null) => void
@@ -180,6 +185,9 @@ export const useStore = create<State>((set, get) => ({
   setSeason: (season) => set({ season }),
   setFacade: (facadeStyle, facadeColor) => set({ facadeStyle, facadeColor }),
   setBalconies: (balconies) => set({ balconies }),
+  floorStyle: 'oak',
+  wallStyle: 'white',
+  setFinish: (f) => set(f),
   setLang: (lang) => {
     try {
       localStorage.setItem('apt3d-lang', lang)

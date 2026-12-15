@@ -37,8 +37,8 @@ function buildInterior(b: BuildingData, pi: number) {
   const { spec, toWorld } = b
   const plan = b.plans[pi]
   return {
-    wallsFull: wallsGeometry(plan, spec.wallHeight, spec.floorHeight, toWorld),
-    wallsCut: wallsGeometry(plan, CUT_HEIGHT, spec.floorHeight, toWorld),
+    wallsFull: worldUV(wallsGeometry(plan, spec.wallHeight, spec.floorHeight, toWorld)),
+    wallsCut: worldUV(wallsGeometry(plan, CUT_HEIGHT, spec.floorHeight, toWorld)),
     glassFull: glassGeometry(plan, spec.wallHeight, toWorld),
     glassCut: glassGeometry(plan, CUT_HEIGHT, toWorld),
   }
@@ -55,7 +55,7 @@ export function roomFloorGeometry(b: BuildingData, roomId: string, pi = 0) {
   const key = `${b.id}:${pi}:${roomId}`
   if (!roomCache.has(key)) {
     const room = b.plans[pi].rooms.find((r) => r.id === roomId)
-    roomCache.set(key, rectsGeometry(room?.rects ?? [], 0.0, 0.05, b.toWorld))
+    roomCache.set(key, worldUV(rectsGeometry(room?.rects ?? [], 0.0, 0.05, b.toWorld)))
   }
   return roomCache.get(key)!
 }
