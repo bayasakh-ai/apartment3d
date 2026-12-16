@@ -55,6 +55,8 @@ const D = {
   qrLink: { mn: 'Брошюрт QR код →', en: 'QR codes for brochures →' },
   floorsN: { mn: '{n} давхар', en: '{n} floors' },
   buildingN: { mn: '{n}-р байр', en: 'Building {n}' },
+  sceneError: { mn: '3D харагдац алдаа гаргалаа.', en: 'The 3D view hit an error.' },
+  retry: { mn: 'Дахин ачаалах', en: 'Try again' },
   finishes: { mn: 'Дотор засал', en: 'Interior finishes' },
   finishesHint: { mn: 'Шал, ханын өнгө сонгоод 3D дээр шууд хараарай.', en: 'Pick a floor and walls and see them in 3D.' },
   floorLabel: { mn: 'Шал', en: 'Floor' },

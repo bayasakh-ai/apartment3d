@@ -1,4 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Raycaster, Vector2, type Object3D } from 'three'
 import { BUILDINGS } from '../data/building'
 import { MAX_DPR } from '../device'
 import { useStore } from '../store'
@@ -32,7 +33,23 @@ function Bridge() {
   const controls = useThree((s) => s.controls)
   const invalidate = useThree((s) => s.invalidate)
   // ?perf in the address shows render stats in the console
-  if (import.meta.env.DEV || location.search.includes('perf')) Object.assign(window, { __gl: gl, __scene: scene, __controls: controls, __invalidate: invalidate })
+  if (import.meta.env.DEV || location.search.includes('perf')) Object.assign(window, {
+      __gl: gl,
+      __scene: scene,
+      __controls: controls,
+      __invalidate: invalidate,
+      // ?perf: what is under a screen point (debugging clicks)
+      __pick: (x: number, y: number) => {
+        const r = gl.domElement.getBoundingClientRect()
+        const ray = new Raycaster()
+        ray.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera)
+        return ray.intersectObjects(scene.children, true).slice(0, 6).map((h) => {
+          const chain: string[] = []
+          for (let o: Object3D | null = h.object; o; o = o.parent) chain.push(o.type + ((o as unknown as { __r3f?: { handlers?: object } }).__r3f?.handlers && Object.keys((o as unknown as { __r3f: { handlers: object } }).__r3f.handlers).length ? '*' : ''))
+          return `${h.distance.toFixed(1)} y=${h.point.y.toFixed(2)} vis=${h.object.visible} ${chain.slice(0, 4).join('<')}`
+        })
+      },
+    })
   useFrame(() => {
     bridge.camera = camera
     bridge.width = size.width

@@ -18,6 +18,7 @@ import { TimeSlider } from './ui/TimeSlider'
 import { TopBar } from './ui/TopBar'
 
 // The 3D engine (three.js) is the heavy part: load it only when the viewer opens.
+import { SceneBoundary } from './ui/SceneBoundary'
 const Scene = lazy(() => import('./scene/Scene'))
 const ImportPage = lazy(() => import('./import/ImportPage').then((m) => ({ default: m.ImportPage })))
 const QrPage = lazy(() => import('./qr/QrPage').then((m) => ({ default: m.QrPage })))
@@ -39,16 +40,18 @@ function Viewer() {
   return (
     <div className="app">
       <div className="stage">
-        <Suspense
-          fallback={
-            <div className="loading">
-              <div className="spinner" />
-              <span>{t('loading')}</span>
-            </div>
-          }
-        >
-          <Scene />
-        </Suspense>
+        <SceneBoundary label={t('sceneError')} retry={t('retry')}>
+          <Suspense
+            fallback={
+              <div className="loading">
+                <div className="spinner" />
+                <span>{t('loading')}</span>
+              </div>
+            }
+          >
+            <Scene />
+          </Suspense>
+        </SceneBoundary>
         <SceneLabels />
         <TopBar />
         <MiniMap />

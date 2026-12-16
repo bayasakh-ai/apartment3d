@@ -1,4 +1,5 @@
 import type { ThreeEvent } from '@react-three/fiber'
+import { useEffect, useMemo } from 'react'
 import { Color, MeshStandardMaterial } from 'three'
 import { STATUS_COLOR, type BuildingData, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
@@ -56,10 +57,15 @@ function RoomFloor({ b, room, units, pi }: { b: BuildingData; room: PlanRoom; un
   const finished = focus && selected && room.kind !== 'balcony' && room.kind !== 'corridor'
   const finishMat = finished ? (room.kind === 'bath' ? tileMaterial() : floorMaterial(floorStyle)) : null
 
+  // one plain material per room, recoloured in place (never swapped in and out as a child)
+  const plainMat = useMemo(() => new MeshStandardMaterial({ roughness: 0.85 }), [])
+  useEffect(() => () => plainMat.dispose(), [plainMat])
+  plainMat.color.set(color)
+
   return (
     <mesh
       geometry={roomFloorGeometry(b, room.id, pi)}
-      material={finishMat ?? undefined}
+      material={finishMat ?? plainMat}
       receiveShadow
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -74,7 +80,6 @@ function RoomFloor({ b, room, units, pi }: { b: BuildingData; room: PlanRoom; un
         else goUnit(unit.id, unit.floor)
       }}
     >
-      {!finishMat && <meshStandardMaterial color={color} roughness={0.85} />}
     </mesh>
   )
 }

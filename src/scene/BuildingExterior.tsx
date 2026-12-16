@@ -68,12 +68,16 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
     <group
       ref={group}
       position-y={base}
+      // floors are picked from outside only in the building view; once a floor is open, clicks
+      // must reach the apartments inside, so the outside walls let them through
       onPointerOver={(e) => {
+        if (useStore.getState().view !== 'building') return
         e.stopPropagation()
         if (hasUnits) setHoverFloor(n)
       }}
       onPointerOut={() => setHoverFloor(null)}
       onClick={(e) => {
+        if (useStore.getState().view !== 'building') return
         e.stopPropagation()
         if (hasUnits && e.delta < 6) goFloor(n)
       }}
