@@ -312,3 +312,10 @@ h3 { margin: 18px 0 8px; font-size: 12px; font-weight: 700; color: var(--muted);
 .fin-swatches button:hover { transform: scale(1.06); }
 .fin-swatches button.on { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--brass); }
 .scene-err { max-width: 80%; font-size: 11px; color: var(--muted); text-align: center; word-break: break-word; }
+
+/* entry points */
+.tour-cta { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px; border-radius: 20px; background: var(--ink); color: #fff; text-decoration: none; }
+.tour-cta img { width: 96px; height: 56px; object-fit: cover; border-radius: 12px; flex: none; }
+.tour-cta b { display: block; font-family: var(--font-head); font-size: 15px; }
+.tour-cta small { color: rgba(255, 255, 255, 0.7); font-size: 12px; }
+.tour-cta .arrow { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: var(--brass); color: var(--ink); display: grid; place-items: center; font-weight: 800; flex: none; }

@@ -4,6 +4,8 @@ import { sendLead } from '../data/live'
 import { useName, useT } from '../i18n'
 import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
 import { IconHeart } from '../site/icons'
+import { DEFAULT_PROJECT } from '../content/site'
+import { tourForSlot } from '../content/tours'
 import { Finishes } from './Finishes'
 import { Mortgage } from './Mortgage'
 import { savedKey, useBuilding, useStore } from '../store'
@@ -286,6 +288,34 @@ function BookViewing({ unit }: { unit: Unit }) {
   )
 }
 
+/** "360° photo tour" for apartment types that have a model house. */
+function TourCta({ slot }: { slot: string }) {
+  const t = useT()
+  const lang = useStore((s) => s.lang)
+  const tour = tourForSlot(DEFAULT_PROJECT.slug, slot)
+  if (!tour) return null
+  return (
+    <a
+      className="tour-cta"
+      href={`#/p/${DEFAULT_PROJECT.slug}/tour/${tour.id}`}
+      onClick={() => {
+        try {
+          sessionStorage.setItem('apt3d-tour-from', window.location.hash)
+        } catch {
+          /* ignore */
+        }
+      }}
+    >
+      <img src={tour.scenes[0].image} alt="" />
+      <span>
+        <b>{t('tourOpen')}</b>
+        <small>{tour.name[lang]}</small>
+      </span>
+      <span className="arrow">→</span>
+    </a>
+  )
+}
+
 function SaveHeart({ buildingId, unitId }: { buildingId: string; unitId: string }) {
   const t = useT()
   const on = useStore((s) => s.saved.includes(savedKey(buildingId, unitId)))
@@ -350,6 +380,7 @@ function UnitPanel() {
           </div>
         </div>
       )}
+      <TourCta slot={unit.slot} />
       {!unit.lease && <Finishes />}
       {!unit.lease && unit.status !== 'sold' && (
         <details className="mg-box">

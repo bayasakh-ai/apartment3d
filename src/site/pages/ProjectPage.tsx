@@ -2,6 +2,7 @@ import type { Project } from '../../content/site'
 import { BUILDINGS, forSale, COMPLEX, MULTI, SITE, formatMNT, type Unit } from '../../data/building'
 import { useT } from '../../i18n'
 import GROUND from '../../data/real/site_ground.json'
+import { toursOf } from '../../content/tours'
 import { Mortgage } from '../../ui/Mortgage'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
@@ -227,6 +228,31 @@ export function ProjectPage({ project }: { project: Project }) {
           ))}
         </div>
       </section>
+
+      {toursOf(project.slug).length > 0 && (
+        <section className="block" id="tour">
+          <p className="eyebrow">360°</p>
+          <h2>{t('tourSection')}</h2>
+          <p className="lead">{t('tourLead')}</p>
+          <div className="tour-cards">
+            {toursOf(project.slug).map((tr) => (
+              <a key={tr.id} className="tour-card" href={`#/p/${project.slug}/tour/${tr.id}`} onClick={() => sessionStorage.setItem('apt3d-tour-from', `#/p/${project.slug}`)}>
+                <img src={tr.scenes.find((x) => x.id === 'living')?.image ?? tr.scenes[0].image} alt="" loading="lazy" />
+                <span className="tour-badge-sm">360°</span>
+                <span className="shot-bar">
+                  <span>
+                    <b>{tr.name[lang]}</b>
+                    <small>{t('tourRooms', { n: tr.scenes.length })}</small>
+                  </span>
+                  <span className="round-cta" aria-hidden>
+                    <IconArrow size={20} />
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="block two-col mg-section" id="mortgage">
         <div>

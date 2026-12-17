@@ -19,6 +19,7 @@ import { TopBar } from './ui/TopBar'
 
 // The 3D engine (three.js) is the heavy part: load it only when the viewer opens.
 import { SceneBoundary } from './ui/SceneBoundary'
+const TourPage = lazy(() => import('./tour/TourPage').then((m) => ({ default: m.TourPage })))
 const Scene = lazy(() => import('./scene/Scene'))
 const ImportPage = lazy(() => import('./import/ImportPage').then((m) => ({ default: m.ImportPage })))
 const QrPage = lazy(() => import('./qr/QrPage').then((m) => ({ default: m.QrPage })))
@@ -90,6 +91,17 @@ function PublicPage({ hash }: { hash: string }) {
   )
 }
 
+/** Where a tour's back button goes: the apartment it was opened from, else the project page. */
+function tourBack(project: string) {
+  try {
+    const from = sessionStorage.getItem('apt3d-tour-from')
+    if (from && from.startsWith(`#/p/${project}`)) return from
+  } catch {
+    /* ignore */
+  }
+  return `#/p/${project}`
+}
+
 export default function App() {
   const hash = useHash()
   // new page: start at the top (the viewer keeps its own state)
@@ -111,5 +123,8 @@ export default function App() {
   if (hash.startsWith('#/qr')) return tool(<QrPage />)
   if (hash.startsWith('#/import')) return tool(<ImportPage />)
   if (hash.startsWith('#/editor')) return tool(<Editor />)
+  // 360° tour: #/p/<project>/tour/<tour>[/<scene>]
+  const tour = hash.match(/^#\/p\/([a-z0-9-]+)\/tour\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?/)
+  if (tour) return tool(<TourPage tourId={tour[2]} sceneId={tour[3]} back={tourBack(tour[1])} />)
   return <PublicPage hash={hash} />
 }

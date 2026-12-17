@@ -232,3 +232,11 @@ Units are placed on the floor plate with `{ x, y, rot: 0 | 180 }`; 180 mirrors a
 - [x] Mongolian / English language switch (Mongolian default)
 - [x] Faster first load: 3D engine loads after the page; lighter settings on phones
 - [x] Automatic furniture for imported rooms; warm lights inside at night
+
+## 360° photo tours of model houses
+
+- Panoramas live in `public/tours/<tour-id>/` (2:1 equirectangular JPEGs; progressive, ~100–200 KB at 2048×1024, use 6–8K originals when the developer has them, saved at about 4096×2048).
+- Each tour is described in `src/content/tours.ts`: rooms, starting direction (`startU`), arrows (`hotspots`, placed by pixel position in the panorama: `u = x / width`, `v = y / height`), the dot on the overview picture (`plan`) and the floor logo size (`nadir`, degrees).
+- `slots` lists the apartment letters the model house shows. Every apartment of that type then gets a "360° фото аялал" button in its panel. Leave it empty until the type is confirmed.
+- Address: `#/p/<project>/tour/<tour>[/<room>]`. The viewer (`src/tour/`) is a separate lazy chunk with plain three.js: drag / arrow keys to look, wheel or pinch to zoom, fades between rooms and preloads the rooms you can walk to.
+- The project page shows the tours in a "Загвар байрыг 360°-аар үзэх" section.
