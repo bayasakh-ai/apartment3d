@@ -134,6 +134,7 @@ export function FloorInterior() {
   const view = useStore((s) => s.view)
   const unitId = useStore((s) => s.unitId)
   const b = useBuilding()
+  const wallStyle = useStore((s) => s.wallStyle)
   if (floor === null || view === 'building' || view === 'site') return null
 
   const pi = b.planIndexOf(floor)
@@ -144,7 +145,6 @@ export function FloorInterior() {
   const selected = units.find((u) => u.id === unitId)
   const full = view === 'unit' || view === 'room'
   const balconies = useStore.getState().balconies && units.length > 0
-  const wallStyle = useStore((s) => s.wallStyle)
   // walls take the chosen finish when an apartment is open (neighbours' walls get it too: shared walls)
   const walls = view === 'room' ? wallMaterial(wallStyle) : full ? wallTintMaterial(wallStyle) : wallMat
 
