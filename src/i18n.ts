@@ -3,6 +3,7 @@ import { useStore } from './store'
 export type Lang = 'mn' | 'en'
 
 const D = {
+  noUnitsModel: { mn: 'Энэ төслийн 3D загварт айл байхгүй байна. Админ дээр айлуудтай загвар оруулна уу.', en: 'This project\'s 3D model has no apartments yet. Add a model with apartments in admin.' },
   chooseFloor: { mn: 'Давхар сонгох', en: 'Choose a floor' },
   floorN: { mn: '{n} давхар', en: 'Floor {n}' },
   nAvailable: { mn: '{n} сул', en: '{n} available' },

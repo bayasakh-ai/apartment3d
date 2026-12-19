@@ -126,6 +126,7 @@ function BuildingPanel() {
     <>
       {MULTI && <p className="eyebrow">{title(b)}</p>}
       <h2>{t('chooseFloor')}</h2>
+      {floors.every((f) => !f.units.length) && <p className="muted">{t('noUnitsModel')}</p>}
       {b.spec.use === 'service' && <p className="muted">{t('leaseHint')}</p>}
       <RoomsFilter />
       <ul className="list">

@@ -20,7 +20,7 @@ const T = {
     q: 'Асуулт', a: 'Хариулт', loans: 'Зээлийн сонголт (тооцоолуур)', rate: 'Хүү %', minDown: 'Урьдчилгаа доод %', maxYears: 'Дээд хугацаа (жил)',
     maxLoan: 'Дээд хэмжээ ₮', defaults: 'Анхны утга', addRow: '+ Мөр нэмэх', model: '3D загвар', modelHelp: 'Импорт хэрэгслээс татсан байрны JSON (нэг эсвэл хэд хэдэн байр), эсвэл бүтэн хотхоны JSON.',
     upload: 'JSON оруулах', fromBrowser: 'Энэ хөтөч дээр импортолсон байр', copySample: 'Жишээ хотхоныг хуулах', noModel: '3D загвар оруулаагүй байна',
-    removeModel: 'Загвар хасах', buildings: 'байр', floors: 'давхар', apartments: 'айл', publish: 'Сайт дээр нийтлэх', needModel: 'Нийтлэхийн өмнө 3D загвар оруулна уу',
+    removeModel: 'Загвар хасах', emptyModel: 'Энэ загварт айл алга (өрөө, айлуудыг импорт хэрэгсэлд тэмдэглээгүй). Айлтай загвар оруулна уу.', buildings: 'байр', floors: 'давхар', apartments: 'айл', publish: 'Сайт дээр нийтлэх', needModel: 'Нийтлэхийн өмнө 3D загвар оруулна уу',
     badSlug: 'Хаяг 2–40 тэмдэгт: жижиг латин үсэг, тоо, зураас', slugTaken: 'Энэ хаяг ашиглагдсан', reloadHint: 'Энэ төслийг одоо удирдаж байгаа тул хуудсыг дахин ачаална.',
     open: 'Нээх', badJson: 'JSON уншиж чадсангүй', noServer: 'Сервертэй холбогдсонгүй (local dev?)',
   },
@@ -35,7 +35,7 @@ const T = {
     q: 'Question', a: 'Answer', loans: 'Loan options (calculator)', rate: 'Rate %', minDown: 'Min down %', maxYears: 'Max years',
     maxLoan: 'Max loan ₮', defaults: 'Defaults', addRow: '+ Add row', model: '3D model', modelHelp: 'Building JSON downloaded from the import tool (one or several buildings), or a whole complex JSON.',
     upload: 'Upload JSON', fromBrowser: 'Building imported in this browser', copySample: 'Copy the sample complex', noModel: 'No 3D model yet',
-    removeModel: 'Remove model', buildings: 'buildings', floors: 'floors', apartments: 'apartments', publish: 'Publish on the site', needModel: 'Add a 3D model before publishing',
+    removeModel: 'Remove model', emptyModel: 'This model has no apartments (rooms and apartments were not marked in the import tool). Add a model with apartments.', buildings: 'buildings', floors: 'floors', apartments: 'apartments', publish: 'Publish on the site', needModel: 'Add a 3D model before publishing',
     badSlug: 'Address: 2–40 characters, lowercase latin letters, digits and dashes', slugTaken: 'This address is taken', reloadHint: 'You are managing this project, so the page reloads.',
     open: 'Open', badJson: 'Could not read the JSON', noServer: 'No server connection (local dev?)',
   },
@@ -102,6 +102,10 @@ function toModel(items: (BuildingSpec | ComplexSpec)[]): ComplexSpec {
     }
   }
   return out
+}
+
+function unitCount(m: ComplexSpec) {
+  return m.buildings.reduce((s, b) => s + b.spec.plan.units.length * Math.max(1, b.spec.floors), 0)
 }
 
 function modelSummary(m: ComplexSpec, tx: Tx) {
@@ -184,7 +188,9 @@ function Editor({ tx, initial, isNew, published: pub0, sort: sort0, onClose, tak
     try {
       const items = await Promise.all([...files].map(async (f) => JSON.parse(await f.text()) as BuildingSpec | ComplexSpec))
       for (const it of items) if (!('buildings' in it) && !('plan' in it)) throw new Error('bad')
-      setModel(toModel(items))
+      const m = toModel(items)
+      if (!unitCount(m)) return setMsg(tx.emptyModel)
+      setModel(m)
       setModelState('changed')
       setMsg('')
     } catch {
@@ -195,7 +201,9 @@ function Editor({ tx, initial, isNew, published: pub0, sort: sort0, onClose, tak
     try {
       const raw = localStorage.getItem('apt3d-building-v1')
       if (!raw) return setMsg(tx.noModel)
-      setModel(toModel([JSON.parse(raw)]))
+      const m = toModel([JSON.parse(raw)])
+      if (!unitCount(m)) return setMsg(tx.emptyModel)
+      setModel(m)
       setModelState('changed')
     } catch {
       setMsg(tx.badJson)
@@ -207,6 +215,7 @@ function Editor({ tx, initial, isNew, published: pub0, sort: sort0, onClose, tak
     if (!/^[a-z0-9-]{2,40}$/.test(slug)) return setMsg(tx.badSlug)
     if (isNew && (taken.includes(slug) || BUILT_IN_SLUGS.includes(slug))) return setMsg(tx.slugTaken)
     if (published && !model) return setMsg(tx.needModel)
+    if (published && model && !unitCount(model)) return setMsg(tx.emptyModel)
     setBusy(true)
     setMsg(tx.saving)
     try {
@@ -274,7 +283,7 @@ function Editor({ tx, initial, isNew, published: pub0, sort: sort0, onClose, tak
       <section className="pj-sec">
         <h3>{tx.model}</h3>
         <p className="adm-muted">{tx.modelHelp}</p>
-        <p>{modelState === 'loading' ? '…' : model ? <b>{modelSummary(model, tx)}</b> : <span className="adm-warn">{tx.noModel}</span>}</p>
+        <p>{modelState === 'loading' ? '…' : model ? (unitCount(model) ? <b>{modelSummary(model, tx)}</b> : <span className="adm-warn">{tx.emptyModel}</span>) : <span className="adm-warn">{tx.noModel}</span>}</p>
         <div className="adm-actions">
           <label className="pj-file">
             {tx.upload}
