@@ -69,6 +69,7 @@ export function editFor(room: DetectedRoom, edits: RoomEdit[]): RoomEdit {
 }
 
 export function guessKind(areaM2: number, touchesWindow: boolean): RoomKind {
+  if (areaM2 < 5.5) return 'bath'
   if (!touchesWindow) return areaM2 < 7 ? 'bath' : areaM2 < 16 ? 'hall' : 'corridor'
   return areaM2 >= 17 ? 'living' : 'bedroom'
 }
@@ -96,6 +97,17 @@ export function resolveRooms(rooms: DetectedRoom[], s: ImportSession): ResolvedR
     const kind = edit.kind ?? guessKind(areaM2, det.touchesWindow)
     const unit = edit.unit && s.units.some((u) => u.slot === edit.unit) ? edit.unit : null
     out.push({ det, edit, kind, name: edit.name ?? KIND_NAME[kind], unit, areaM2 })
+  }
+  // the biggest guessed room of each apartment is its living room
+  for (const u of s.units) {
+    const guessed = out.filter((r) => r.unit === u.slot && !r.edit.kind)
+    if (out.some((r) => r.unit === u.slot && r.edit.kind === 'living') || !guessed.length) continue
+    const big = guessed.reduce((a, b) => (b.areaM2 > a.areaM2 ? b : a))
+    if (big.areaM2 >= 12) {
+      for (const r of guessed) if (r !== big && r.kind === 'living') r.kind = 'bedroom'
+      big.kind = 'living'
+    }
+    for (const r of guessed) if (!r.edit.name) r.name = KIND_NAME[r.kind]
   }
   // number repeated default names inside an apartment: Bedroom 1, Bedroom 2
   for (const u of [null, ...s.units.map((q) => q.slot)]) {
@@ -135,7 +147,7 @@ export function toSpec(a: Analysis, rooms: DetectedRoom[], s: ImportSession): Bu
     name: s.building.name,
     address: s.building.address,
     floors: s.building.floors,
-    groundIsLobby: s.building.groundIsLobby,
+    groundIsLobby: s.building.groundIsLobby && s.building.floors > 1,
     floorHeight: 3,
     wallHeight: 2.8,
     basePricePerM2: s.building.basePricePerM2,

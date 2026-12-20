@@ -91,6 +91,7 @@ i.st-sold { background: #c25a4e; }
 .pj-row-body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .pj-rows > button, .pj-sec .adm-actions > button, .pj-file { align-self: flex-start; background: #23272d; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
 .pj-file input { display: none; }
+a.pj-file { text-decoration: none; }
 .pj-cover { display: flex; gap: 14px; align-items: center; }
 .pj-cover img, .pj-cover-empty { width: 220px; height: 140px; object-fit: cover; border-radius: 10px; background: #23272d; display: grid; place-items: center; color: var(--muted); }
 .pj-publish { flex-direction: row; justify-content: space-between; align-items: center; }

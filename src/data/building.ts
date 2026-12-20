@@ -166,7 +166,7 @@ function makeBuilding(cb: ComplexSpec['buildings'][number]): BuildingData {
   const floorBaseY = (n: number) => (n - 1) * spec.floorHeight
 
   const floors: Floor[] = []
-  const firstResidential = spec.groundIsLobby ? 2 : 1
+  const firstResidential = spec.groundIsLobby && spec.floors > 1 ? 2 : 1
   for (let n = 1; n <= spec.floors; n++) {
     const pi = planIndexOf(n)
     if (n < firstResidential) {

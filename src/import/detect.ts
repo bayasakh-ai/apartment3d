@@ -1,8 +1,9 @@
-// Detects walls, windows, doors and rooms in a clean (CAD-style) floor-plan image.
-// Conventions the detector understands (common in exported plans):
-//   walls   = dark gray / black thick strokes
-//   windows = blue strokes on the wall line
-//   doors   = orange (or red) swing arcs
+// Detects walls, windows, doors and rooms in a floor-plan image. Two modes:
+//  - colour mode, for CAD exports: dark walls, blue windows, orange door swings
+//  - any-style mode, used when colour mode finds too little: walls are the thick strokes of any
+//    colour (thin furniture, text and dimension lines are dropped by their thickness), openings in a
+//    wall line are closed so rooms separate; an opening crossed by thin lines along the wall is a
+//    window, an empty one is a door.
 // Everything is returned in image pixels; the caller converts to meters with a scale.
 
 export type Px = { x0: number; y0: number; x1: number; y1: number } // inclusive-exclusive box
@@ -19,6 +20,8 @@ export type Analysis = {
   doors: DetectedDoor[]
   /** suggested pixels per meter, from door sizes (assumes ~0.85 m leaves) */
   ppmFromDoors: number | null
+  /** which detector produced this */
+  mode: 'colour' | 'auto'
   /** per-pixel class (0 empty, 1 wall, 2 window, 3 door) */
   cls: Uint8Array
 }
@@ -246,8 +249,131 @@ function regionRects(labels: Int32Array, id: number, box: Px, w: number): Px[] {
   return out.filter((r) => (r.x1 - r.x0) * (r.y1 - r.y0) > 4)
 }
 
+function erode(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
+  const inv = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) inv[i] = mask[i] ? 0 : 1
+  const d = dilate(inv, w, h, r)
+  for (let i = 0; i < w * h; i++) d[i] = d[i] ? 0 : 1
+  return d
+}
+
 /** Heavy pass: classify pixels, find walls, windows and doors. Run once per image. */
 export function analyzePlan(img: Img): Analysis {
+  const colour = analyzeColour(img)
+  // a plan drawn in the colour convention has plenty of walls; anything else goes to any-style mode
+  if (colour.walls.length >= 8) return colour
+  const auto = analyzeAuto(img)
+  return auto.walls.length > colour.walls.length ? auto : colour
+}
+
+/** Any-style mode. */
+function analyzeAuto(img: Img): Analysis {
+  const { width: w, height: h, data } = img
+  const n = w * h
+  // background = the most common brightness
+  const lum = new Uint8Array(n)
+  const hist = new Uint32Array(256)
+  for (let i = 0; i < n; i++) {
+    const a = data[i * 4 + 3]
+    const v = a < 128 ? 255 : Math.round(0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2])
+    lum[i] = v
+    hist[v]++
+  }
+  let bg = 255
+  for (let v = 0; v < 256; v++) if (hist[v] > hist[bg]) bg = v
+  const ink = new Uint8Array(n)
+  for (let i = 0; i < n; i++) if (lum[i] < bg - 22) ink[i] = 1
+
+  const t = estimateThickness(ink, w, h)
+  // thick strokes only: an opening removes lines thinner than ~60% of a wall
+  const r = Math.max(1, Math.floor(t * 0.3))
+  const thick = dilate(erode(ink, w, h, r), w, h, r)
+  for (let i = 0; i < n; i++) if (thick[i] && !ink[i]) thick[i] = 0
+  const cls = new Uint8Array(n)
+  for (let i = 0; i < n; i++) if (thick[i]) cls[i] = DARK
+
+  const tMax = Math.round(t * 1.9)
+  // full walls, plus thinner strokes when they are long (rails, light partitions)
+  const thickBars = (minLen: number, tMin: number, tHi: number) => [...bars(cls, w, h, DARK, false, minLen, tMin, tHi), ...bars(cls, w, h, DARK, true, minLen, tMin, tHi)]
+  const walls = thickBars(Math.round(t * 1.2), Math.max(3, Math.round(t * 0.6)), tMax)
+
+  // ---- openings: walk on from each wall end along its line until the next wall ----
+  const maxGap = Math.round(t * 16)
+  const gaps: (Px & { axis: 'h' | 'v' })[] = []
+  const isThick = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && thick[y * w + x] === 1
+  for (const b of walls) {
+    const horiz = b.x1 - b.x0 >= b.y1 - b.y0
+    const c0 = horiz ? b.y0 : b.x0
+    const c1 = horiz ? b.y1 : b.x1
+    const mid = Math.round((c0 + c1) / 2)
+    const q = Math.max(1, Math.round((c1 - c0) / 4))
+    // the line counts as hit when its middle part meets a wall
+    const hit = (u: number) => {
+      let k = 0
+      for (let c = mid - q; c <= mid + q; c++) if (horiz ? isThick(u, c) : isThick(c, u)) k++
+      return k >= q
+    }
+    // a stub that mostly lies inside a crossing wall (a bump at a junction) does not start an opening
+    const runAcross = (u: number) => {
+      let k = 0
+      for (let c = mid; horiz ? isThick(u, c) : isThick(c, u); c--) k++
+      for (let c = mid + 1; horiz ? isThick(u, c) : isThick(c, u); c++) k++
+      return k
+    }
+    const a0b = horiz ? b.x0 : b.y0
+    const a1b = horiz ? b.x1 : b.y1
+    let inside = 0
+    for (let u = a0b; u < a1b; u++) if (runAcross(u) > (c1 - c0) + t) inside++
+    if (inside / (a1b - a0b) > 0.4) continue
+    for (const dir of [-1, 1]) {
+      const start = dir > 0 ? (horiz ? b.x1 : b.y1) : (horiz ? b.x0 : b.y0) - 1
+      let u = start
+      let d = 0
+      while (d <= maxGap && !hit(u)) {
+        u += dir
+        d++
+      }
+      if (d < 3 || d > maxGap) continue
+      const a0 = dir > 0 ? start : u + 1
+      const a1 = dir > 0 ? u : start + 1
+      const g = horiz ? { axis: 'h' as const, x0: a0, x1: a1, y0: c0, y1: c1 } : { axis: 'v' as const, y0: a0, y1: a1, x0: c0, x1: c1 }
+      const dup = gaps.some((o) => o.axis === g.axis && Math.min(o.x1, g.x1) - Math.max(o.x0, g.x0) > 0 && Math.min(o.y1, g.y1) - Math.max(o.y0, g.y0) > 0)
+      if (!dup) gaps.push(g)
+    }
+  }
+
+  // ---- a window is an opening crossed by thin lines along the wall ----
+  const windows: DetectedWindow[] = []
+  const doors: DetectedDoor[] = []
+  for (const g of gaps) {
+    const len = g.axis === 'h' ? g.x1 - g.x0 : g.y1 - g.y0
+    const across = g.axis === 'h' ? g.y1 - g.y0 : g.x1 - g.x0
+    let covered = 0
+    let inkSum = 0
+    for (let a = 0; a < len; a++) {
+      let k = 0
+      if (g.axis === 'h') for (let y = g.y0; y < g.y1; y++) k += ink[y * w + g.x0 + a]
+      else for (let x = g.x0; x < g.x1; x++) k += ink[(g.y0 + a) * w + x]
+      if (k > 0) covered++
+      inkSum += k
+    }
+    const lined = covered / len >= 0.75
+    // a thin but solid stroke (balcony rail, light partition) is a wall, not glass
+    const solid = lined && inkSum / (len * across) >= 0.45
+    if (solid) walls.push({ x0: g.x0, x1: g.x1, y0: g.y0, y1: g.y1 })
+    else if (lined) windows.push(g)
+    else doors.push({ x0: g.x0, x1: g.x1, y0: g.y0, y1: g.y1, radius: len })
+    for (let y = g.y0; y < g.y1; y++) for (let x = g.x0; x < g.x1; x++) cls[y * w + x] = solid ? DARK : lined ? BLUE : ORANGE
+  }
+  let ppmFromDoors: number | null = null
+  const single = doors.map((d) => d.radius).filter((r0) => r0 >= t * 4).sort((a, b) => a - b)
+  if (single.length) ppmFromDoors = single[Math.floor(single.length / 3)] / 0.9
+
+  return { mode: 'auto', width: w, height: h, wallThickness: t, walls, windows, doors, ppmFromDoors, cls }
+}
+
+/** Colour mode (CAD convention). */
+function analyzeColour(img: Img): Analysis {
   const { width: w, height: h } = img
   const cls = classify(img)
   const t = estimateThickness(cls, w, h)
@@ -296,7 +422,7 @@ export function analyzePlan(img: Img): Analysis {
     ppmFromDoors = median / 0.85
   }
 
-  return { width: w, height: h, wallThickness: t, walls, windows, doors, ppmFromDoors, cls }
+  return { mode: 'colour', width: w, height: h, wallThickness: t, walls, windows, doors, ppmFromDoors, cls }
 }
 
 function drawLine(mask: Uint8Array, w: number, h: number, b: Barrier, r: number) {

@@ -19,7 +19,7 @@ const T = {
     mapUrl: 'Газрын зургийн холбоос', highlights: 'Онцлог', icon: 'Тэмдэг', title: 'Гарчиг', text: 'Текст', buying: 'Худалдан авах нөхцөл', faq: 'Түгээмэл асуулт',
     q: 'Асуулт', a: 'Хариулт', loans: 'Зээлийн сонголт (тооцоолуур)', rate: 'Хүү %', minDown: 'Урьдчилгаа доод %', maxYears: 'Дээд хугацаа (жил)',
     maxLoan: 'Дээд хэмжээ ₮', defaults: 'Анхны утга', addRow: '+ Мөр нэмэх', model: '3D загвар', modelHelp: 'Импорт хэрэгслээс татсан байрны JSON (нэг эсвэл хэд хэдэн байр), эсвэл бүтэн хотхоны JSON.',
-    upload: 'JSON оруулах', fromBrowser: 'Энэ хөтөч дээр импортолсон байр', copySample: 'Жишээ хотхоныг хуулах', noModel: '3D загвар оруулаагүй байна',
+    upload: 'JSON оруулах', fromBrowser: 'Энэ хөтөч дээр импортолсон байр', copySample: 'Жишээ хотхоныг хуулах', fromImage: 'Зургаас импортлох', fromImageHelp: 'Төлөвлөгөөний зургаа импорт хэрэгсэлд оруулж, айлуудаа тэмдэглээд энд буцаж ирээд «Энэ хөтөч дээр импортолсон байр»-ыг дарна.', noModel: '3D загвар оруулаагүй байна',
     removeModel: 'Загвар хасах', emptyModel: 'Энэ загварт айл алга (өрөө, айлуудыг импорт хэрэгсэлд тэмдэглээгүй). Айлтай загвар оруулна уу.', buildings: 'байр', floors: 'давхар', apartments: 'айл', publish: 'Сайт дээр нийтлэх', needModel: 'Нийтлэхийн өмнө 3D загвар оруулна уу',
     badSlug: 'Хаяг 2–40 тэмдэгт: жижиг латин үсэг, тоо, зураас', slugTaken: 'Энэ хаяг ашиглагдсан', reloadHint: 'Энэ төслийг одоо удирдаж байгаа тул хуудсыг дахин ачаална.',
     open: 'Нээх', badJson: 'JSON уншиж чадсангүй', noServer: 'Сервертэй холбогдсонгүй (local dev?)',
@@ -34,7 +34,7 @@ const T = {
     mapUrl: 'Map link', highlights: 'Highlights', icon: 'Icon', title: 'Title', text: 'Text', buying: 'How to buy', faq: 'FAQ',
     q: 'Question', a: 'Answer', loans: 'Loan options (calculator)', rate: 'Rate %', minDown: 'Min down %', maxYears: 'Max years',
     maxLoan: 'Max loan ₮', defaults: 'Defaults', addRow: '+ Add row', model: '3D model', modelHelp: 'Building JSON downloaded from the import tool (one or several buildings), or a whole complex JSON.',
-    upload: 'Upload JSON', fromBrowser: 'Building imported in this browser', copySample: 'Copy the sample complex', noModel: 'No 3D model yet',
+    upload: 'Upload JSON', fromBrowser: 'Building imported in this browser', copySample: 'Copy the sample complex', fromImage: 'Import from a plan image', fromImageHelp: 'Open the import tool, upload the plan image, mark the apartments, then come back and press “Building imported in this browser”.', noModel: 'No 3D model yet',
     removeModel: 'Remove model', emptyModel: 'This model has no apartments (rooms and apartments were not marked in the import tool). Add a model with apartments.', buildings: 'buildings', floors: 'floors', apartments: 'apartments', publish: 'Publish on the site', needModel: 'Add a 3D model before publishing',
     badSlug: 'Address: 2–40 characters, lowercase latin letters, digits and dashes', slugTaken: 'This address is taken', reloadHint: 'You are managing this project, so the page reloads.',
     open: 'Open', badJson: 'Could not read the JSON', noServer: 'No server connection (local dev?)',
@@ -105,7 +105,7 @@ function toModel(items: (BuildingSpec | ComplexSpec)[]): ComplexSpec {
 }
 
 function unitCount(m: ComplexSpec) {
-  return m.buildings.reduce((s, b) => s + b.spec.plan.units.length * Math.max(1, b.spec.floors), 0)
+  return m.buildings.reduce((s, b) => s + b.spec.plan.units.length * Math.max(0, b.spec.floors - (b.spec.groundIsLobby && b.spec.floors > 1 ? 1 : 0)), 0)
 }
 
 function modelSummary(m: ComplexSpec, tx: Tx) {
@@ -283,8 +283,12 @@ function Editor({ tx, initial, isNew, published: pub0, sort: sort0, onClose, tak
       <section className="pj-sec">
         <h3>{tx.model}</h3>
         <p className="adm-muted">{tx.modelHelp}</p>
+        <p className="adm-muted">{tx.fromImageHelp}</p>
         <p>{modelState === 'loading' ? '…' : model ? (unitCount(model) ? <b>{modelSummary(model, tx)}</b> : <span className="adm-warn">{tx.emptyModel}</span>) : <span className="adm-warn">{tx.noModel}</span>}</p>
         <div className="adm-actions">
+          <a className="pj-file" href="#/import" target="_blank" rel="noopener">
+            {tx.fromImage} ↗
+          </a>
           <label className="pj-file">
             {tx.upload}
             <input type="file" accept=".json,application/json" multiple onChange={(e) => loadFiles(e.target.files)} />

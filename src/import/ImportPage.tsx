@@ -115,7 +115,7 @@ export function ImportPage() {
       setS(fresh)
       setActiveUnit('01')
       setSelected(null)
-      flash(`Found ${a.walls.length} wall pieces, ${a.windows.length} windows, ${a.doors.length} doors.`)
+      flash(`Found ${a.walls.length} wall pieces, ${a.windows.length} windows, ${a.doors.length} doors.${a.mode === 'auto' ? ' Measure one dimension to set the exact scale.' : ''}`)
     }
     reader.readAsDataURL(file)
   }
@@ -376,7 +376,7 @@ export function ImportPage() {
           <label className="ed-drop">
             <input type="file" accept="image/*,application/pdf" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
             <b>Upload a floor plan image</b>
-            <span>Clean plans work best: dark walls, blue windows, orange door swings.</span>
+            <span>Any clean floor plan image (PNG or JPG). Walls are found by their thickness, in any colour.</span>
           </label>
         )}
         {busy && <div className="ed-busy">{busy}</div>}
@@ -417,7 +417,7 @@ export function ImportPage() {
             {ppm ? (
               <>
                 <p className={s.ppmSource === 'measured' ? 'ok' : 'warn'}>
-                  1 m = {ppm.toFixed(1)} px · {s.ppmSource === 'measured' ? 'measured' : 'estimated from door sizes'}
+                  1 m = {ppm.toFixed(1)} px · {s.ppmSource === 'measured' ? 'measured' : 'rough guess from door sizes: measure one dimension for real sizes'}
                 </p>
                 <p className="muted">
                   Plan is about {(analysis.width / ppm).toFixed(1)} × {(analysis.height / ppm).toFixed(1)} m
@@ -522,7 +522,7 @@ export function ImportPage() {
               </label>
               <label>
                 Floors
-                <input type="number" min={1} max={60} value={s.building.floors} onChange={(e) => setS({ ...s, building: { ...s.building, floors: Math.max(1, +e.target.value) } })} />
+                <input type="number" min={1} max={60} value={s.building.floors} onChange={(e) => { const f = Math.max(1, +e.target.value); setS({ ...s, building: { ...s.building, floors: f, groundIsLobby: f > 1 && s.building.groundIsLobby } }) }} />
               </label>
               <label>
                 Price ₮/м²
@@ -567,7 +567,7 @@ export function ImportPage() {
                 </select>
               </label>
               <label className="span2 ed-check">
-                <input type="checkbox" checked={s.building.groundIsLobby} onChange={(e) => setS({ ...s, building: { ...s.building, groundIsLobby: e.target.checked } })} />
+                <input type="checkbox" disabled={s.building.floors <= 1} checked={s.building.groundIsLobby && s.building.floors > 1} onChange={(e) => setS({ ...s, building: { ...s.building, groundIsLobby: e.target.checked } })} />
                 Ground floor is lobby (no apartments)
               </label>
             </div>
