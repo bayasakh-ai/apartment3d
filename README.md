@@ -240,3 +240,12 @@ Units are placed on the floor plate with `{ x, y, rot: 0 | 180 }`; 180 mirrors a
 - `slots` lists the apartment letters the model house shows. Every apartment of that type then gets a "360° фото аялал" button in its panel. Leave it empty until the type is confirmed.
 - Address: `#/p/<project>/tour/<tour>[/<room>]`. The viewer (`src/tour/`) is a separate lazy chunk with plain three.js: drag / arrow keys to look, wheel or pinch to zoom, fades between rooms and preloads the rooms you can walk to.
 - The project page shows the tours in a "Загвар байрыг 360°-аар үзэх" section.
+
+## Rendered 360° tours (Blender)
+
+For apartment types without a model house, `tools/render/room.py` builds a room from the real floor plan in Blender (walls, floor-to-ceiling windows, oak floor, sky and sun, Poly Haven furniture) and renders a 360° panorama with Cycles.
+
+- Install: `pip install bpy` (Blender as a Python module). Furniture: Poly Haven glTF models unpacked under `FURN` (textures shrunk to 2K).
+- Run: `python3 tools/render/room.py out.png 2048 128 pano` (or `photo` for a normal picture). About 16 min per 2048 px panorama on 2 CPU cores; a few minutes with an NVIDIA GPU.
+- Put the JPEG in `public/tours/<tour>/` and add the tour in `src/content/tours.ts` with the apartment letters in `slots`.
+- The first one: type E living room (`render-e`), so every E apartment shows the 360° button.

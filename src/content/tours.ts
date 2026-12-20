@@ -95,6 +95,25 @@ export const TOURS: Tour[] = [
   },
 ]
 
+// Rendered in Blender from the real floor plan (building 1, type E) — for types without a model house.
+TOURS.push({
+  id: 'render-e',
+  project: 'sample',
+  name: t('E төрлийн байр: зочны өрөө (3D рендер)', 'Type E apartment: living room (3D render)'),
+  slots: ['E'],
+  note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
+  scenes: [
+    {
+      id: 'living',
+      name: t('Зочны өрөө', 'Living room'),
+      image: '/tours/render-e/living.jpg',
+      startU: 0.36,
+      nadir: 9,
+      hotspots: [],
+    },
+  ],
+})
+
 export const toursOf = (project: string) => TOURS.filter((x) => x.project === project)
 export const tourForSlot = (project: string, slot: string) => TOURS.find((x) => x.project === project && x.slots.includes(slot)) ?? null
 export const findTour = (id: string) => TOURS.find((x) => x.id === id) ?? null
