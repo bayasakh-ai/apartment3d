@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DEFAULT_PROJECT } from '../content/site'
+import { ReservationsTab } from './ReservationsTab'
 import { ProjectsTab } from './ProjectsTab'
 import { BUILDINGS, MULTI, SCOPE, formatMNT, type UnitStatus } from '../data/building'
 import { basePricePerM2, refreshLive } from '../data/live'
@@ -566,7 +567,7 @@ export function AdminPage() {
   const setLang = useStore((s) => s.setLang)
   const tx = TXT[lang]
   const [authed, setAuthed] = useState(!!getToken())
-  const [tab, setTab] = useState<'leads' | 'units' | 'projects' | 'setup'>('leads')
+  const [tab, setTab] = useState<'leads' | 'reservations' | 'units' | 'projects' | 'setup'>('leads')
   const [health, setHealth] = useState<Health | null | 'down'>(null)
   const [notice, setNotice] = useState('')
 
@@ -589,9 +590,9 @@ export function AdminPage() {
         {authed && <span className="pj-badge good">{DEFAULT_PROJECT.name[lang] || DEFAULT_PROJECT.slug}</span>}
         {authed && (
           <nav className="adm-tabs">
-            {(['leads', 'units', 'projects', 'setup'] as const).map((k) => (
+            {(['leads', 'reservations', 'units', 'projects', 'setup'] as const).map((k) => (
               <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
-                {k === 'projects' ? (lang === 'mn' ? 'Төслүүд' : 'Projects') : tx[k]}
+                {k === 'projects' ? (lang === 'mn' ? 'Төслүүд' : 'Projects') : k === 'reservations' ? (lang === 'mn' ? 'Захиалга' : 'Reservations') : tx[k]}
               </button>
             ))}
           </nav>
@@ -629,6 +630,8 @@ export function AdminPage() {
           </>
         ) : tab === 'leads' ? (
           <LeadsTab tx={tx} onAuthFail={onAuthFail} />
+        ) : tab === 'reservations' ? (
+          <ReservationsTab lang={lang} onAuthFail={onAuthFail} />
         ) : tab === 'units' ? (
           <UnitsTab tx={tx} onAuthFail={onAuthFail} />
         ) : tab === 'projects' ? (

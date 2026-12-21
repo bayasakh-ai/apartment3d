@@ -7,45 +7,57 @@ import { Mortgage } from '../../ui/Mortgage'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
 import { ContactForm } from '../ContactForm'
-import { SiteFooter } from '../Footer'
-import { IconArrow } from '../icons'
-import { ContactCard } from './ContactPage'
+import { ShowroomFooter } from '../Footer'
+import { useSectionScroll } from '../useSectionScroll'
 import { useL } from '../useL'
 
+const t2 = (mn: string, en: string) => ({ mn, en })
 const TX = {
-  delivery: { mn: 'Ашиглалтад орох', en: 'Ready' },
-  buildings: { mn: 'Байр', en: 'Buildings' },
-  floors: { mn: 'Давхар', en: 'Floors' },
-  apartments: { mn: 'Нийт айл', en: 'Apartments' },
-  availableNow: { mn: 'Одоо сул', en: 'Available now' },
-  types: { mn: 'Айлын төрлүүд', en: 'Apartment types' },
-  rooms: { mn: '{n} өрөө', en: '{n}-room' },
-  area: { mn: '{a}–{b} м²', en: '{a}–{b} m²' },
-  from: { mn: '{p}-өөс', en: 'from {p}' },
-  left: { mn: '{n} сул', en: '{n} available' },
-  soldOut: { mn: 'Дууссан', en: 'Sold out' },
-  plan: { mn: 'Хотхоны байршил', en: 'Site plan' },
-  planHint: { mn: 'Байр дээр дарж 3D-ээр үзээрэй', en: 'Tap a building to explore it in 3D' },
-  developer: { mn: 'Барилгын компани', en: 'The developer' },
-  since: { mn: '{y} оноос', en: 'since {y}' },
-  delivered: { mn: 'ашиглалтад оруулсан төсөл', en: 'projects delivered' },
-  built: { mn: 'айл барьсан', en: 'apartments built' },
-  buying: { mn: 'Худалдан авах нөхцөл', en: 'How to buy' },
-  mgTitle: { mn: 'Сард хэд төлөх вэ?', en: 'What would you pay each month?' },
-  mgLead: { mn: 'Байрны үнэ, урьдчилгаа, хугацаагаа оруулаад сарын төлбөрөө тооцоорой. Айл бүрийн 3D хуудсанд ч мөн адил тооцоолуур бий.', en: 'Enter the price, down payment and term to see your monthly payment. Every apartment in 3D has the same calculator.' },
-  faq: { mn: 'Түгээмэл асуулт', en: 'FAQ' },
-  ask: { mn: 'Асуулт асуух', en: 'Ask a question' },
-  book: { mn: 'Үзлэгт бүртгүүлэх', en: 'Book a viewing' },
+  choose: t2('Айл сонгох', 'Choose an apartment'),
+  place: t2('Байршил', 'Location'),
+  ready: t2('Ашиглалтад орох', 'Ready'),
+  buildings: t2('Орон сууцны байр', 'Residential buildings'),
+  floors: t2('Давхар', 'Floors'),
+  apartments: t2('Нийт айл', 'Apartments'),
+  availableNow: t2('Одоо сул', 'Available now'),
+  heroCap: t2('E төрлийн айлын зочны өрөө, компьютерийн рендер', 'Type E living room, computer render'),
+  aptsHead: t2('Айлууд', 'Apartments'),
+  aptsLead: t2('Үнэ, сул айлын тоо борлуулалтын албанаас шууд шинэчлэгдэнэ.', 'Prices and availability come live from the sales office.'),
+  type: t2('Төрөл', 'Type'),
+  area: t2('Талбай', 'Area'),
+  price: t2('Үнэ', 'Price'),
+  free: t2('Сул', 'Available'),
+  rooms: t2('{n} өрөө', '{n} rooms'),
+  from: t2('{p}-өөс', 'from {p}'),
+  soldOut: t2('Дууссан', 'Sold out'),
+  pick3d: t2('3D-ээр сонгох', 'Choose in 3D'),
+  reserveNote: t2('Айлаа 3D дээр сонгоод «Онлайн захиалах» товчоор захиалж болно. Энэ нь туршилтын хувилбар, төлбөр авахгүй.', 'Pick an apartment in 3D and press "Reserve online". This is a test version; no payment is taken.'),
+  toursHead: t2('Айлын дотор', 'Inside the apartments'),
+  toursLead: t2('Өрөө бүрт эргэн тойрноо харж, сумаар нөгөө өрөө рүү шилжинэ.', 'Look around every room and follow the arrows to the next.'),
+  tourGo: t2('Аялал эхлүүлэх', 'Start the tour'),
+  tourRooms: t2('{n} өрөө', '{n} rooms'),
+  planHead: t2('Хотхоны байршил', 'Site plan'),
+  planLead: t2('Байр дээр дарж 3D-ээр үзнэ. Тоо нь тухайн байрны сул айл.', 'Tap a building to open it in 3D. The number is its available apartments.'),
+  service: t2('Үйлчилгээ', 'Shops'),
+  daycare: t2('Цэцэрлэг', 'Daycare'),
+  buyHead: t2('Хэрхэн худалдан авах вэ', 'How to buy'),
+  mgHead: t2('Сард хэд төлөх вэ', 'What you would pay each month'),
+  mgLead: t2('Үнэ, урьдчилгаа, хугацаагаа оруулахад сарын төлбөр гарна. Айл бүрийн 3D хуудсанд ч бий.', 'Enter the price, down payment and term to see the monthly payment. Every apartment in 3D has it too.'),
+  devHead: t2('Барилгын компани', 'The developer'),
+  faq: t2('Түгээмэл асуулт', 'Questions'),
+  book: t2('Үзлэгт бүртгүүлэх', 'Book a viewing'),
+  bookLead: t2('Нэр, утсаа үлдээвэл борлуулалтын ажилтан залгаж цаг товлоно.', 'Leave your name and phone; the sales team will call to set a time.'),
 }
 
 function SitePlan() {
+  const l = useL()
   const pad = 4
   const w = SITE.x1 - SITE.x0 + pad * 2
   const h = SITE.y1 - SITE.y0 + pad * 2
   const fs = Math.max(w, h) / 16
   return (
-    <svg className="site-plan" viewBox={`${SITE.x0 - pad} ${SITE.y0 - pad} ${w} ${h}`}>
-      <image href="/img/site-ground.jpg" x={GROUND.x0} y={GROUND.y0} width={GROUND.x1 - GROUND.x0} height={GROUND.y1 - GROUND.y0} preserveAspectRatio="none" opacity={0.9} />
+    <svg className="site-plan" viewBox={`${SITE.x0 - pad} ${SITE.y0 - pad} ${w} ${h}`} role="img" aria-label={l(TX.planHead)}>
+      <image href="/img/site-ground.jpg" x={GROUND.x0} y={GROUND.y0} width={GROUND.x1 - GROUND.x0} height={GROUND.y1 - GROUND.y0} preserveAspectRatio="none" opacity={0.85} />
       {COMPLEX.buildings.map((cb) => {
         const b = BUILDINGS.find((x) => x.id === cb.id)!
         const rects = [...b.plan.rooms.flatMap((r) => r.rects), ...b.plan.walls, ...b.plan.solids]
@@ -58,8 +70,8 @@ function SitePlan() {
             {rects.map((r, i) => (
               <rect key={i} x={r.x0 + cb.x} y={r.y0 + cb.y} width={r.x1 - r.x0} height={r.y1 - r.y0} />
             ))}
-            <text x={cx} y={cy + fs * (low ? 0.3 : 0.1)} fontSize={low ? fs * 0.55 : fs} textAnchor="middle" fontWeight={800}>
-              {low ? (b.spec.use === 'service' ? '🛍' : '🧸') : cb.label}
+            <text x={cx} y={cy + fs * (low ? 0.2 : 0.1)} fontSize={low ? fs * 0.45 : fs} textAnchor="middle">
+              {low ? l(b.spec.use === 'service' ? TX.service : TX.daycare) : cb.label}
             </text>
             {!low && (
               <text x={cx} y={cy + fs * 0.95} fontSize={fs * 0.55} textAnchor="middle" className="sp-free">
@@ -76,15 +88,21 @@ function SitePlan() {
 export function ProjectPage({ project }: { project: Project }) {
   const t = useT()
   const l = useL()
-  const lang = useStore((s) => s.lang)
+  useStore((s) => s.lang)
   useStore((s) => s.dataVersion)
+  const base = `#/p/${project.slug}`
+  useSectionScroll({ [`${base}/apartments`]: 'apartments', [`${base}/tours`]: 'tours', [`${base}/mortgage`]: 'mortgage', [`${base}/contact`]: 'contact' })
+
   const units: Unit[] = BUILDINGS.flatMap((b) => b.units).filter(forSale)
   const free = units.filter((u) => u.status === 'available')
-  const floors = BUILDINGS.filter((b) => !b.spec.use || b.spec.use === 'residential').map((b) => b.spec.floors)
+  const residential = BUILDINGS.filter((b) => !b.spec.use || b.spec.use === 'residential')
+  const floors = residential.map((b) => b.spec.floors)
   const minF = Math.min(...floors)
   const maxF = Math.max(...floors)
+  const tours = toursOf(project.slug)
+  const lead = tours.find((x) => x.id.startsWith('render-')) ?? tours[0]
+  const others = tours.filter((x) => x !== lead)
 
-  // apartment types by number of rooms
   const counts = [...new Set(units.map((u) => u.roomCount))].sort((a, b) => a - b)
   const types = counts.map((n) => {
     const all = units.filter((u) => u.roomCount === n)
@@ -92,203 +110,233 @@ export function ProjectPage({ project }: { project: Project }) {
     const areas = all.map((u) => u.area)
     return { n, min: Math.min(...areas), max: Math.max(...areas), free: av.length, from: av.length ? Math.min(...av.map((u) => u.price)) : 0 }
   })
-
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+  const fmt = (s: { mn: string; en: string }, k: string, v: string) => l(s).replace(`{${k}}`, v)
+  const openTour = () => sessionStorage.setItem('apt3d-tour-from', base)
 
   return (
     <div className="page">
-      <section className="hero-card project">
-        <span className="blob harbor" />
-        <span className="blob brass" />
-        <div className="hero-text">
-          <p className="eyebrow">{l(project.district)}</p>
-          <h1>{l(project.name)}</h1>
-          <p className="lead">{l(project.tagline)}</p>
-          <div className="hero-cta">
-            <a className="btn primary" href={VIEWER}>
-              {t('open3d')} <IconArrow size={18} />
-            </a>
-            <button className="btn glass" onClick={() => scrollTo('contact')}>
-              {TX.book[lang]}
-            </button>
-          </div>
-        </div>
-        <a className="hero-shot" href={VIEWER} aria-label={t('open3d')}>
-          <img src={project.cover ?? "/img/site.jpg"} alt="" width={1200} height={760} />
-          <span className="shot-bar">
-            <span>
-              <b>{t('nav3dTour')}</b>
-              <small>{TX.availableNow[lang]}: {free.length}</small>
-            </span>
-            <span className="round-cta" aria-hidden>
-              <IconArrow size={20} />
-            </span>
-          </span>
-        </a>
-      </section>
-
-      <section className="block stats overlap-sm">
-        <div>
-          <b>{l(project.delivery)}</b>
-          <span>{TX.delivery[lang]}</span>
-        </div>
-        <div>
-          <b>{BUILDINGS.filter((b) => !b.spec.use || b.spec.use === 'residential').length}</b>
-          <span>{TX.buildings[lang]}</span>
-        </div>
-        <div>
-          <b>{minF === maxF ? minF : `${minF}–${maxF}`}</b>
-          <span>{TX.floors[lang]}</span>
-        </div>
-        <div>
-          <b>{units.length}</b>
-          <span>{TX.apartments[lang]}</span>
-        </div>
-        <div className="hl">
-          <b>{free.length}</b>
-          <span>{TX.availableNow[lang]}</span>
-        </div>
-      </section>
-
-      <section className="block">
-        <div className="feature-grid four">
-          {project.highlights.map((h, i) => (
-            <article key={i} className="feature">
-              <span className="feature-icon">{h.icon}</span>
-              <h3>{l(h.title)}</h3>
-              <p>{l(h.text)}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="block">
-        <h2>{TX.types[lang]}</h2>
-        <div className="types">
-          {types.map((ty) => (
-            <a
-              key={ty.n}
-              className="type-card"
-              href={VIEWER}
-              onClick={() => useStore.setState({ roomsFilter: ty.n })}
-            >
-              <h3>{TX.rooms[lang].replace('{n}', String(ty.n))}</h3>
-              <p className="muted">{TX.area[lang].replace('{a}', String(ty.min)).replace('{b}', String(ty.max))}</p>
-              <p className="price">{ty.free ? TX.from[lang].replace('{p}', formatMNT(ty.from)) : TX.soldOut[lang]}</p>
-              <p className={ty.free ? 'ok' : 'muted'}>{TX.left[lang].replace('{n}', String(ty.free))}</p>
-              <span className="link-arrow">
-                {t('open3d')} <IconArrow size={16} />
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {MULTI && (
-        <section className="block two-col">
-          <div>
-            <h2>{TX.plan[lang]}</h2>
-            <p className="muted">{TX.planHint[lang]}</p>
-            <div className="legend-row">
-              <i className="lg-free" /> {TX.availableNow[lang]}
+      <section className="hero">
+        <div className="container hero-grid">
+          <div className="hero-text">
+            <h1>{l(project.name)}</h1>
+            <p className="lead">{l(project.tagline)}</p>
+            <div className="actions">
+              <a className="btn primary" href={`${base}/apartments`}>
+                {l(TX.choose)}
+              </a>
+              <a className="btn" href={VIEWER}>
+                {t('open3d')}
+              </a>
             </div>
           </div>
-          <SitePlan />
-        </section>
-      )}
+          <figure className="photo hero-photo">
+            <img src={project.cover ?? '/img/renders/e-living.jpg'} alt={l(TX.heroCap)} width={1400} height={1000} />
+            {!project.cover && <figcaption>{l(TX.heroCap)}</figcaption>}
+          </figure>
+        </div>
+      </section>
 
-      <section className="block two-col">
-        <div>
-          <p className="eyebrow">{TX.developer[lang]}</p>
-          <h2>{project.developer.name}</h2>
-          <p className="lead">{l(project.developer.about)}</p>
-          <div className="dev-stats">
+      <section className="sec tight">
+        <div className="container">
+          <dl className="figure-row">
             <div>
-              <b>{TX.since[lang].replace('{y}', String(project.developer.founded))}</b>
+              <dt>{l(TX.place)}</dt>
+              <dd className="small">{l(project.district)}</dd>
             </div>
             <div>
-              <b>{project.developer.delivered}</b> <span>{TX.delivered[lang]}</span>
+              <dt>{l(TX.ready)}</dt>
+              <dd className="small">{l(project.delivery)}</dd>
             </div>
             <div>
-              <b>{project.developer.apartmentsBuilt.toLocaleString('en-US')}</b> <span>{TX.built[lang]}</span>
+              <dt>{l(TX.buildings)}</dt>
+              <dd>{residential.length}</dd>
             </div>
+            <div>
+              <dt>{l(TX.floors)}</dt>
+              <dd>{minF === maxF ? minF : `${minF}–${maxF}`}</dd>
+            </div>
+            <div>
+              <dt>{l(TX.apartments)}</dt>
+              <dd>{units.length}</dd>
+            </div>
+            <div>
+              <dt>{l(TX.availableNow)}</dt>
+              <dd>{free.length}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="sec" id="apartments">
+        <div className="container">
+          <div className="head split-head opens">
+            <h2>{l(TX.aptsHead)}</h2>
+            <p className="lead">{l(TX.aptsLead)}</p>
           </div>
+          <div className="table-wrap">
+            <table className="apt-table">
+              <thead>
+                <tr>
+                  <th scope="col">{l(TX.type)}</th>
+                  <th scope="col">{l(TX.area)}</th>
+                  <th scope="col">{l(TX.price)}</th>
+                  <th scope="col">{l(TX.free)}</th>
+                  <th scope="col">
+                    <span className="visually-hidden">{l(TX.pick3d)}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {types.map((ty) => (
+                  <tr key={ty.n}>
+                    <th scope="row">{fmt(TX.rooms, 'n', String(ty.n))}</th>
+                    <td className="num" data-label={l(TX.area)}>{ty.min === ty.max ? ty.min : `${ty.min}–${ty.max}`} м²</td>
+                    <td className="num" data-label={l(TX.price)}>{ty.free ? fmt(TX.from, 'p', formatMNT(ty.from)) : l(TX.soldOut)}</td>
+                    <td className="num" data-label={l(TX.free)}>{ty.free}</td>
+                    <td className="go">
+                      <a href={VIEWER} onClick={() => useStore.setState({ roomsFilter: ty.n })}>
+                        {l(TX.pick3d)}
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="note">{l(TX.reserveNote)}</p>
         </div>
-        <ContactCard title={project.developer.name} c={project.developer.contact} />
       </section>
 
-      <section className="block">
-        <h2>{TX.buying[lang]}</h2>
-        <div className="feature-grid four">
-          {project.buying.map((b, i) => (
-            <article key={i} className="feature">
-              <h3>{l(b.title)}</h3>
-              <p>{l(b.text)}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {toursOf(project.slug).length > 0 && (
-        <section className="block" id="tour">
-          <p className="eyebrow">360°</p>
-          <h2>{t('tourSection')}</h2>
-          <p className="lead">{t('tourLead')}</p>
-          <div className="tour-cards">
-            {toursOf(project.slug).map((tr) => (
-              <a key={tr.id} className="tour-card" href={`#/p/${project.slug}/tour/${tr.id}`} onClick={() => sessionStorage.setItem('apt3d-tour-from', `#/p/${project.slug}`)}>
-                <img src={tr.scenes.find((x) => x.id === 'living')?.image ?? tr.scenes[0].image} alt="" loading="lazy" />
-                <span className="tour-badge-sm">360°</span>
-                <span className="shot-bar">
-                  <span>
-                    <b>{tr.name[lang]}</b>
-                    <small>{t('tourRooms', { n: tr.scenes.length })}</small>
-                  </span>
-                  <span className="round-cta" aria-hidden>
-                    <IconArrow size={20} />
-                  </span>
+      {lead && (
+        <section className="sec" id="tours">
+          <div className="container">
+            <div className="head split-head opens">
+              <h2>{l(TX.toursHead)}</h2>
+              <p className="lead">{l(TX.toursLead)}</p>
+            </div>
+            <div className={others.length ? 'tour-grid' : 'tour-grid single'}>
+              <a className="tour-card lead-card" href={`${base}/tour/${lead.id}`} onClick={openTour}>
+                <span className="photo">
+                  <img src={lead.cover ?? lead.scenes[0].image} alt="" loading="lazy" width={1400} height={1000} />
+                </span>
+                <span className="tour-meta">
+                  <b>{l(lead.name)}</b>
+                  <span>{fmt(TX.tourRooms, 'n', String(lead.scenes.length))}</span>
+                  <span className="row-go">{l(TX.tourGo)}</span>
                 </span>
               </a>
-            ))}
+              {others.map((tr) => (
+                <a key={tr.id} className="tour-card" href={`${base}/tour/${tr.id}`} onClick={openTour}>
+                  <span className="photo">
+                    <img src={tr.cover ?? tr.scenes[0].image} alt="" loading="lazy" width={1400} height={1000} />
+                  </span>
+                  <span className="tour-meta">
+                    <b>{l(tr.name)}</b>
+                    <span>{fmt(TX.tourRooms, 'n', String(tr.scenes.length))}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      <section className="block two-col mg-section" id="mortgage">
-        <div>
-          <p className="eyebrow">{t('mortgage')}</p>
-          <h2>{TX.mgTitle[lang]}</h2>
-          <p className="lead">{TX.mgLead[lang]}</p>
+      {MULTI && (
+        <section className="sec well">
+          <div className="container split">
+            <div className="split-text">
+              <h2>{l(TX.planHead)}</h2>
+              <p className="lead">{l(TX.planLead)}</p>
+            </div>
+            <SitePlan />
+          </div>
+        </section>
+      )}
+
+      <section className="sec">
+        <div className="container">
+          <h2 className="opens">{l(TX.buyHead)}</h2>
+          <ol className="rows">
+            {project.buying.map((b, i) => (
+              <li key={i}>
+                <h3>{l(b.title)}</h3>
+                <p>{l(b.text)}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <div className="mg-card">
-          <Mortgage initialPrice={free.length ? Math.min(...free.map((u) => u.price)) : undefined} />
+        <div className="container form-split mg-split" id="mortgage">
+          <div>
+            <h2>{l(TX.mgHead)}</h2>
+            <p className="lead">{l(TX.mgLead)}</p>
+          </div>
+          <div className="form-well">
+            <Mortgage initialPrice={free.length ? Math.min(...free.map((u) => u.price)) : undefined} />
+          </div>
         </div>
       </section>
 
-      <section className="block narrow">
-        <h2>{TX.faq[lang]}</h2>
-        <div className="faq">
-          {project.faq.map((f, i) => (
-            <details key={i}>
-              <summary>{l(f.q)}</summary>
-              <p>{l(f.a)}</p>
-            </details>
-          ))}
+      <section className="sec">
+        <div className="container split">
+          <div className="split-text">
+            <h2>{l(TX.devHead)}</h2>
+            <p className="statement">{project.developer.name}</p>
+            <p className="lead">{l(project.developer.about)}</p>
+          </div>
+          <dl className="spec">
+            <dt>{t('callUs')}</dt>
+            <dd>
+              <a href={`tel:${project.developer.contact.phone.replace(/\s/g, '')}`}>{project.developer.contact.phone}</a>
+              {project.developer.contact.phone2 && (
+                <>
+                  <br />
+                  <a href={`tel:${project.developer.contact.phone2.replace(/\s/g, '')}`}>{project.developer.contact.phone2}</a>
+                </>
+              )}
+            </dd>
+            <dt>{t('email')}</dt>
+            <dd>
+              <a href={`mailto:${project.developer.contact.email}`}>{project.developer.contact.email}</a>
+            </dd>
+            <dt>{t('address')}</dt>
+            <dd>
+              {l(project.developer.contact.address)}
+              <br />
+              <a href={project.developer.contact.mapUrl} target="_blank" rel="noreferrer">
+                {t('showMap')}
+              </a>
+            </dd>
+            <dt>{t('hours')}</dt>
+            <dd>{l(project.developer.contact.hours)}</dd>
+          </dl>
         </div>
       </section>
 
-      <section className="block harbor-panel" id="contact">
-        <span className="blob brass" />
-        <div>
-          <p className="eyebrow">{l(project.name)}</p>
-          <h2>{TX.ask[lang]}</h2>
+      <section className="sec">
+        <div className="container faq-split">
+          <h2 className="opens">{l(TX.faq)}</h2>
+          <div className="faq">
+            {project.faq.map((f, i) => (
+              <details key={i}>
+                <summary>{l(f.q)}</summary>
+                <p>{l(f.a)}</p>
+              </details>
+            ))}
+          </div>
         </div>
-        <div className="glass-card">
+      </section>
+
+      <section className="band ink" id="contact">
+        <div className="container form-split">
+          <div>
+            <h2>{l(TX.book)}</h2>
+            <p className="lead">{l(TX.bookLead)}</p>
+          </div>
           <ContactForm topic="project" dark />
         </div>
       </section>
 
-      <SiteFooter />
+      <ShowroomFooter />
     </div>
   )
 }

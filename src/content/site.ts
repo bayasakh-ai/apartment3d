@@ -93,16 +93,15 @@ export const PRODUCT = {
     ],
   },
   contact: {
-    phone: '+976 9900 0000',
-    email: 'hello@example.mn',
+    // fill in before launch; empty values are hidden on the site
+    phone: '',
+    email: '',
     address: t('Улаанбаатар хот, Сүхбаатар дүүрэг', 'Sükhbaatar District, Ulaanbaatar'),
     hours: t('Даваа–Баасан 09:00–18:00', 'Mon–Fri 09:00–18:00'),
     mapUrl: 'https://www.openstreetmap.org/#map=15/47.9185/106.9176',
   } satisfies Contact,
-  socials: [
-    { name: 'facebook', url: 'https://facebook.com/' },
-    { name: 'instagram', url: 'https://instagram.com/' },
-  ] as Social[],
+  // add real pages before launch; an empty list hides the icons
+  socials: [] as Social[],
 }
 
 // ---------------- housing projects ----------------

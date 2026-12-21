@@ -1,10 +1,10 @@
-import { STATUS_COLOR, formatMNT, getBuilding, MULTI } from '../../data/building'
+import { formatMNT, getBuilding, MULTI } from '../../data/building'
 import { useName, useT } from '../../i18n'
 import { unitLink, VIEWER } from '../../route'
 import { useStore } from '../../store'
 import { PlanSvg } from '../../ui/PlanSvg'
-import { SiteFooter } from '../Footer'
-import { IconArrow, IconHeart } from '../icons'
+import { ShowroomFooter } from '../Footer'
+import { IconHeart } from '../icons'
 
 /** Apartments the visitor saved with ♥ (kept in this browser only). */
 export function SavedPage() {
@@ -25,31 +25,31 @@ export function SavedPage() {
 
   return (
     <div className="page">
-      <section className="block page-head">
-        <p className="eyebrow">{t('navSaved')}</p>
-        <h1>{t('savedTitle')}</h1>
-        <p className="lead">{t('savedHint')}</p>
+      <section className="sec first tight">
+        <div className="container">
+          <h1>{t('savedTitle')}</h1>
+          <p className="lead">{t('savedHint')}</p>
+        </div>
       </section>
       {items.length === 0 ? (
-        <section className="block">
-          <div className="empty-card">
-            <span className="empty-ico">
-              <IconHeart size={28} />
-            </span>
-            <p>{t('savedEmpty')}</p>
-            <a className="btn primary" href={VIEWER}>
-              {t('open3d')} <IconArrow size={18} />
-            </a>
+        <section className="sec">
+          <div className="container">
+            <div className="empty">
+              <p className="statement">{t('savedEmpty')}</p>
+              <a className="btn primary" href={VIEWER}>
+                {t('open3d')}
+              </a>
+            </div>
           </div>
         </section>
       ) : (
-        <section className="block">
-          <div className="saved-grid">
+        <section className="sec">
+          <div className="container saved-grid">
             {items.map(({ b, u }) => (
               <article key={`${b.id}:${u.id}`} className="saved-card">
                 <div className="saved-plan">
                   <PlanSvg b={b} highlight={u} lang={lang} />
-                  <button className="round-btn heart on" onClick={() => toggle(b.id, u.id)} aria-label={t('unsaveUnit')} title={t('unsaveUnit')}>
+                  <button type="button" className="icon-btn heart on" onClick={() => toggle(b.id, u.id)} aria-label={t('unsaveUnit')} title={t('unsaveUnit')}>
                     <IconHeart size={18} />
                   </button>
                 </div>
@@ -59,17 +59,18 @@ export function SavedPage() {
                       {MULTI ? `${t('buildingN', { n: b.label })} · ` : ''}
                       {t('unitN', { n: u.id })}
                     </h3>
-                    <span className="badge" style={{ background: STATUS_COLOR[u.status] }}>
-                      {t(u.status)}
-                    </span>
+                    <span className={`status ${u.status}`}>{t(u.status)}</span>
                   </div>
-                  <p className="muted">
-                    {t('rooms', { n: u.roomCount })} · {nm(u.name)} · {t('floorLower', { n: u.floor })} · {u.area} м²
-                  </p>
+                  <ul className="meta">
+                    <li>{t('rooms', { n: u.roomCount })}</li>
+                    <li>{nm(u.name)}</li>
+                    <li>{t('floorLower', { n: u.floor })}</li>
+                    <li>{u.area} м²</li>
+                  </ul>
                   <div className="saved-foot">
                     <b className="price">{formatMNT(u.price)}</b>
-                    <a className="btn soft sm" href={unitLink('', b.id, u.id)}>
-                      {t('view3d')} <IconArrow size={16} />
+                    <a className="btn sm" href={unitLink('', b.id, u.id)}>
+                      {t('view3d')}
                     </a>
                   </div>
                 </div>
@@ -78,7 +79,7 @@ export function SavedPage() {
           </div>
         </section>
       )}
-      <SiteFooter />
+      <ShowroomFooter />
     </div>
   )
 }

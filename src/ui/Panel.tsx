@@ -52,7 +52,7 @@ function SitePanel() {
   const { goBuilding, setHoverBuilding } = useStore.getState()
   return (
     <>
-      <p className="eyebrow">{COMPLEX.name}</p>
+      <p className="kicker">{COMPLEX.name}</p>
       <h2>{t('chooseBuilding')}</h2>
       <ul className="list">
         {BUILDINGS.map((b) => {
@@ -103,7 +103,7 @@ function BuildingPanel() {
     const rooms = b.plan.rooms.filter((r) => r.kind !== 'corridor')
     return (
       <>
-        <p className="eyebrow">{COMPLEX.name}</p>
+        <p className="kicker">{COMPLEX.name}</p>
         <h2>{title(b)}</h2>
         <p className="muted">{t('floorsN', { n: b.spec.floors })}</p>
         <p>{t('daycareInfo')}</p>
@@ -124,7 +124,7 @@ function BuildingPanel() {
 
   return (
     <>
-      {MULTI && <p className="eyebrow">{title(b)}</p>}
+      {MULTI && <p className="kicker">{title(b)}</p>}
       <h2>{t('chooseFloor')}</h2>
       {floors.every((f) => !f.units.length) && <p className="muted">{t('noUnitsModel')}</p>}
       {b.spec.use === 'service' && <p className="muted">{t('leaseHint')}</p>}
@@ -307,7 +307,7 @@ function TourCta({ slot }: { slot: string }) {
         }
       }}
     >
-      <img src={tour.scenes[0].image} alt="" />
+      <img src={tour.cover ?? tour.scenes[0].image} alt="" />
       <span>
         <b>{t('tourOpen')}</b>
         <small>{tour.name[lang]}</small>
@@ -330,6 +330,7 @@ function SaveHeart({ buildingId, unitId }: { buildingId: string; unitId: string 
 
 function UnitPanel() {
   const t = useT()
+  const lang = useStore((s) => s.lang)
   const title = useBuildingTitle()
   const nm = useName()
   const b = useBuilding()
@@ -338,7 +339,7 @@ function UnitPanel() {
   if (!unit) return null
   return (
     <>
-      {MULTI && <p className="eyebrow">{title(b)}</p>}
+      {MULTI && <p className="kicker">{title(b)}</p>}
       <div className="title-row">
         <h2>{unitTitle(t, unit)}</h2>
         <StatusBadge s={unit.status} lease={unit.lease} />
@@ -380,6 +381,12 @@ function UnitPanel() {
             <b>{formatMNT(unit.pricePerM2)}</b>
           </div>
         </div>
+      )}
+      {!unit.lease && unit.status === 'available' && (
+        <a className="reserve-cta" href={`#/p/${DEFAULT_PROJECT.slug}/reserve/${encodeURIComponent(b.id)}/${encodeURIComponent(unit.id)}`}>
+          <b>{lang === 'mn' ? 'Онлайн захиалах' : 'Reserve online'}</b>
+          <small>{lang === 'mn' ? 'Туршилт: төлбөр авахгүй' : 'Test version: no payment'}</small>
+        </a>
       )}
       <TourCta slot={unit.slot} />
       {!unit.lease && <Finishes />}

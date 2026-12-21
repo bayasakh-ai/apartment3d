@@ -23,6 +23,8 @@ export type Tour = {
   /** apartment letters this model house shows (empty until the developer confirms the type) */
   slots: string[]
   plan?: string
+  /** flat picture for cards (a perspective view cut from a panorama) */
+  cover?: string
   note?: L
   scenes: TourScene[]
 }
@@ -36,6 +38,7 @@ export const TOURS: Tour[] = [
     name: t('Загвар байр: 2 унтлагын өрөөтэй', 'Model house: 2 bedrooms'),
     slots: [], // TODO: the developer's apartment letter for this model house
     plan: '/tours/model-1/plan.jpg',
+    cover: '/img/renders/model-living.jpg',
     note: t('Загвар байрны тавилга, чимэглэл үнэд ороогүй.', 'Model house furniture and decor are not included in the price.'),
     scenes: [
       {
@@ -102,6 +105,7 @@ TOURS.push({
   name: t('E төрлийн байр (3D рендер)', 'Type E apartment (3D render)'),
   slots: ['E'],
   plan: '/tours/render-e/plan.jpg',
+  cover: '/img/renders/e-living.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
     {
@@ -154,6 +158,7 @@ TOURS.push({
   name: t('A төрлийн байр (3D рендер)', 'Type A apartment (3D render)'),
   slots: ['A'],
   plan: '/tours/render-a/plan.jpg',
+  cover: '/img/renders/a-kitchen-photo.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
     {

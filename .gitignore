@@ -4,3 +4,10 @@ dist
 *.local
 .dev.vars
 .wrangler
+
+# design-skill working files
+.hallmark/shots/
+.hallmark/before/
+.impeccable/
+.hallmark/
+__pycache__/

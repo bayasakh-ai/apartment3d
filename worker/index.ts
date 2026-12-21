@@ -70,6 +70,14 @@ async function ensureSchema(db: D1Database) {
     db.prepare(`CREATE TABLE IF NOT EXISTS projects (
       slug TEXT PRIMARY KEY, data TEXT NOT NULL, model TEXT,
       published INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)`),
+    // online reservations (test version: no payment, identity checked by phone)
+    db.prepare(`CREATE TABLE IF NOT EXISTS reservations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL,
+      project TEXT NOT NULL, building TEXT NOT NULL, unit TEXT NOT NULL, price INTEGER,
+      name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT, abroad INTEGER NOT NULL DEFAULT 0, country TEXT,
+      message TEXT, lang TEXT, status TEXT NOT NULL DEFAULT 'pending', note TEXT,
+      verified TEXT NOT NULL DEFAULT 'phone', contract TEXT NOT NULL DEFAULT 'sample-1', page TEXT, ip_hash TEXT)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS reservations_unit ON reservations (building, unit)`),
   ])
   // added later: which form the request came from (unit, project, developer, general)
   try {
@@ -162,6 +170,65 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
     return json({ ok: true, id: res.meta.last_row_id })
   }
 
+  // public: online reservation (test version)
+  if (path === '/api/reservations' && method === 'POST') {
+    let body: Record<string, unknown>
+    try {
+      body = await req.json()
+    } catch {
+      return bad('invalid json')
+    }
+    if (typeof body.website === 'string' && body.website.trim()) return json({ ok: true, ref: 'R-0' })
+    const name = String(body.name ?? '').trim().slice(0, 80)
+    const phone = String(body.phone ?? '').trim().slice(0, 30)
+    const email = String(body.email ?? '').trim().slice(0, 120)
+    const project = String(body.project ?? '').slice(0, 40)
+    const building = String(body.building ?? '').slice(0, 60)
+    const unit = String(body.unit ?? '').slice(0, 20)
+    const abroad = body.abroad === true
+    const country = String(body.country ?? '').trim().slice(0, 60)
+    const message = String(body.note ?? '').trim().slice(0, 600)
+    const lang = body.lang === 'en' ? 'en' : 'mn'
+    const page = String(body.page ?? '').slice(0, 300)
+    const price = Math.round(Number(body.price) || 0) || null
+    if (name.length < 2) return bad('name required')
+    if (!/^[+\d][\d\s-]{5,}$/.test(phone)) return bad('phone invalid')
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('email invalid')
+    if (!project || !building || !unit) return bad('apartment missing')
+    if (abroad && country.length < 2) return bad('country required')
+
+    // the apartment must still be free: a sold or reserved status set in admin wins
+    const st = await env.DB.prepare('SELECT status FROM units WHERE building = ? AND unit = ?').bind(building, unit).first<{ status: string | null }>()
+    if (st?.status && st.status !== 'available') return bad('not available', 409)
+    const open = await env.DB.prepare("SELECT COUNT(*) AS n FROM reservations WHERE building = ? AND unit = ? AND status = 'confirmed'").bind(building, unit).first<{ n: number }>()
+    if ((open?.n ?? 0) > 0) return bad('not available', 409)
+
+    const ip = req.headers.get('cf-connecting-ip') ?? ''
+    const ipHash = ip ? (await sha256(`apt3d:${ip}`)).slice(0, 16) : null
+    if (ipHash) {
+      const since = new Date(Date.now() - 60 * 60_000).toISOString()
+      const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM reservations WHERE ip_hash = ? AND created_at > ?').bind(ipHash, since).first<{ n: number }>()
+      if ((recent?.n ?? 0) >= 5) return bad('too many requests, try again later', 429)
+    }
+    const now = new Date().toISOString()
+    const rnd = crypto.getRandomValues(new Uint8Array(4))
+    const ref = `R-${now.slice(2, 4)}${now.slice(5, 7)}-${[...rnd].map((x) => x.toString(36).padStart(2, '0')).join('').slice(0, 6).toUpperCase()}`
+    await env.DB.prepare(
+      'INSERT INTO reservations (ref, created_at, project, building, unit, price, name, phone, email, abroad, country, message, lang, page, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    )
+      .bind(ref, now, project, building, unit, price, name, phone, email || null, abroad ? 1 : 0, country || null, message || null, lang, page || null, ipHash)
+      .run()
+    const [proj, bld] = building.includes(':') ? building.split(':') : ['', building]
+    const where = `${proj ? `${proj} · ` : ''}${bld ? `${bld}-р байр, ` : ''}${unit} тоот`
+    ctx.waitUntil(
+      notifyTelegram(
+        env,
+        `📝 Онлайн захиалга (туршилт) ${ref}: ${where}\n👤 ${name}\n📞 ${phone}${email ? `\n✉️ ${email}` : ''}${abroad ? `\n🌍 Гадаадад: ${country}` : ''}${message ? `\n💬 ${message}` : ''}\nДАН баталгаажуулалт: утсаар`,
+      ),
+    )
+    return json({ ok: true, ref })
+  }
+
   // ---------- admin ----------
   // ---- projects (public) ----
   if (path === '/api/projects' && method === 'GET') {
@@ -202,6 +269,35 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
     }
     if (m && method === 'DELETE') {
       await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(Number(m[1])).run()
+      return json({ ok: true })
+    }
+
+    if (path === '/api/admin/reservations' && method === 'GET') {
+      const { results } = await env.DB.prepare('SELECT id, ref, created_at, project, building, unit, price, name, phone, email, abroad, country, message, lang, status, note, verified, contract FROM reservations ORDER BY id DESC LIMIT 1000').all()
+      return json({ reservations: results })
+    }
+    const rm = path.match(/^\/api\/admin\/reservations\/(\d+)$/)
+    if (rm && method === 'PATCH') {
+      const body = (await req.json().catch(() => ({}))) as { status?: string; note?: string }
+      if (body.status !== undefined && !['pending', 'confirmed', 'cancelled'].includes(body.status)) return bad('bad status')
+      const row = await env.DB.prepare('SELECT building, unit FROM reservations WHERE id = ?').bind(Number(rm[1])).first<{ building: string; unit: string }>()
+      if (!row) return bad('not found', 404)
+      await env.DB.prepare('UPDATE reservations SET status = COALESCE(?, status), note = COALESCE(?, note) WHERE id = ?')
+        .bind(body.status ?? null, body.note === undefined ? null : String(body.note).slice(0, 1000), Number(rm[1]))
+        .run()
+      // confirming marks the apartment reserved on the site; cancelling the last confirmed one frees it
+      const now = new Date().toISOString()
+      if (body.status === 'confirmed') {
+        await env.DB.prepare(
+          `INSERT INTO units (building, unit, status, updated_at) VALUES (?, ?, 'reserved', ?)
+           ON CONFLICT (building, unit) DO UPDATE SET status = 'reserved', updated_at = excluded.updated_at`,
+        )
+          .bind(row.building, row.unit, now)
+          .run()
+      } else if (body.status === 'cancelled') {
+        const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM reservations WHERE building = ? AND unit = ? AND status = 'confirmed'").bind(row.building, row.unit).first<{ n: number }>()
+        if ((left?.n ?? 0) === 0) await env.DB.prepare("UPDATE units SET status = NULL, updated_at = ? WHERE building = ? AND unit = ? AND status = 'reserved'").bind(now, row.building, row.unit).run()
+      }
       return json({ ok: true })
     }
 

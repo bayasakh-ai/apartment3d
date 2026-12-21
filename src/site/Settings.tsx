@@ -39,7 +39,7 @@ export function SettingsSheet() {
       <section className="sheet" role="dialog" aria-label={t('settingsTitle')} onClick={(e) => e.stopPropagation()}>
         <header>
           <h2>{t('settingsTitle')}</h2>
-          <button className="icon-btn" onClick={() => setOpen(false)} aria-label={t('close')}>
+          <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label={t('close')}>
             <IconClose />
           </button>
         </header>
@@ -52,17 +52,6 @@ export function SettingsSheet() {
               { v: 'en', label: 'English' },
             ]}
             onChange={setLang}
-          />
-        </div>
-        <div className="sheet-row">
-          <span>{t('theme')}</span>
-          <Segmented<Settings['theme']>
-            value={settings.theme}
-            options={[
-              { v: 'light', label: t('themeLight') },
-              { v: 'dark', label: t('themeDark') },
-            ]}
-            onChange={(theme) => set({ theme })}
           />
         </div>
         <div className="sheet-row col">

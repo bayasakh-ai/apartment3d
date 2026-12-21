@@ -41,7 +41,7 @@ function logoDisc() {
   g.beginPath()
   g.arc(256, 256, 230, 0, Math.PI * 2)
   g.stroke()
-  g.font = '800 64px Manrope, Inter, sans-serif'
+  g.font = '800 64px "Fira Sans Extra Condensed", sans-serif'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   const a = 'Bayasakh'

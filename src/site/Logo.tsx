@@ -1,8 +1,21 @@
-/** "Bayasakh3D" word mark: ink (or white) text with a brass "3D". */
-export function Logo({ size = 22 }: { size?: number }) {
+import { DEFAULT_PROJECT } from '../content/site'
+import { useL } from './useL'
+
+/** "Bayasakh3D" word mark, set in the condensed head face. */
+export function Logo({ size }: { size?: number }) {
   return (
-    <a className="logo" href="#/" style={{ fontSize: size }} aria-label="Bayasakh3D">
-      Bayasakh<span>3D</span>
+    <a className="wordmark" href="#/" style={size ? { fontSize: size } : undefined} aria-label="Bayasakh3D">
+      Bayasakh3D
+    </a>
+  )
+}
+
+/** In the showroom the project carries its own name; Bayasakh3D is credited in the footer. */
+export function ProjectMark() {
+  const l = useL()
+  return (
+    <a className="wordmark" href={`#/p/${DEFAULT_PROJECT.slug}`}>
+      {l(DEFAULT_PROJECT.name)}
     </a>
   )
 }

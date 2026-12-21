@@ -1,79 +1,67 @@
-import { PRODUCT, PROJECTS, type Contact } from '../../content/site'
+import { DEFAULT_PROJECT, PRODUCT } from '../../content/site'
 import { useT } from '../../i18n'
 import { useStore } from '../../store'
 import { ContactForm } from '../ContactForm'
 import { SiteFooter } from '../Footer'
-import { IconClock, IconMail, IconPhone, IconPin } from '../icons'
 import { useL } from '../useL'
 
-export function ContactCard({ title, c }: { title: string; c: Contact }) {
-  const t = useT()
-  const l = useL()
-  return (
-    <article className="contact-card">
-      <h3>{title}</h3>
-      <a href={`tel:${c.phone.replace(/\s/g, '')}`}>
-        <IconPhone size={18} /> {c.phone}
-      </a>
-      {c.phone2 && (
-        <a href={`tel:${c.phone2.replace(/\s/g, '')}`}>
-          <IconPhone size={18} /> {c.phone2}
-        </a>
-      )}
-      <a href={`mailto:${c.email}`}>
-        <IconMail size={18} /> {c.email}
-      </a>
-      <span>
-        <IconPin size={18} /> {l(c.address)}
-      </span>
-      <span>
-        <IconClock size={18} /> {l(c.hours)}
-      </span>
-      <a className="link-arrow" href={c.mapUrl} target="_blank" rel="noreferrer">
-        {t('showMap')} →
-      </a>
-    </article>
-  )
-}
-
+const t2 = (mn: string, en: string) => ({ mn, en })
 const TX = {
-  title: { mn: 'Бидэнтэй холбогдох', en: 'Get in touch' },
-  sub: { mn: 'Асуулт байна уу? Мессеж үлдээвэл бид эргэн холбогдоно.', en: 'Questions? Leave a message and we will call you back.' },
-  sales: { mn: '{p} — борлуулалт', en: '{p} — sales' },
-  company: { mn: 'Компани', en: 'Company' },
+  title: t2('Төслөө эхлүүлье', 'Let’s start your project'),
+  sub: t2('Компанийн нэр, утсаа үлдээвэл бид залгаж, демог тань дээр очиж үзүүлнэ.', 'Leave your company name and phone; we will call and show you the demo in person.'),
+  buyer: t2('Байр худалдан авах гэж байна уу?', 'Buying an apartment?'),
+  buyerLine: t2('Төслийн борлуулалтын албатай шууд холбогдоно уу.', 'Contact the project’s sales office directly.'),
+  buyerGo: t2('{p}, борлуулалт', '{p} sales'),
 }
 
+/** Bayasakh3D contact: for developers. Buyers are sent to the project's sales office. */
 export function ContactPage() {
   const t = useT()
   const l = useL()
-  const lang = useStore((s) => s.lang)
+  useStore((s) => s.lang)
+  const c = PRODUCT.contact
   return (
     <div className="page">
-      <section className="block harbor-panel contact-panel">
-        <span className="blob brass" />
-        <div>
-          <p className="eyebrow">{t('navContact')}</p>
-          <h1>{TX.title[lang]}</h1>
-          <p className="lead">{TX.sub[lang]}</p>
-          <div className="quick-lines">
-            <a href={`tel:${PRODUCT.contact.phone.replace(/\s/g, '')}`}>
-              <IconPhone size={18} /> {PRODUCT.contact.phone}
-            </a>
-            <a href={`mailto:${PRODUCT.contact.email}`}>
-              <IconMail size={18} /> {PRODUCT.contact.email}
-            </a>
+      <section className="sec first">
+        <div className="container form-split">
+          <div>
+            <h1>{l(TX.title)}</h1>
+            <p className="lead">{l(TX.sub)}</p>
+            <dl className="spec">
+              {c.phone && (
+                <>
+                  <dt>{t('callUs')}</dt>
+                  <dd>
+                    <a href={`tel:${c.phone.replace(/\s/g, '')}`}>{c.phone}</a>
+                  </dd>
+                </>
+              )}
+              {c.email && (
+                <>
+                  <dt>{t('email')}</dt>
+                  <dd>
+                    <a href={`mailto:${c.email}`}>{c.email}</a>
+                  </dd>
+                </>
+              )}
+              <dt>{t('address')}</dt>
+              <dd>{l(c.address)}</dd>
+              <dt>{t('hours')}</dt>
+              <dd>{l(c.hours)}</dd>
+            </dl>
+          </div>
+          <div className="form-well">
+            <ContactForm topic="developer" withCompany />
           </div>
         </div>
-        <div className="glass-card">
-          <ContactForm topic="general" withCompany dark />
-        </div>
       </section>
-      <section className="block">
-        <div className="contact-cards">
-          <ContactCard title={`${PRODUCT.name} · ${TX.company[lang]}`} c={PRODUCT.contact} />
-          {PROJECTS.map((p) => (
-            <ContactCard key={p.slug} title={TX.sales[lang].replace('{p}', l(p.name))} c={p.developer.contact} />
-          ))}
+      <section className="sec well tight">
+        <div className="container split-head">
+          <h2 className="h3">{l(TX.buyer)}</h2>
+          <p>
+            {l(TX.buyerLine)}{' '}
+            <a href={`#/p/${DEFAULT_PROJECT.slug}/contact`}>{l(TX.buyerGo).replace('{p}', l(DEFAULT_PROJECT.name))}</a>
+          </p>
         </div>
       </section>
       <SiteFooter />

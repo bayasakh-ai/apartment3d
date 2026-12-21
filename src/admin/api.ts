@@ -88,3 +88,29 @@ export const getProject = (slug: string) => call<{ project: Project; model: stri
 export const putProject = (slug: string, body: { project: Project; model?: string | null; published: boolean; sort?: number }) =>
   call(`/api/admin/projects/${slug}`, { method: 'PUT', body: JSON.stringify(body) })
 export const deleteProject = (slug: string) => call(`/api/admin/projects/${slug}`, { method: 'DELETE' })
+
+// ---- online reservations (test version) ----
+export type Reservation = {
+  id: number
+  ref: string
+  created_at: string
+  project: string
+  building: string
+  unit: string
+  price: number | null
+  name: string
+  phone: string
+  email: string | null
+  abroad: number
+  country: string | null
+  message: string | null
+  lang: string | null
+  status: 'pending' | 'confirmed' | 'cancelled'
+  note: string | null
+  verified: string
+  contract: string
+}
+export const RES_STATUSES = ['pending', 'confirmed', 'cancelled'] as const
+export const getReservations = () => call<{ reservations: Reservation[] }>('/api/admin/reservations').then((r) => r.reservations)
+export const patchReservation = (id: number, patch: { status?: Reservation['status']; note?: string }) =>
+  call(`/api/admin/reservations/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })

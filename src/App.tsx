@@ -25,6 +25,7 @@ const ImportPage = lazy(() => import('./import/ImportPage').then((m) => ({ defau
 const QrPage = lazy(() => import('./qr/QrPage').then((m) => ({ default: m.QrPage })))
 const AdminPage = lazy(() => import('./admin/AdminPage').then((m) => ({ default: m.AdminPage })))
 const Editor = lazy(() => import('./editor/Editor').then((m) => ({ default: m.Editor })))
+const ReservePage = lazy(() => import('./site/pages/ReservePage').then((m) => ({ default: m.ReservePage })))
 
 function useHash() {
   const [hash, setHash] = useState(window.location.hash)
@@ -73,8 +74,10 @@ function MapCredit() {
 /** Public pages share the floating navigation and the settings sheet. */
 function PublicPage({ hash }: { hash: string }) {
   let page: React.ReactNode
-  const project = hash.match(/^#\/p\/([^/]+)\/?$/)
+  const project = hash.match(/^#\/p\/([^/]+)(?:\/(?:apartments|tours|mortgage|contact))?\/?$/)
+  const reserve = hash.match(/^#\/p\/([^/]+)\/reserve\/([^/]+)\/([^/]+)/)
   if (isViewerHash(hash)) page = <Viewer />
+  else if (reserve) page = <Suspense fallback={null}><ReservePage building={decodeURIComponent(reserve[2])} unit={decodeURIComponent(reserve[3])} /></Suspense>
   else if (project) page = <ProjectPage project={findProject(project[1]) ?? DEFAULT_PROJECT} />
   else if (hash.startsWith('#/about')) page = <AboutPage />
   else if (hash.startsWith('#/contact')) page = <ContactPage />
@@ -115,7 +118,7 @@ export default function App() {
   useEffect(() => {
     const v = isTool ? 'tool' : theme
     document.documentElement.dataset.theme = v
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'light' ? '#F3F5F7' : '#0B1522')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'tool' ? '#121417' : '#F5F7F9')
   }, [isTool, theme])
 
   const tool = (el: React.ReactNode) => <Suspense fallback={null}>{el}</Suspense>
