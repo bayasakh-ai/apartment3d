@@ -6,7 +6,7 @@ import math, json
 CAM_Z, ARROW_Z = 1.4, 0.95
 PLAN = (21.15, 1.05, 30.55, 10.45)
 ROOMS = {  # id: (Mongolian, English, camera x, y, look-at x, y)
-    'living': ('Зочны өрөө', 'Living room', 27.4, 8.6, 28.6, 9.5),
+    'living': ('Зочны өрөө', 'Living room', 27.4, 8.6, 24.5, 7.6),
     'kitchen': ('Гал тогоо, хоолны хэсэг', 'Kitchen & dining', 22.95, 4.85, 24.1, 3.8),
     'bedroom': ('Унтлагын өрөө', 'Bedroom', 26.35, 3.05, 27.05, 4.5),
     'bath': ('Ариун цэврийн өрөө', 'Bathroom', 23.0, 7.35, 23.97, 6.9),
@@ -44,4 +44,5 @@ def scenes():
     return '\n'.join(out)
 
 
-print(scenes())
+if __name__ == '__main__':
+    print(scenes())
