@@ -17,4 +17,9 @@ we use it under. Rules:
 | Modern Ceiling Lamp 01 | type E living room | Poly Haven | https://polyhaven.com/a/modern_ceiling_lamp_01 | CC0 | No | 2026-12-20 |
 | Modern Wooden Cabinet | type E living room | Poly Haven | https://polyhaven.com/a/modern_wooden_cabinet | CC0 | No | 2026-12-20 |
 
-Materials made in the script (oak floor, rug, walls, glass, TV) are our own.
+| Potted Plant 02 | apartments A and B (tall plant, scaled) | Poly Haven | https://polyhaven.com/a/potted_plant_02 | CC0 | No | 2026-12-21 |
+| Potted Plant 04 | apartments A and B (small shelf plant) | Poly Haven | https://polyhaven.com/a/potted_plant_04 | CC0 | No | 2026-12-21 |
+| Periwinkle Plant | balconies of A and B | Poly Haven | https://polyhaven.com/a/periwinkle_plant | CC0 | No | 2026-12-21 |
+
+Materials, appliances (fridges, ovens, hobs, hoods, sinks, taps, toilets, showers), cabinets, sofas, chairs, beds, rugs
+and decor in apartments A and B are modelled by our own scripts (kit.py, unit_A.py, unit_B.py).

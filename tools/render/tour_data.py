@@ -1,18 +1,56 @@
-# Prints the tours.ts entry for a rendered apartment: arrows (hotspots) between rooms are computed from the
-# 360 camera positions and the doorways, the plan dots from the top-down camera bounds.
-# All 360 cameras face east; in the image u = 0.5 is east and u grows clockwise (south is u = 0.75).
-import math, json
+# Prints the scenes block of a rendered tour for src/content/tours.ts:
+#   python3 tour_data.py render-a
+# Arrows (hotspots) between rooms are computed from the 360 camera positions and the doorway points;
+# plan dots from the top-down camera bounds. All 360 cameras face east: in the image u = 0.5 is east
+# and u grows clockwise (south is u = 0.75).
+import math, sys
 
 CAM_Z, ARROW_Z = 1.4, 0.95
-PLAN = (21.15, 1.05, 30.55, 10.45)
-ROOMS = {  # id: (Mongolian, English, camera x, y, look-at x, y)
-    'living': ('Зочны өрөө', 'Living room', 27.4, 8.6, 24.5, 7.6),
-    'kitchen': ('Гал тогоо, хоолны хэсэг', 'Kitchen & dining', 22.95, 4.85, 24.1, 3.8),
-    'bedroom': ('Унтлагын өрөө', 'Bedroom', 26.35, 3.05, 27.05, 4.5),
-    'bath': ('Ариун цэврийн өрөө', 'Bathroom', 23.0, 7.35, 23.97, 6.9),
-    'hall': ('Үүдний өрөө', 'Entrance hall', 22.95, 8.9, 26.0, 8.8),
+
+TOURS = {
+    'render-e': {
+        'plan': (21.15, 1.05, 30.55, 10.45),
+        'rooms': {  # id: (Mongolian, English, camera x, y, look-at x, y)
+            'living': ('Зочны өрөө', 'Living room', 27.4, 8.6, 24.5, 7.6),
+            'kitchen': ('Гал тогоо, хоолны хэсэг', 'Kitchen & dining', 22.95, 4.85, 24.1, 3.8),
+            'bedroom': ('Унтлагын өрөө', 'Bedroom', 26.35, 3.05, 27.05, 4.5),
+            'bath': ('Ариун цэврийн өрөө', 'Bathroom', 23.0, 7.35, 23.97, 6.9),
+            'hall': ('Үүдний өрөө', 'Entrance hall', 22.95, 8.9, 26.0, 8.8),
+        },
+        # (room a, room b, point seen from a, point seen from b); None = the other camera (open plan)
+        'links': [('living', 'hall', (23.95, 8.85), (23.95, 8.85)), ('living', 'kitchen', (24.75, 5.6), (24.75, 5.6)),
+                  ('kitchen', 'bedroom', (25.45, 4.4), (25.45, 4.4)), ('hall', 'bath', (22.9, 8.0), (22.9, 8.0))],
+    },
+    'render-a': {
+        'plan': (-0.1, 9.35, 14.25, 17.95),
+        'rooms': {
+            'living': ('Зочны өрөө', 'Living room', 8.3, 13.3, 8.0, 10.5),
+            'kitchen': ('Гал тогоо, хоолны хэсэг', 'Kitchen & dining', 10.15, 14.35, 12.3, 11.6),
+            'bedroom2': ('Том унтлагын өрөө', 'Main bedroom', 3.75, 11.55, 6.4, 11.45),
+            'bedroom1': ('Унтлагын өрөө', 'Bedroom', 3.75, 15.0, 3.7, 17.0),
+            'bath1': ('Ариун цэврийн өрөө', 'Bathroom', 8.1, 16.65, 8.0, 17.6),
+            'bath2': ('Ариун цэврийн өрөө 2', 'Ensuite bathroom', 5.75, 16.35, 6.2, 15.3),
+        },
+        'links': [('living', 'kitchen', None, None), ('living', 'bedroom2', (6.4, 13.55), (6.4, 13.45)),
+                  ('living', 'bedroom1', (5.05, 14.47), (5.05, 14.47)), ('living', 'bath1', (8.05, 15.82), (8.05, 15.82)),
+                  ('kitchen', 'bath1', (8.05, 15.82), (8.05, 15.82)), ('bedroom1', 'bath2', (5.05, 16.5), (5.05, 16.5))],
+    },
+    'render-b': {
+        'plan': (-0.1, 17.6, 14.25, 26.0),
+        'rooms': {
+            'living': ('Зочны өрөө', 'Living room', 12.35, 21.55, 12.9, 24.6),
+            'kitchen': ('Гал тогоо, хоолны хэсэг', 'Kitchen & dining', 9.35, 21.95, 7.5, 23.9),
+            'bedroom1': ('Том унтлагын өрөө', 'Main bedroom', 4.3, 20.55, 4.3, 18.0),
+            'bedroom2': ('Унтлагын өрөө', 'Bedroom', 4.4, 22.75, 4.5, 25.4),
+            'bath1': ('Ариун цэврийн өрөө', 'Bathroom', 10.35, 19.5, 11.29, 19.45),
+            'bath2': ('Ариун цэврийн өрөө 2', 'Ensuite bathroom', 7.75, 19.3, 7.75, 20.18),
+            'hall': ('Үүдний өрөө', 'Entrance hall', 12.95, 19.2, 12.9, 22.0),
+        },
+        'links': [('living', 'kitchen', None, None), ('living', 'hall', (12.9, 20.4), (12.9, 20.4)),
+                  ('kitchen', 'bath1', (10.0, 20.35), (10.0, 20.35)), ('kitchen', 'bedroom1', (5.6, 20.6), (5.6, 21.1)),
+                  ('kitchen', 'bedroom2', (6.4, 21.62), (6.4, 21.85)), ('bedroom1', 'bath2', (7.0, 18.86), (7.0, 18.86))],
+    },
 }
-DOORS = [('living', 'hall', 23.95, 8.85), ('living', 'kitchen', 24.75, 5.6), ('kitchen', 'bedroom', 25.45, 4.4), ('hall', 'bath', 22.9, 8.0)]
 
 
 def uv(cx, cy, tx, ty, tz=ARROW_Z):
@@ -22,21 +60,29 @@ def uv(cx, cy, tx, ty, tz=ARROW_Z):
     return round(u, 4), round(v, 4)
 
 
-def scenes():
+def scenes(tour_id):
+    T = TOURS[tour_id]
+    b = T['plan']
     out = []
-    for rid, (mn, en, x, y, lx, ly) in ROOMS.items():
+    for rid, (mn, en, x, y, lx, ly) in T['rooms'].items():
         hs = []
-        for a, b, dx, dy in DOORS:
-            if rid in (a, b):
-                to = b if rid == a else a
-                u, v = uv(x, y, dx, dy)
-                hs.append(f"{{ to: '{to}', u: {u}, v: {v} }}")
+        for a, bb, pa, pb in T['links']:
+            if rid not in (a, bb):
+                continue
+            to = bb if rid == a else a
+            pt = pa if rid == a else pb
+            if pt is None:
+                tx, ty = T['rooms'][to][2], T['rooms'][to][3]
+            else:
+                tx, ty = pt
+            u, v = uv(x, y, tx, ty)
+            hs.append(f"{{ to: '{to}', u: {u}, v: {v} }}")
         su = uv(x, y, lx, ly, CAM_Z)[0]
-        px, py = (x - PLAN[0]) / (PLAN[2] - PLAN[0]), (y - PLAN[1]) / (PLAN[3] - PLAN[1])
+        px, py = (x - b[0]) / (b[2] - b[0]), (y - b[1]) / (b[3] - b[1])
         out.append(f"""    {{
       id: '{rid}',
       name: t('{mn}', '{en}'),
-      image: '/tours/render-e/{rid}.jpg',
+      image: '/tours/{tour_id}/{rid}.jpg',
       startU: {su},
       plan: {{ x: {px:.3f}, y: {py:.3f} }},
       hotspots: [{', '.join(hs)}],
@@ -45,4 +91,4 @@ def scenes():
 
 
 if __name__ == '__main__':
-    print(scenes())
+    print(scenes(sys.argv[1] if len(sys.argv) > 1 else 'render-e'))

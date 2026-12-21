@@ -249,3 +249,11 @@ For apartment types without a model house, `tools/render/room.py` builds a room 
 - Run: `python3 tools/render/room.py out.png 2048 128 pano` (or `photo` for a normal picture). About 16 min per 2048 px panorama on 2 CPU cores; a few minutes with an NVIDIA GPU.
 - Put the JPEG in `public/tours/<tour>/` and add the tour in `src/content/tours.ts` with the apartment letters in `slots`.
 - The first one: type E living room (`render-e`), so every E apartment shows the 360° button.
+
+### Render kit for more apartment types
+
+`tools/render/kit.py` holds everything shared (materials, appliances, furniture, the shell built from the plan, cameras,
+the RENDER_ALL_360 script). Each apartment type is one short script: `unit_A.py` ("Graphite & Oak") and `unit_B.py`
+("Warm Japandi"). `python3 tools/render/unit_A.py out.png 1024 12 living` renders a quick test of one room;
+`python3 tools/render/unit_A.py x.png 0 1 photo "A.blend"` packs the file for the Mac. When the Mac's `tour` folder comes
+back, `python3 tools/render/tour_data.py render-a` prints the scenes for `src/content/tours.ts`.
