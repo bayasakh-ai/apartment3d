@@ -1,3 +1,17 @@
+# Design — Dusk
+
+Theme: **Dusk** (Hallmark), chosen by the owner on 2026-12-22, replacing the Architectural editorial look.
+
+- Mood: a room at the blue hour. Dark slate paper, smoked-glass panes, one periwinkle accent for actions and one apricot accent for highlights and "few left".
+- Type: Onest Variable for everything (covers Mongolian Ө and Ү). Display weight 500, tight tracking. Staff tools keep Inter.
+- Shape: 18px cards, 10px inner radius, pill buttons. Hairline rules instead of heavy ones.
+- Hero: full-bleed render with a fog scrim on the text side, and a glass pane beside the head that shows live product data (project figures on the pitch page, apartment types with prices and free counts on the showroom).
+- Light surfaces only where paper matters: the sample agreement and saved plans sit on a bone well.
+- Status dots: periwinkle = available, apricot = few left / other.
+- Motion: a slow 48 s drift on the hero photo; nothing else moves; reduced motion stops it.
+
+The notes below describe the earlier editorial system and are kept for history.
+
 # Design
 
 The public site (Bayasakh3D pages and every project showroom) uses one system: an architectural magazine set on drawing paper. Tokens live in `src/tokens.css`; the base rules in `src/base.css`; the pages in `src/site/site.css`; the 3D viewer maps its own variables onto the same tokens in `src/styles.css`. Staff tools (admin, editor, import, QR) keep their separate dark look (`[data-theme='tool']`).

@@ -118,7 +118,7 @@ export default function App() {
   useEffect(() => {
     const v = isTool ? 'tool' : theme
     document.documentElement.dataset.theme = v
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'tool' ? '#121417' : '#F5F7F9')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'tool' ? '#121417' : '#1C1F2A')
   }, [isTool, theme])
 
   const tool = (el: React.ReactNode) => <Suspense fallback={null}>{el}</Suspense>

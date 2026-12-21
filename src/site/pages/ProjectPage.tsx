@@ -20,7 +20,11 @@ const TX = {
   floors: t2('Давхар', 'Floors'),
   apartments: t2('Нийт айл', 'Apartments'),
   availableNow: t2('Одоо сул', 'Available now'),
-  heroCap: t2('E төрлийн айлын зочны өрөө, компьютерийн рендер', 'Type E living room, computer render'),
+  heroCap: t2('A төрлийн айл үдшийн гэрэлд, компьютерийн рендер', 'Type A apartment at dusk, computer render'),
+  live: t2('Шууд мэдээлэл', 'Live'),
+  nFree: t2('{n} сул', '{n} free'),
+  nFreeAll: t2('Нийт {n} айл сул', '{n} apartments available'),
+  seeAll: t2('Бүх айл', 'All apartments'),
   aptsHead: t2('Айлууд', 'Apartments'),
   aptsLead: t2('Үнэ, сул айлын тоо борлуулалтын албанаас шууд шинэчлэгдэнэ.', 'Prices and availability come live from the sales office.'),
   type: t2('Төрөл', 'Type'),
@@ -116,6 +120,8 @@ export function ProjectPage({ project }: { project: Project }) {
   return (
     <div className="page">
       <section className="hero">
+        <img className="hour-photo" src={project.cover ?? '/img/renders/hero-dusk.jpg'} alt="" />
+        <span className="hour-scrim" aria-hidden="true" />
         <div className="container hero-grid">
           <div className="hero-text">
             <h1>{l(project.name)}</h1>
@@ -129,11 +135,27 @@ export function ProjectPage({ project }: { project: Project }) {
               </a>
             </div>
           </div>
-          <figure className="photo hero-photo">
-            <img src={project.cover ?? '/img/renders/e-living.jpg'} alt={l(TX.heroCap)} width={1400} height={1000} />
-            {!project.cover && <figcaption>{l(TX.heroCap)}</figcaption>}
-          </figure>
+          <div className="glass-pane pane">
+            <div className="pane-head">
+              <b>{l(TX.aptsHead)}</b>
+              <span>{l(TX.live)}</span>
+            </div>
+            <ul className="pane-rows">
+              {types.map((ty) => (
+                <li key={ty.n}>
+                  <b>{fmt(TX.rooms, 'n', String(ty.n))}</b>
+                  <span>{ty.free ? fmt(TX.from, 'p', formatMNT(ty.from)) : l(TX.soldOut)}</span>
+                  <span className={ty.free < 10 ? 'st low' : 'st'}>{fmt(TX.nFree, 'n', String(ty.free))}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="pane-foot">
+              <span>{fmt(TX.nFreeAll, 'n', String(free.length))}</span>
+              <a href={`${base}/apartments`}>{l(TX.seeAll)}</a>
+            </p>
+          </div>
         </div>
+        {!project.cover && <p className="hero-cap">{l(TX.heroCap)}</p>}
       </section>
 
       <section className="sec tight">

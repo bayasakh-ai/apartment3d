@@ -1,4 +1,5 @@
 import { DEFAULT_PROJECT, PRODUCT } from '../../content/site'
+import { BUILDINGS, forSale } from '../../data/building'
 import { useT } from '../../i18n'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
@@ -9,13 +10,19 @@ import { useL } from '../useL'
 
 const t2 = (mn: string, en: string) => ({ mn, en })
 const PROJECT = `#/p/${DEFAULT_PROJECT.slug}`
+const HERO = '/img/renders/hero-dusk.jpg'
 
 const TX = {
   h1: t2('Барихаасаа өмнө байраа харуулаарай', 'Show the home before you build it'),
   lead: t2('Зураг төслийг тань утсаар үзэх 3D танхим, 360° аялал болгоно.', 'Your plan sheets become a 3D showroom and 360° tours buyers open on a phone.'),
   demo: t2('Демо төсөл үзэх', 'Open the demo project'),
   talk: t2('Танилцуулга авах', 'Book a demo'),
-  heroCap: t2('A төрлийн айлын зочны өрөө. 1-р байрны зураг төслөөс Blender-т рендерлэв.', 'Type A living room, rendered in Blender from building 1’s plan sheets.'),
+  heroCap: t2('A төрлийн айл үдшийн гэрэлд. 1-р байрны зураг төслөөс Blender-т рендерлэв.', 'Type A apartment at dusk, rendered in Blender from building 1’s plan sheets.'),
+  demoLabel: t2('Демо төсөл', 'Demo project'),
+  paneBuildings: t2('Орон сууцны байр', 'Residential buildings'),
+  paneApts: t2('Айл', 'Apartments'),
+  paneTypes: t2('Бодит рендертэй төрөл', 'Types rendered'),
+  paneFree: t2('{n} айл одоо сул', '{n} apartments available now'),
   oneLink: t2('Нэг холбоосонд бүх хотхон', 'The whole complex in one link'),
   oneLinkLead: t2('Худалдан авагч хотхоноос байр, давхар, айл, өрөө рүү шууд орно.', 'Buyers go from the complex to a building, a floor, an apartment and a room.'),
   capSite: t2('Хотхон: сул айлыг ногооноор', 'The complex, available apartments in green'),
@@ -55,12 +62,18 @@ export function HomePage() {
   const l = useL()
   const t = useT()
   useStore((s) => s.lang)
+  useStore((s) => s.dataVersion)
+  const units = BUILDINGS.flatMap((b) => b.units).filter(forSale)
+  const free = units.filter((u) => u.status === 'available').length
+  const residential = BUILDINGS.filter((b) => !b.spec.use || b.spec.use === 'residential').length
   useSectionScroll({ '#/how': 'how' })
   const c = PRODUCT.contact
 
   return (
     <div className="page">
       <section className="hero">
+        <img className="hour-photo" src={HERO} alt="" />
+        <span className="hour-scrim" aria-hidden="true" />
         <div className="container hero-grid">
           <div className="hero-text">
             <h1>{l(TX.h1)}</h1>
@@ -74,11 +87,34 @@ export function HomePage() {
               </a>
             </div>
           </div>
-          <figure className="photo hero-photo">
-            <img src="/img/renders/a-living.jpg" alt={l(TX.heroCap)} width={1400} height={1000} />
-            <figcaption>{l(TX.heroCap)}</figcaption>
-          </figure>
+          <div className="glass-pane pane">
+            <div className="pane-head">
+              <b>{l(DEFAULT_PROJECT.name)}</b>
+              <span>{l(TX.demoLabel)}</span>
+            </div>
+            <a className="pane-shot" href={VIEWER} aria-label={t('open3d')}>
+              <img src="/img/shot-site.jpg" alt={l(TX.capSite)} width={1600} height={900} />
+            </a>
+            <ul className="pane-rows">
+              {[
+                [l(TX.paneBuildings), String(residential)],
+                [l(TX.paneApts), String(units.length)],
+                [l(TX.paneTypes), '6'],
+              ].map(([k, v]) => (
+                <li key={k}>
+                  <b>{k}</b>
+                  <span />
+                  <span className="st">{v}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="pane-foot">
+              <span>{l(TX.paneFree).replace('{n}', String(free))}</span>
+              <a href={VIEWER}>{t('open3d')}</a>
+            </p>
+          </div>
         </div>
+        <p className="hero-cap">{l(TX.heroCap)}</p>
       </section>
 
       <section className="sec">
