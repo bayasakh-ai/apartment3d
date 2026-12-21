@@ -23,3 +23,7 @@ we use it under. Rules:
 
 Materials, appliances (fridges, ovens, hobs, hoods, sinks, taps, toilets, showers), cabinets, sofas, chairs, beds, rugs
 and decor in apartments A and B are modelled by our own scripts (kit.py, unit_A.py, unit_B.py).
+
+Apartments C ("Cozy Scandi"), D ("Mid-century Modern") and F ("Hotel Suite") use only the 3 Poly Haven plants above
+plus furniture, appliances and materials modelled by our scripts. The paintings in `paintings/` are drawn by
+`paintings.py` (our own work, no licence needed).

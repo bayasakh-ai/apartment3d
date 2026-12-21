@@ -1,7 +1,7 @@
 # Shared render kit for Bayasakh3D apartment tours (Blender 4.2+/5.x, Cycles).
 # A unit script sets UNIT, CX, CY, BOX, PLAN, then runs:  exec(open(KIT).read())
 # Coordinates are plan metres: x to the east, y to the south (as in the floor-plan JSON); z up from the floor.
-import bpy, bmesh, json, math, random, sys, mathutils
+import bpy, bmesh, json, math, random, sys, os, mathutils
 
 H = 2.8               # floor to ceiling
 FLOOR_Z = 24.0        # the courtyard is this far below (8th floor)
@@ -1240,3 +1240,100 @@ def zellige(name, c0, c1, size=0.1, rough=0.05):
     return m
 
 niche_glow = emit('niche glow', WARM, 2)
+
+
+PAINTINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paintings')
+
+
+def painting(name, file, wall, a0, a1, w_at, z0, z1, frame=None, mount=0.0, depth=0.03):
+    """A framed painting from paintings/<file>.jpg hung on a wall.
+    wall = the wall it hangs on (N, S, W, E); w_at = that wall's face coordinate (x for W/E, y for N/S);
+    a0..a1 = extent along the wall; mount = white passe-partout width."""
+    CUR[0] = C_DECOR
+    s = {'W': 1, 'E': -1, 'N': 1, 'S': -1}[wall]
+    fr = frame or black_m
+    if wall in ('W', 'E'):
+        box(name + ' frame', min(w_at, w_at + s * depth), a0, max(w_at, w_at + s * depth), a1, z0, z1, fr, bevel=0.003)
+    else:
+        box(name + ' frame', a0, min(w_at, w_at + s * depth), a1, max(w_at, w_at + s * depth), z0, z1, fr, bevel=0.003)
+    f = 0.025 + mount
+    if mount:
+        mm = mat('passe-partout', (0.9, 0.89, 0.86), 0.9)
+        if wall in ('W', 'E'):
+            box(name + ' mount', min(w_at, w_at + s * (depth + 0.001)), a0 + 0.025, max(w_at, w_at + s * (depth + 0.001)), a1 - 0.025, z0 + 0.025, z1 - 0.025, mm)
+        else:
+            box(name + ' mount', a0 + 0.025, min(w_at, w_at + s * (depth + 0.001)), a1 - 0.025, max(w_at, w_at + s * (depth + 0.001)), z0 + 0.025, z1 - 0.025, mm)
+    img = bpy.data.images.load(os.path.join(PAINTINGS, file + '.jpg'), check_existing=True)
+    m, n, L, b = nodes_mat(name + ' canvas')
+    t = n.new('ShaderNodeTexImage'); t.image = img
+    L.new(t.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.85
+    d = w_at + s * (depth + 0.002)
+    lo, hi = a0 + f, a1 - f
+    z_lo, z_hi = z0 + f, z1 - f
+    # corners in plan order; u = 0 on the viewer's left
+    if wall == 'W':   # viewer looks west: left is south (large y)
+        q = [(d, hi), (d, lo)]
+    elif wall == 'E':
+        q = [(d, lo), (d, hi)]
+    elif wall == 'N':  # viewer looks north: left is west
+        q = [(lo, d), (hi, d)]
+    else:
+        q = [(hi, d), (lo, d)]
+    me = bpy.data.meshes.new(name)
+    vs = [(*P(*q[0]), z_lo), (*P(*q[1]), z_lo), (*P(*q[1]), z_hi), (*P(*q[0]), z_hi)]
+    me.from_pydata(vs, [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new()
+    for i, co in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        uv.data[i].uv = co
+    o = bpy.data.objects.new(name, me)
+    o.data.materials.append(m)
+    CUR[0].objects.link(o)
+    return o
+
+
+def picture_light(wall, a0, a1, w_at, z, m=None):
+    """A slim brass picture light above a painting (wall as in painting())."""
+    CUR[0] = C_DECOR
+    s = {'W': 1, 'E': -1, 'N': 1, 'S': -1}[wall]
+    am = (a0 + a1) / 2
+    if wall in ('W', 'E'):
+        tube('picture light arm', [(w_at, am, z), (w_at + s * 0.12, am, z + 0.05)], 0.008, m or brass)
+        box('picture light', min(w_at + s * 0.1, w_at + s * 0.16), a0, max(w_at + s * 0.1, w_at + s * 0.16), a1, z + 0.03, z + 0.07, m or brass, bevel=0.01)
+        loc = P(w_at + s * 0.13, am)
+    else:
+        tube('picture light arm', [(am, w_at, z), (am, w_at + s * 0.12, z + 0.05)], 0.008, m or brass)
+        box('picture light', a0, min(w_at + s * 0.1, w_at + s * 0.16), a1, max(w_at + s * 0.1, w_at + s * 0.16), z + 0.03, z + 0.07, m or brass, bevel=0.01)
+        loc = P(am, w_at + s * 0.13)
+    CUR[0] = C_LIGHT
+    bpy.ops.object.light_add(type='AREA', location=(*loc, z + 0.025))
+    l = bpy.context.object; link(l); l.data.shape = 'RECTANGLE'; l.data.size = (a1 - a0); l.data.size_y = 0.03
+    l.data.energy = 15; l.data.color = WARM
+    if wall in ('W', 'E'):
+        l.rotation_euler = (0, 0, math.radians(90))
+    l.rotation_euler.x = math.radians(180)
+
+
+def terrazzo(name, base, chips, scale=38.0, size=0.32, rough=0.25):
+    """Terrazzo: a cream matrix with random coloured stone chips (world space, works on floors and walls)."""
+    m, n, L, b = nodes_mat(name)
+    g = n.new('ShaderNodeNewGeometry')
+    vo = n.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = scale
+    vo.inputs['Randomness'].default_value = 1.0
+    L.new(g.outputs['Position'], vo.inputs['Vector'])
+    warp = noise(n, scale * 1.7, 3, 0.5, 0.0, g.outputs['Position'], L)
+    d = M(n, L, 'ADD', vo.outputs['Distance'], M(n, L, 'MULTIPLY', warp, 0.18))
+    chip = M(n, L, 'LESS_THAN', d, size + 0.09)
+    r = n.new('ShaderNodeValToRGB'); r.color_ramp.interpolation = 'CONSTANT'
+    k = len(chips)
+    r.color_ramp.elements[0].color = (*chips[0], 1)
+    r.color_ramp.elements[1].position = 1 / k; r.color_ramp.elements[1].color = (*chips[1 % k], 1)
+    for i in range(2, k):
+        e = r.color_ramp.elements.new(i / k); e.color = (*chips[i], 1)
+    sep = n.new('ShaderNodeSeparateColor')
+    L.new(vo.outputs['Color'], sep.inputs[0]); L.new(sep.outputs[0], r.inputs[0])
+    keep = M(n, L, 'MULTIPLY', chip, M(n, L, 'LESS_THAN', sep.outputs[1], 0.55))   # only some cells become chips
+    matrix = ramp(n, L, noise(n, 6, 6), base, tuple(min(1, c + 0.03) for c in base))
+    L.new(mix_rgb(n, L, keep, matrix, r.outputs[0]), b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = rough
+    return m
