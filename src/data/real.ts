@@ -51,16 +51,16 @@ const base = {
 }
 const FLOORS = 20
 
-function block1R(mirror: boolean): Pick<BuildingSpec, 'plan' | 'floorPlans'> {
+function block1R(mirror: boolean): Pick<BuildingSpec, 'plan' | 'floorPlans' | 'planFrame'> {
   const ps = [plan(p1Typ), plan(p1F34), plan(p1F2)]
   const w = widthOf(...ps)
   const [typ, f34, f2] = mirror ? ps.map((p) => mirrorPlan(p, w)) : ps
-  return { plan: typ, floorPlans: [{ from: 2, to: 2, plan: f2 }, { from: 3, to: 4, plan: f34 }] }
+  return { plan: typ, floorPlans: [{ from: 2, to: 2, plan: f2 }, { from: 3, to: 4, plan: f34 }], ...(mirror ? { planFrame: { mirrorW: w } } : {}) }
 }
 /** Building 3: the typical 1R plan turned 180° on every floor (the site plan shows its A/B wing on floor 2 too). */
-function block1Rturned(): Pick<BuildingSpec, 'plan' | 'floorPlans'> {
+function block1Rturned(): Pick<BuildingSpec, 'plan' | 'floorPlans' | 'planFrame'> {
   const p = plan(p1Typ)
-  return { plan: rotatePlan180(p, widthOf(p), heightOf(p)) }
+  return { plan: rotatePlan180(p, widthOf(p), heightOf(p)), planFrame: { turn: [widthOf(p), heightOf(p)] } }
 }
 function block4R(mirror: boolean): Pick<BuildingSpec, 'plan' | 'floorPlans'> {
   const ps = [plan(p4Typ), plan(p4F2)]

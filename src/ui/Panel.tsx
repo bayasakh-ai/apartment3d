@@ -6,6 +6,7 @@ import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
 import { IconHeart } from '../site/icons'
 import { DEFAULT_PROJECT } from '../content/site'
 import { tourForSlot } from '../content/tours'
+import { renderedPlanFor } from '../scene/renderedPlan'
 import { Finishes } from './Finishes'
 import { Mortgage } from './Mortgage'
 import { savedKey, useBuilding, useStore } from '../store'
@@ -389,6 +390,7 @@ function UnitPanel() {
         </a>
       )}
       <TourCta slot={unit.slot} />
+      {renderedPlanFor(b, unit) && <p className="dots-hint">{t('tourDotsHint')}</p>}
       {!unit.lease && <Finishes />}
       {!unit.lease && unit.status !== 'sold' && (
         <details className="mg-box">

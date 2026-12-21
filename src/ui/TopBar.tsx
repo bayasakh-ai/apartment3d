@@ -1,6 +1,7 @@
 import { COMPLEX, MULTI, STATUS_COLOR } from '../data/building'
 import { useName, useT } from '../i18n'
 import { MenuButton } from '../site/Nav'
+import { IconEye, IconEyeOff } from '../site/icons'
 import { useBuildingTitle } from './Panel'
 import { useBuilding, useStore } from '../store'
 
@@ -45,6 +46,15 @@ export function TopBar() {
           </span>
         ))}
       </div>
+      <button
+        className="glass-btn eye-btn"
+        onClick={s.toggleLabels}
+        aria-pressed={s.labelsHidden}
+        aria-label={s.labelsHidden ? t('showLabels') : t('hideLabels')}
+        title={s.labelsHidden ? t('showLabels') : t('hideLabels')}
+      >
+        {s.labelsHidden ? <IconEyeOff size={20} /> : <IconEye size={20} />}
+      </button>
     </header>
   )
 }

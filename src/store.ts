@@ -62,6 +62,9 @@ type State = {
   facadeStyle: FacadeStyle
   facadeColor: string
   balconies: boolean
+  /** names over the 3D view hidden (eye button) */
+  labelsHidden: boolean
+  toggleLabels: () => void
   hoverFloor: number | null
   hoverUnit: string | null
   roomsFilter: number | null
@@ -185,6 +188,8 @@ export const useStore = create<State>((set, get) => ({
   setSeason: (season) => set({ season }),
   setFacade: (facadeStyle, facadeColor) => set({ facadeStyle, facadeColor }),
   setBalconies: (balconies) => set({ balconies }),
+  labelsHidden: false,
+  toggleLabels: () => set((s) => ({ labelsHidden: !s.labelsHidden })),
   floorStyle: 'oak',
   wallStyle: 'white',
   setFinish: (f) => set(f),

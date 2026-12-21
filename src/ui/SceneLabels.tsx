@@ -3,6 +3,8 @@ import { BUILDINGS, MULTI } from '../data/building'
 import { useName, useT } from '../i18n'
 import { bridge } from '../scene/bridge'
 import { useBuilding, useStore } from '../store'
+import { renderedPlanFor, rememberTourFrom, tourHref } from '../scene/renderedPlan'
+import { CUT_HEIGHT } from '../scene/geoms'
 
 type Label = { key: string; pos: [number, number, number]; node: React.ReactNode }
 
@@ -20,10 +22,33 @@ export function SceneLabels() {
   const unitId = useStore((s) => s.unitId)
   const roomsFilter = useStore((s) => s.roomsFilter)
   const hoverBuilding = useStore((s) => s.hoverBuilding)
+  const hidden = useStore((s) => s.labelsHidden)
+  const lang = useStore((s) => s.lang)
   const { goBuilding, setHoverBuilding, goUnit, goRoom } = useStore.getState()
 
   const labels: Label[] = []
-  if (view === 'site' && MULTI) {
+  const unitOpen = view === 'unit' ? b.findUnit(unitId) : null
+  const rp = renderedPlanFor(b, unitOpen)
+  if (rp && unitOpen) {
+    // dots on the rendered plan: each opens the 360° tour in that room
+    for (const sc of rp.tour.scenes) {
+      if (!sc.plan) continue
+      const [px, py] = rp.at(sc.plan.x, sc.plan.y)
+      const [x, z] = b.toWorld(px, py)
+      labels.push({
+        key: `t${sc.id}`,
+        pos: [x, b.floorBaseY(unitOpen.floor) + CUT_HEIGHT + 0.05, z],
+        node: (
+          <a className={`tour-dot${hidden ? ' bare' : ''}`} href={tourHref(rp.tour, sc.id)} onClick={rememberTourFrom} aria-label={`360° · ${sc.name[lang]}`}>
+            <i aria-hidden="true" />
+            {!hidden && <span>{sc.name[lang]}</span>}
+          </a>
+        ),
+      })
+    }
+  } else if (hidden) {
+    // names hidden with the eye button
+  } else if (view === 'site' && MULTI) {
     for (const x of BUILDINGS) {
       const free = x.units.filter((u) => u.status === 'available').length
       labels.push({

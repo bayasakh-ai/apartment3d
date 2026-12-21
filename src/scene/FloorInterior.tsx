@@ -1,6 +1,6 @@
 import type { ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
-import { Color, MeshStandardMaterial } from 'three'
+import { Color, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader } from 'three'
 import { STATUS_COLOR, type BuildingData, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
 import { useBuilding, useStore } from '../store'
@@ -8,7 +8,8 @@ import { sunState } from './sun'
 import { mainRect } from '../plan/furnish'
 import { floorMaterial, tileMaterial, wallMaterial, wallTintMaterial } from './finishes'
 import { furnitureGeometry } from './furnitureModels'
-import { geoOf, interiorOf, roomFloorGeometry } from './geoms'
+import { CUT_HEIGHT, geoOf, interiorOf, roomFloorGeometry } from './geoms'
+import { renderedPlanFor, type RenderedPlan } from './renderedPlan'
 
 const ROOM_FLOOR: Record<RoomKind, string> = {
   living: '#c39a70',
@@ -129,6 +130,23 @@ function Furniture({ b, f, room }: { b: BuildingData; f: PlanFurniture; room?: P
   return <mesh geometry={geo} material={furnitureMat} position={[x, 0.05, z]} rotation-y={face ? ROT[face] : 0} castShadow receiveShadow />
 }
 
+/** The rendered top-down picture laid on the section cut, like a plan board on the model. */
+function RenderedPlanBoard({ b, rp }: { b: BuildingData; rp: RenderedPlan }) {
+  const { x0, y0, x1, y1 } = rp.rect
+  const [cx, cz] = b.toWorld((x0 + x1) / 2, (y0 + y1) / 2)
+  const geo = useMemo(() => new PlaneGeometry(x1 - x0, y1 - y0), [x0, y0, x1, y1])
+  const mat = useMemo(() => {
+    const tex = new TextureLoader().load(rp.tour.plan!)
+    tex.colorSpace = SRGBColorSpace
+    tex.anisotropy = 8
+    tex.repeat.set(rp.flipX ? -1 : 1, rp.flipY ? -1 : 1)
+    tex.offset.set(rp.flipX ? 1 : 0, rp.flipY ? 1 : 0)
+    return new MeshBasicMaterial({ map: tex, toneMapped: false })
+  }, [rp.tour.plan, rp.flipX, rp.flipY])
+  useEffect(() => () => (geo.dispose(), mat.map?.dispose(), mat.dispose()), [geo, mat])
+  return <mesh geometry={geo} material={mat} position={[cx, CUT_HEIGHT + 0.02, cz]} rotation-x={-Math.PI / 2} />
+}
+
 export function FloorInterior() {
   const floor = useStore((s) => s.floor)
   const view = useStore((s) => s.view)
@@ -143,8 +161,9 @@ export function FloorInterior() {
   const IN = interiorOf(b, pi)
   const units = b.floors.find((f) => f.number === floor)?.units ?? []
   const selected = units.find((u) => u.id === unitId)
-  const full = view === 'unit' || view === 'room'
-  const balconies = useStore.getState().balconies && units.length > 0
+  const rp = view === 'unit' ? renderedPlanFor(b, selected) : null
+  const full = (view === 'unit' && !rp) || view === 'room'
+  const balconies = useStore.getState().balconies && units.length > 0 && !rp
   // walls take the chosen finish when an apartment is open (neighbours' walls get it too: shared walls)
   const walls = view === 'room' ? wallMaterial(wallStyle) : full ? wallTintMaterial(wallStyle) : wallMat
 
@@ -165,7 +184,9 @@ export function FloorInterior() {
         <RoomFloor key={r.id} b={b} room={r} units={units} pi={pi} />
       ))}
 
-      {selected &&
+      {rp && <RenderedPlanBoard b={b} rp={rp} />}
+
+      {selected && !rp &&
         plan.furniture
           .filter((f) => selected.rooms.some((r) => r.id === f.room))
           .map((f, i) => <Furniture key={i} b={b} f={f} room={plan.rooms.find((r) => r.id === f.room)} />)}

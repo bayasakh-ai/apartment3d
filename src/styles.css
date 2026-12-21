@@ -310,3 +310,21 @@ h3 { margin: 22px 0 8px; font: 500 13px var(--font-label); color: var(--muted); 
 .reserve-cta:hover { background: var(--color-accent-hi); }
 .reserve-cta b { font: 600 17px var(--font-display); }
 .reserve-cta small { font: 400 12px var(--font-label); color: color-mix(in oklab, var(--color-accent-ink) 75%, transparent); }
+
+/* eye button: hide the names over the 3D view */
+.eye-btn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--color-ink); cursor: pointer; margin-left: auto; }
+.legend ~ .eye-btn { margin-left: 8px; }
+.eye-btn[aria-pressed='true'] { color: var(--color-accent-hi); }
+@media (max-width: 60rem) { .legend ~ .eye-btn { margin-left: auto; } }
+
+/* dots on the rendered plan: tap to start the 360° tour in that room */
+.tour-dot { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px; background: color-mix(in oklab, var(--color-paper) 78%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 6px 18px -6px oklch(8% 0.02 268 / 0.55); color: var(--color-ink); font: 500 13px var(--font-label); white-space: nowrap; text-decoration: none; transition: background-color var(--dur-short, 150ms) ease-out; }
+.tour-dot i { position: relative; width: 22px; height: 22px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 3px #fff; flex: none; }
+.tour-dot i::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 2px var(--color-accent); animation: dotPulse 2.4s ease-out infinite; }
+.tour-dot:hover { background: var(--color-paper); }
+.tour-dot.bare { padding: 5px; }
+.tour-dot:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes dotPulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tour-dot i::after { animation: none; } }
+.dots-hint { margin: 8px 0 0; font-size: 12.5px; color: var(--color-muted); }
+@media (max-width: 60rem) { .tour-dot { font-size: 11.5px; gap: 6px; padding: 3px 9px 3px 3px; } .tour-dot i { width: 16px; height: 16px; box-shadow: 0 0 0 2px #fff; } .tour-dot.bare { padding: 3px; } }

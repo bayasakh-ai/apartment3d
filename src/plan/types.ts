@@ -53,6 +53,9 @@ export type BuildingSpec = {
   use?: 'residential' | 'service' | 'daycare'
   /** floors whose plan differs from the typical one (inclusive floor ranges) */
   floorPlans?: { from: number; to: number; plan: Plan }[]
+  /** how this building's typical plan was made from the source sheet: mirrored left↔right across a
+   *  width, or turned 180° inside width × height. Rendered pictures of the source plan follow it. */
+  planFrame?: { mirrorW?: number; turn?: [number, number] }
 }
 
 /** A хотхон: several buildings placed on one site (metres, y down like the drawings). */

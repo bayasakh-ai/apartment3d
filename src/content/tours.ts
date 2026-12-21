@@ -23,6 +23,8 @@ export type Tour = {
   /** apartment letters this model house shows (empty until the developer confirms the type) */
   slots: string[]
   plan?: string
+  /** where the top-down picture `plan` sits on the source floor plan, in metres: [x0, y0, x1, y1] */
+  planBounds?: [number, number, number, number]
   /** flat picture for cards (a perspective view cut from a panorama) */
   cover?: string
   note?: L
@@ -105,6 +107,7 @@ TOURS.push({
   name: t('E төрлийн байр (3D рендер)', 'Type E apartment (3D render)'),
   slots: ['E'],
   plan: '/tours/render-e/plan.jpg',
+  planBounds: [21.15, 1.05, 30.55, 10.45],
   cover: '/img/renders/e-living.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
@@ -158,6 +161,7 @@ TOURS.push({
   name: t('A төрлийн байр (3D рендер)', 'Type A apartment (3D render)'),
   slots: ['A'],
   plan: '/tours/render-a/plan.jpg',
+  planBounds: [-0.1, 9.35, 14.25, 17.95],
   cover: '/img/renders/a-kitchen-photo.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
@@ -219,6 +223,7 @@ TOURS.push({
   name: t('B төрлийн байр (3D рендер)', 'Type B apartment (3D render)'),
   slots: ['B'],
   plan: '/tours/render-b/plan.jpg',
+  planBounds: [-0.1, 17.6, 14.25, 26.0],
   cover: '/img/renders/b-living.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [

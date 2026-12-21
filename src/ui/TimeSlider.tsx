@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useT } from '../i18n'
 import { daylight, type Season } from '../scene/solar'
-import { useStore } from '../store'
+import { useBuilding, useStore } from '../store'
+import { renderedPlanFor } from '../scene/renderedPlan'
 
 const SEASONS: Season[] = ['today', 'winter', 'spring', 'summer', 'autumn']
 const fmt = (h: number) => {
@@ -17,6 +18,11 @@ export function TimeSlider() {
   const setHour = useStore((s) => s.setHour)
   const setSeason = useStore((s) => s.setSeason)
   const day = useMemo(() => daylight(season), [season])
+  const b = useBuilding()
+  const view = useStore((s) => s.view)
+  const unitId = useStore((s) => s.unitId)
+  // the rendered plan has its own baked daylight: the sun bar would change nothing there
+  if (view === 'unit' && renderedPlanFor(b, b.findUnit(unitId))) return null
 
   return (
     <div className="time">

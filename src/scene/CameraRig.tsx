@@ -1,3 +1,5 @@
+import { renderedPlanFor } from './renderedPlan'
+import { CUT_HEIGHT } from './geoms'
 import { CameraControls } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
@@ -104,6 +106,21 @@ export function CameraRig() {
       if (bw > bd * 1.5) out.set(0, out.y >= 0 ? 1 : -1)
       else if (bd > bw * 1.5) out.set(out.x >= 0 ? 1 : -1, 0)
       out.normalize()
+      const rp = renderedPlanFor(b, unit)
+      if (rp) {
+        // the rendered plan: look almost straight down on it, north up
+        const { x0, y0, x1, y1 } = rp.rect
+        const [px, pz] = toWorld((x0 + x1) / 2, (y0 + y1) / 2)
+        // fit the picture to the free part of the screen (on phones the sun bar covers the canvas foot)
+        const phone = camera.aspect < 0.9
+        const share = phone ? 0.85 : 1
+        const tan = Math.tan((camera.fov * Math.PI) / 360) * 2
+        const viewH = Math.max((y1 - y0) * 1.2, ((x1 - x0) * 1.1) / (camera.aspect / share)) / share
+        const d = viewH / tan
+        const down = phone ? viewH * -0.06 : 0 // between the top bar and the sun bar
+        c.setLookAt(px, y + CUT_HEIGHT + d, pz + down + d * 0.12, px, y + CUT_HEIGHT, pz + down, true)
+        return
+      }
       const d = s * 0.8 + 4
       c.setLookAt(ux + out.x * d + out.y * d * 0.35, y + s * 1.1 + 4, uz + out.y * d - out.x * d * 0.35, ux, y, uz, true)
       return

@@ -24,6 +24,8 @@ export const IconUsers = P('M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2|M9 11a4 4 
 export const IconGlobe = P('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z|M2 12h20|M12 2a15 15 0 0 1 0 20|M12 2a15 15 0 0 0 0 20')
 export const IconPano = P('M2 8c3-1.3 6.3-2 10-2s7 .7 10 2v8c-3-1.3-6.3-2-10-2s-7 .7-10 2z|M12 6v8')
 export const IconCheck = P('M20 6 9 17l-5-5')
+export const IconEye = P('M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z|M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z')
+export const IconEyeOff = P('M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.6|M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6|M9.9 9.9a3 3 0 0 0 4.2 4.2|M3 3l18 18')
 export const IconInfo = P('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z|M12 16v-4|M12 8h.01')
 
 export function SocialIcon({ name }: { name: string }) {
