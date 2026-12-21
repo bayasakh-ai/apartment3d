@@ -107,7 +107,7 @@ TOURS.push({
       id: 'living',
       name: t('Зочны өрөө', 'Living room'),
       image: '/tours/render-e/living.jpg',
-      startU: 0.36,
+      startU: 0.5,
       nadir: 9,
       hotspots: [],
     },
