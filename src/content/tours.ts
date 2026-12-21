@@ -147,6 +147,66 @@ TOURS.push({
   ],
 })
 
+// Type A, "Graphite & Oak" (building 1).
+TOURS.push({
+  id: 'render-a',
+  project: 'sample',
+  name: t('A төрлийн байр (3D рендер)', 'Type A apartment (3D render)'),
+  slots: ['A'],
+  plan: '/tours/render-a/plan.jpg',
+  note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
+  scenes: [
+    {
+      id: 'living',
+      name: t('Зочны өрөө', 'Living room'),
+      image: '/tours/render-a/living.jpg',
+      startU: 0.233,
+      plan: { x: 0.585, y: 0.459 },
+      hotspots: [{ to: 'kitchen', u: 0.5822, v: 0.5664 }, { to: 'bedroom2', u: 0.9792, v: 0.5734 }, { to: 'bedroom1', u: 0.945, v: 0.5412 }, { to: 'bath1', u: 0.7657, v: 0.556 }],
+    },
+    {
+      id: 'kitchen',
+      name: t('Гал тогоо, хоолны хэсэг', 'Kitchen & dining'),
+      image: '/tours/render-a/kitchen.jpg',
+      startU: 0.3556,
+      plan: { x: 0.714, y: 0.581 },
+      hotspots: [{ to: 'living', u: 0.0822, v: 0.5664 }, { to: 'bath1', u: 0.9028, v: 0.5553 }],
+    },
+    {
+      id: 'bedroom2',
+      name: t('Том унтлагын өрөө', 'Main bedroom'),
+      image: '/tours/render-a/bedroom2.jpg',
+      startU: 0.494,
+      plan: { x: 0.268, y: 0.256 },
+      hotspots: [{ to: 'living', u: 0.599, v: 0.5437 }],
+    },
+    {
+      id: 'bedroom1',
+      name: t('Унтлагын өрөө', 'Bedroom'),
+      image: '/tours/render-a/bedroom1.jpg',
+      startU: 0.754,
+      plan: { x: 0.268, y: 0.657 },
+      hotspots: [{ to: 'living', u: 0.4384, v: 0.5987 }, { to: 'bath2', u: 0.6363, v: 0.571 }],
+    },
+    {
+      id: 'bath1',
+      name: t('Ариун цэврийн өрөө', 'Bathroom'),
+      image: '/tours/render-a/bath1.jpg',
+      startU: 0.7667,
+      plan: { x: 0.571, y: 0.849 },
+      hotspots: [{ to: 'living', u: 0.2404, v: 0.6579 }, { to: 'kitchen', u: 0.2404, v: 0.6579 }],
+    },
+    {
+      id: 'bath2',
+      name: t('Ариун цэврийн өрөө 2', 'Ensuite bathroom'),
+      image: '/tours/render-a/bath2.jpg',
+      startU: 0.3144,
+      plan: { x: 0.408, y: 0.814 },
+      hotspots: [{ to: 'bedroom1', u: 0.9664, v: 0.6786 }],
+    },
+  ],
+})
+
 export const toursOf = (project: string) => TOURS.filter((x) => x.project === project)
 export const tourForSlot = (project: string, slot: string) => TOURS.find((x) => x.project === project && x.slots.includes(slot)) ?? null
 export const findTour = (id: string) => TOURS.find((x) => x.id === id) ?? null
