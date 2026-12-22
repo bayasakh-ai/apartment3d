@@ -12,7 +12,7 @@ import { mapProvider } from './mapTiles'
 import { sunState } from './sun'
 
 const SMALL = Math.min(window.screen.width, window.screen.height) < 700
-const SHADOW = SITE_SIZE * 0.75 + 15
+const SHADOW = SITE_SIZE * 0.9 + 25
 
 function SiteGround() {
   const tex = useTexture('/img/site-ground.jpg')
@@ -80,10 +80,6 @@ export function Environment() {
         </>
       ) : (
         <>
-          <mesh rotation-x={-Math.PI / 2} position-y={-0.9} receiveShadow>
-            <planeGeometry args={[3000, 3000]} />
-            <meshStandardMaterial color="#8f8a70" roughness={1} />
-          </mesh>
           <Suspense fallback={null}>
             <CityBackdrop night={sun.night} low={SMALL || quality === 'low'} />
           </Suspense>

@@ -2,7 +2,7 @@ import { renderedPlanFor } from './renderedPlan'
 import { CameraControls } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import { PerspectiveCamera, Vector2, Vector3 } from 'three'
+import { ACESFilmicToneMapping, AgXToneMapping, PerspectiveCamera, Vector2, Vector3 } from 'three'
 import { MAX_HEIGHT, SITE_SIZE, getBuilding, type BuildingData } from '../data/building'
 import type { PlanRoom, R } from '../plan/types'
 import { useStore } from '../store'
@@ -25,8 +25,20 @@ function roomEye(b: BuildingData, room: PlanRoom, floor: number) {
   const side = new Vector2(-dir.y, dir.x)
   const reachBack = Math.abs(dir.x) * half.x + Math.abs(dir.y) * half.y
   const reachSide = Math.abs(side.x) * half.x + Math.abs(side.y) * half.y
-  const eye = c.clone().addScaledVector(dir, -reachBack * 0.75).addScaledVector(side, reachSide * 0.55)
-  const look = c.clone().addScaledVector(dir, reachBack).addScaledVector(side, -reachSide * 0.3)
+  const stand = (back: number, aside: number) => c.clone().addScaledVector(dir, -reachBack * back).addScaledVector(side, reachSide * aside)
+  const aim = (aside: number) => c.clone().addScaledVector(dir, reachBack).addScaledVector(side, -Math.sign(aside) * reachSide * 0.3)
+  // not on top of furniture, and nothing tall (a TV, a wardrobe) in the first two metres of the view
+  const things = b.planOf(floor).furniture.filter((f) => f.kind !== 'rug')
+  const off = (f: R, p: Vector2) => Math.hypot(Math.max(f.x0 - p.x, 0, p.x - f.x1), Math.max(f.y0 - p.y, 0, p.y - f.y1))
+  const clear = (p: Vector2, to: Vector2) => {
+    const ray = to.clone().sub(p).normalize()
+    let room = Math.min(1, ...things.map((f) => off(f, p) / 0.35))
+    for (const t of [0.4, 0.8, 1.2, 1.6, 2]) for (const f of things) if ((f.kind === 'tv' || f.h > 1.2) && off(f, p.clone().addScaledVector(ray, t)) < 0.25) room = Math.min(room, t / 3)
+    return room
+  }
+  const spots = [[0.75, 0.55], [0.75, -0.55], [0.4, 0.55], [0.4, -0.55], [0.8, 0], [0.8, 0.8], [0.8, -0.8], [0.1, 0.6], [0.1, -0.6]].map(([k, q]) => ({ eye: stand(k, q), look: aim(q || 1) }))
+  // the first free spot, or the freest one
+  const { eye, look } = spots.find((o) => clear(o.eye, o.look) >= 1) ?? spots.sort((p, q) => clear(q.eye, q.look) - clear(p.eye, p.look))[0]
   return { eye, look }
 }
 
@@ -38,21 +50,27 @@ export function CameraRig() {
   const roomId = useStore((s) => s.roomId)
   const buildingId = useStore((s) => s.buildingId)
   const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const gl = useThree((s) => s.gl)
   const motion = useStore((s) => s.settings.motion)
 
   useEffect(() => {
     const c = ref.current
     if (!c) return
     const inside = view === 'room'
+    // a nearer near-plane makes far surfaces flicker through each other
+    camera.near = inside ? 0.05 : view === 'unit' ? 0.4 : 1
     camera.fov = inside ? 72 : 42 // wide lens inside, like real-estate photos
     camera.updateProjectionMatrix()
+    // outside: the film look of the Blender pictures; inside: the rooms' own colours
+    gl.toneMapping = inside ? ACESFilmicToneMapping : AgXToneMapping
+    gl.toneMappingExposure = inside ? 1 : 1.5
 
     // orbit limits: outside you orbit around a target; inside you look around from one spot
     c.minDistance = inside ? 0.01 : 4
     const b = getBuilding(buildingId)
     const SIZE = b.size
     const HEIGHT = b.height
-    c.maxDistance = inside ? 0.2 : SITE_SIZE * 4 + MAX_HEIGHT * 3
+    c.maxDistance = inside ? 0.2 : SITE_SIZE * 2.2 + MAX_HEIGHT * 2
     c.minPolarAngle = inside ? 0.35 : 0.05
     c.maxPolarAngle = inside ? Math.PI - 0.35 : Math.PI / 2 - 0.04
     c.dollySpeed = inside ? 0 : 1
@@ -136,7 +154,7 @@ export function CameraRig() {
     const dir = new Vector3(lx - ex, -0.22 * flat, lz - ez).normalize().multiplyScalar(0.1)
     const t = e.clone().add(dir)
     c.setLookAt(e.x, e.y, e.z, t.x, t.y, t.z, true)
-  }, [view, floor, unitId, roomId, buildingId, camera])
+  }, [view, floor, unitId, roomId, buildingId, camera, gl])
 
   return <CameraControls ref={ref} makeDefault smoothTime={motion ? 0.55 : 0.05} />
 }

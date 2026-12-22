@@ -209,6 +209,7 @@ class Mesh:
             self.quad([(x + a[0] * r1, y + a[1] * r1, z1) for a in c], m)
 
     def place(self, other, x, y, rot=0, z=0):
+        if getattr(other, 'meta', None): self.kids = getattr(self, 'kids', []) + [(other.meta, x, y, rot)]
         c, s = math.cos(rot), math.sin(rot)
         i = len(self.v)
         self.v += [(x + c * p[0] - s * p[1], y + s * p[0] + c * p[1], z + p[2]) for p in other.v]
@@ -408,6 +409,7 @@ def house(w, d, floors, roof, wall, style):
         window(B, -w / 2, 0, z, 1.1, 1.2, 'W'); window(B, w / 2, d * 0.1, z, 1.1, 1.2, 'E')
         window(B, w * 0.2, d / 2, z, 1.0, 1.1, 'N')
     B.box(w * 0.2, d * 0.08, h, w * 0.2 + 0.55, d * 0.08 + 0.55, h + rh + 0.7, m_brick)
+    B.meta = ('h', w, d, h, rh, style, roof.name, wall.name)
     return B
 
 
@@ -420,6 +422,7 @@ def ger(r=3.1):
         B.tube(0, 0, z, z + 0.07, r * 1.015, r * 1.015, m_rope, 28, False)
     B.tube(0.25, 0, 2.6, 4.0, 0.09, 0.09, m_pipe, 8)
     B.box(-0.55, -r - 0.12, 0, 0.55, -r + 0.35, 1.6, m_gerdoor)
+    B.meta = ('g', r)
     return B
 
 
@@ -446,12 +449,14 @@ def car(m):
 
 CAR_ME = [car(m).make('car %d' % i) for i, m in enumerate(CARS)]
 CAR_B = [car(m) for m in CARS]
+KIDS = {}
 PW, PD = 21.0, 31.0                              # one fenced yard
 
 
 def fence(B, w, d, m):
     t, h = 0.06, random.uniform(1.8, 2.15)
     x, y = w / 2, d / 2
+    B.kids = getattr(B, 'kids', []) + [(('f', w, d, h, FENCES.index(m)), 0, 0, 0)]
     B.box(-x, y - t, 0, x, y, h, m)
     B.box(-x, -y, 0, -x + t, y, h, m); B.box(x - t, -y, 0, x, y, h, m)
     B.box(-x, -y, 0, -2.2, -y + t, h, m); B.box(2.2, -y, 0, x, -y + t, h, m)
@@ -485,10 +490,13 @@ def yard(i):
     for _ in range(random.randint(0, 3)):       # firewood, coal, tanks
         x, y = random.uniform(-8, 8), random.uniform(-3, 1)
         B.box(x, y, 0, x + random.uniform(.8, 2.4), y + .9, random.uniform(.5, 1.2), random.choice([wood.m, m_conc, FENCES[2]]))
-    return B.make('yard %d' % i)
+    me = B.make('yard %d' % i)
+    KIDS[me.name] = getattr(B, 'kids', [])
+    return me
 
 
 YARDS = [yard(i) for i in range(34)]
+assert all(m.name in KIDS for m in YARDS)
 
 
 # ------------------------------------------------------------------ panel blocks and towers
@@ -559,6 +567,7 @@ def block(w, d, floors, fac):
         B.box(x - 1.6, -d / 2 - 1.6, 0, x + 1.6, -d / 2, 3, m_conc)
         for q in (-4, 5):
             B.box(x + q, 1, .8 + h, x + q + .6, 1.6, .8 + h + 1.5, m_brick)
+    B.meta = ('b', w, d, h + 1.7)
     return B
 
 
@@ -841,6 +850,37 @@ for _ in range(9000):                               # trees on whatever is left 
     plant(x, y, SHRUB if random.random() < .3 else None, random.uniform(.7, 1.15)); k_ += 1
 print('extra trees', k_)
 print('yards', n, 'trees', len(C_TREES.objects))
+
+# ------------------------------------------------------------------ the same things as a list, for the site
+L_OUT = os.environ.get('CITY_JSON')
+if L_OUT:
+    MATC = {m.name: next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value[:3] for m in ROOFS + WALLS + FENCES + CARS}
+    def hx(n): return '%02x%02x%02x' % tuple(round(255 * (12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055)) for c in MATC[n])
+    roofs, walls = [m.name for m in ROOFS], [m.name for m in WALLS]
+    D_ = {'roofs': [hx(n) for n in roofs], 'walls': [hx(n) for n in walls], 'fences': [hx(m.name) for m in FENCES], 'cars': [hx(m.name) for m in CARS], 'yard': [], 'car': [], 'house': [], 'ger': [], 'block': [], 'tree': []}
+    BM = {m.name: m for v in BLOCKS.values() for m in v}
+    dims = {'panel 5': (64, 12.8, 15.7, 0), 'panel 5b': (51.2, 12.8, 15.7, 1), 'panel 9': (76.8, 12.8, 26.9, 0), 'panel 9b': (51.2, 12.8, 26.9, 1),
+            'tower 14': (28.8, 22.4, 40.9, 2), 'tower 16': (28.8, 22.4, 46.5, 3), 'tower 12': (38.4, 19.2, 35.3, 4)}
+    q = lambda v: round(v, 1)
+    for o in C_CITY.objects:
+        x, y, rz = o.location.x, o.location.y, o.rotation_euler.z
+        n_ = o.data.name
+        if n_ in KIDS:
+            c, s_ = math.cos(rz), math.sin(rz)
+            for m, a, b, k in KIDS[n_]:
+                X, Y = x + c * a - s_ * b, y + s_ * a + c * b
+                if m[0] == 'f': D_['yard'].append([q(X), q(-Y), round(rz, 2), m[1], m[2], q(m[3]), m[4]])
+                elif m[0] == 'g': D_['ger'].append([q(X), q(-Y), m[1]])
+                elif m[0] == 'h': D_['house'].append([q(X), q(-Y), round(rz + k, 2), q(m[1]), q(m[2]), q(m[3]), q(m[4]), ('gable', 'hip', 'shed').index(m[5]), roofs.index(m[6]), walls.index(m[7])])
+        elif n_.startswith('car '): D_['car'].append([q(x), q(-y), round(rz, 2), int(n_.split()[1].split('.')[0])])
+        elif n_ in dims:
+            D_['block'].append([q(x), q(-y), round(rz, 2), *dims[n_]])
+    kinds = [t.name for t in TREES] + [PINE.name, SHRUB.name]
+    for o in C_TREES.objects:
+        D_['tree'].append([q(o.location.x), q(-o.location.y), kinds.index(o.data.name), round(o.scale.x, 2)])
+    json.dump(D_, open(L_OUT, 'w'), separators=(',', ':'))
+    print('list', {k: len(v) for k, v in D_.items()})
+    sys.exit()
 
 # ------------------------------------------------------------------ sky and sun
 world = bpy.data.worlds.new('sky'); sc.world = world; world.use_nodes = True

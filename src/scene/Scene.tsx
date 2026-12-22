@@ -1,3 +1,4 @@
+import { AgXToneMapping } from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Raycaster, Vector2, type Object3D } from 'three'
 import { BUILDINGS } from '../data/building'
@@ -94,7 +95,8 @@ export default function Scene() {
       dpr={dpr}
       camera={{ position: [60, 90, 120], fov: 42, near: 0.05, far: 3000 }}
       frameloop="demand"
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      // the same film look as the Blender pictures around the buildings
+      gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: AgXToneMapping, toneMappingExposure: 1.5 }}
       onCreated={({ clock }) => {
         // after an idle pause the first frame's delta would be seconds long and make animations jump
         const get = clock.getDelta.bind(clock)
