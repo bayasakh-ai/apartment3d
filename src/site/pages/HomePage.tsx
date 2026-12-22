@@ -25,7 +25,7 @@ const TX = {
   paneFree: t2('{n} айл одоо сул', '{n} apartments available now'),
   oneLink: t2('Нэг холбоосонд бүх хотхон', 'The whole complex in one link'),
   oneLinkLead: t2('Худалдан авагч хотхоноос байр, давхар, айл, өрөө рүү шууд орно.', 'Buyers go from the complex to a building, a floor, an apartment and a room.'),
-  capSite: t2('Хотхон: сул айлыг ногооноор', 'The complex, available apartments in green'),
+  capSite: t2('Хотхон эргэн тойрныхоо хамт, компьютерийн рендер', 'The complex in its surroundings, computer render'),
   capFloor: t2('Давхар: айл бүр төлөв, талбайтайгаа', 'A floor: every apartment with its status and area'),
   capRoom: t2('Айл: өрөө бүр нэр, талбайтайгаа', 'An apartment: every room with its name and area'),
   inside: t2('Танхимд юу байдаг вэ', 'What the showroom holds'),

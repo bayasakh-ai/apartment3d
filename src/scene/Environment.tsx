@@ -6,22 +6,12 @@ import GROUND from '../data/real/site_ground.json'
 import { SITE_SIZE, siteToWorld } from '../data/building'
 import { SHADOW_MAP } from '../device'
 import { useStore } from '../store'
+import { CityBackdrop } from './CityBackdrop'
 import { MapGround } from './MapGround'
 import { mapProvider } from './mapTiles'
 import { sunState } from './sun'
 
-const NEIGHBOURS: [number, number, number, number, number][] = [
-  // x, z, w, d, h
-  [-48, -10, 16, 22, 24],
-  [44, -6, 14, 30, 33],
-  [-40, 38, 30, 12, 15],
-  [30, 42, 22, 14, 42],
-  [0, 70, 40, 14, 27],
-  [-70, -50, 20, 20, 18],
-  [65, -55, 18, 18, 30],
-]
-
-const SPREAD = Math.max(1, SITE_SIZE / 28) // keep neighbours clear of the site
+const SMALL = Math.min(window.screen.width, window.screen.height) < 700
 const SHADOW = SITE_SIZE * 0.75 + 15
 
 function SiteGround() {
@@ -80,26 +70,25 @@ export function Environment() {
       {/* faint moonlight so night views stay readable */}
       <directionalLight position={[-40, 60, 30]} intensity={0.25 * sun.night} color="#9fb4ff" />
 
-      {/* ground: the real place, or a plain field */}
+      {/* around the buildings: the satellite map when it is set up, otherwise the rendered neighbourhood */}
       {realMap ? (
-        <MapGround onFail={() => setMapFailed(true)} />
+        <>
+          <MapGround onFail={() => setMapFailed(true)} />
+          <Suspense fallback={null}>
+            <SiteGround />
+          </Suspense>
+        </>
       ) : (
-        <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
-          <planeGeometry args={[1200, 1200]} />
-          <meshStandardMaterial color="#8f9a79" roughness={1} />
-        </mesh>
+        <>
+          <mesh rotation-x={-Math.PI / 2} position-y={-0.9} receiveShadow>
+            <planeGeometry args={[3000, 3000]} />
+            <meshStandardMaterial color="#8f8a70" roughness={1} />
+          </mesh>
+          <Suspense fallback={null}>
+            <CityBackdrop night={sun.night} low={SMALL || quality === 'low'} />
+          </Suspense>
+        </>
       )}
-      {/* the site itself: paving, driveway loop, lawn, paths and planting beds, from the developer's site plan */}
-      <Suspense fallback={null}>
-        <SiteGround />
-      </Suspense>
-      {/* stand-in neighbour blocks only without the real map */}
-      {!realMap && NEIGHBOURS.map(([x, z, w, d, h], i) => (
-        <mesh key={i} position={[x * SPREAD, h / 2, z * SPREAD]} castShadow receiveShadow>
-          <boxGeometry args={[w, h, d]} />
-          <meshStandardMaterial color="#b9b4ab" roughness={0.9} emissive="#ffcf8a" emissiveIntensity={0.05 * sun.night} />
-        </mesh>
-      ))}
     </>
   )
 }

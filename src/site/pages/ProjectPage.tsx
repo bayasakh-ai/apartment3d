@@ -1,13 +1,13 @@
 import type { Project } from '../../content/site'
-import { BUILDINGS, forSale, COMPLEX, MULTI, SITE, formatMNT, type Unit } from '../../data/building'
+import { BUILDINGS, forSale, MULTI, formatMNT, type Unit } from '../../data/building'
 import { useT } from '../../i18n'
-import GROUND from '../../data/real/site_ground.json'
 import { toursOf } from '../../content/tours'
 import { Mortgage } from '../../ui/Mortgage'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
 import { ContactForm } from '../ContactForm'
 import { ShowroomFooter } from '../Footer'
+import { SiteSpin } from '../SiteSpin'
 import { useSectionScroll } from '../useSectionScroll'
 import { useL } from '../useL'
 
@@ -40,10 +40,8 @@ const TX = {
   toursLead: t2('Өрөө бүрт эргэн тойрноо харж, сумаар нөгөө өрөө рүү шилжинэ.', 'Look around every room and follow the arrows to the next.'),
   tourGo: t2('Аялал эхлүүлэх', 'Start the tour'),
   tourRooms: t2('{n} өрөө', '{n} rooms'),
-  planHead: t2('Хотхоны байршил', 'Site plan'),
-  planLead: t2('Байр дээр дарж 3D-ээр үзнэ. Тоо нь тухайн байрны сул айл.', 'Tap a building to open it in 3D. The number is its available apartments.'),
-  service: t2('Үйлчилгээ', 'Shops'),
-  daycare: t2('Цэцэрлэг', 'Daycare'),
+  planHead: t2('Байр сонгох', 'Choose a building'),
+  planLead: t2('Хотхоныг эргүүлж хараад, байр дээр дарж давхар, айлаа 3D-ээр сонгоно.', 'Turn the complex around, then tap a building to pick a floor and apartment in 3D.'),
   buyHead: t2('Хэрхэн худалдан авах вэ', 'How to buy'),
   mgHead: t2('Сард хэд төлөх вэ', 'What you would pay each month'),
   mgLead: t2('Үнэ, урьдчилгаа, хугацаагаа оруулахад сарын төлбөр гарна. Айл бүрийн 3D хуудсанд ч бий.', 'Enter the price, down payment and term to see the monthly payment. Every apartment in 3D has it too.'),
@@ -51,42 +49,6 @@ const TX = {
   faq: t2('Түгээмэл асуулт', 'Questions'),
   book: t2('Үзлэгт бүртгүүлэх', 'Book a viewing'),
   bookLead: t2('Нэр, утсаа үлдээвэл борлуулалтын ажилтан залгаж цаг товлоно.', 'Leave your name and phone; the sales team will call to set a time.'),
-}
-
-function SitePlan() {
-  const l = useL()
-  const pad = 4
-  const w = SITE.x1 - SITE.x0 + pad * 2
-  const h = SITE.y1 - SITE.y0 + pad * 2
-  const fs = Math.max(w, h) / 16
-  return (
-    <svg className="site-plan" viewBox={`${SITE.x0 - pad} ${SITE.y0 - pad} ${w} ${h}`} role="img" aria-label={l(TX.planHead)}>
-      <image href="/img/site-ground.jpg" x={GROUND.x0} y={GROUND.y0} width={GROUND.x1 - GROUND.x0} height={GROUND.y1 - GROUND.y0} preserveAspectRatio="none" opacity={0.85} />
-      {COMPLEX.buildings.map((cb) => {
-        const b = BUILDINGS.find((x) => x.id === cb.id)!
-        const rects = [...b.plan.rooms.flatMap((r) => r.rects), ...b.plan.walls, ...b.plan.solids]
-        const cx = (b.bounds.x0 + b.bounds.x1) / 2 + cb.x
-        const cy = (b.bounds.y0 + b.bounds.y1) / 2 + cb.y
-        const free = b.units.filter((u) => u.status === 'available').length
-        const low = !!b.spec.use && b.spec.use !== 'residential'
-        return (
-          <a key={cb.id} href={MULTI ? `${VIEWER}/b/${cb.id}` : VIEWER} className="sp-building">
-            {rects.map((r, i) => (
-              <rect key={i} x={r.x0 + cb.x} y={r.y0 + cb.y} width={r.x1 - r.x0} height={r.y1 - r.y0} />
-            ))}
-            <text x={cx} y={cy + fs * (low ? 0.2 : 0.1)} fontSize={low ? fs * 0.45 : fs} textAnchor="middle">
-              {low ? l(b.spec.use === 'service' ? TX.service : TX.daycare) : cb.label}
-            </text>
-            {!low && (
-              <text x={cx} y={cy + fs * 0.95} fontSize={fs * 0.55} textAnchor="middle" className="sp-free">
-                {free}
-              </text>
-            )}
-          </a>
-        )
-      })}
-    </svg>
-  )
 }
 
 export function ProjectPage({ project }: { project: Project }) {
@@ -189,6 +151,18 @@ export function ProjectPage({ project }: { project: Project }) {
         </div>
       </section>
 
+      {MULTI && (
+        <section className="sec" id="buildings">
+          <div className="container">
+            <div className="head split-head opens">
+              <h2>{l(TX.planHead)}</h2>
+              <p className="lead">{l(TX.planLead)}</p>
+            </div>
+            <SiteSpin />
+          </div>
+        </section>
+      )}
+
       <section className="sec" id="apartments">
         <div className="container">
           <div className="head split-head opens">
@@ -259,18 +233,6 @@ export function ProjectPage({ project }: { project: Project }) {
                 </a>
               ))}
             </div>
-          </div>
-        </section>
-      )}
-
-      {MULTI && (
-        <section className="sec well">
-          <div className="container split">
-            <div className="split-text">
-              <h2>{l(TX.planHead)}</h2>
-              <p className="lead">{l(TX.planLead)}</p>
-            </div>
-            <SitePlan />
           </div>
         </section>
       )}
