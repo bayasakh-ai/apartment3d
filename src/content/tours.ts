@@ -286,6 +286,68 @@ TOURS.push({
   ],
 })
 
+// Type F, "Hotel Suite" (building 1).
+TOURS.push({
+  id: 'render-f',
+  project: 'sample',
+  name: t('F төрлийн байр (3D рендер)', 'Type F apartment (3D render)'),
+  slots: ['F'],
+  plan: '/tours/render-f/plan.jpg',
+  planBounds: [13.75, 0.15, 21.7, 9.9],
+  cover: '/img/renders/f-living.jpg',
+  note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
+  scenes: [
+    {
+      id: 'living',
+      name: t('Зочны өрөө', 'Living room'),
+      image: '/tours/render-f/living.jpg',
+      startU: 0.0802,
+      plan: { x: 0.579, y: 0.467 },
+      hotspots: [{ to: 'kitchen', u: 0.538, v: 0.5739 }, { to: 'bedroom', u: 0.8447, v: 0.5501 }, { to: 'bath1', u: 0.7589, v: 0.5466 }],
+    },
+    {
+      id: 'kitchen',
+      name: t('Гал тогоо, хоолны хэсэг', 'Kitchen & dining'),
+      image: '/tours/render-f/kitchen.jpg',
+      startU: 0.5598,
+      plan: { x: 0.811, y: 0.513 },
+      hotspots: [{ to: 'living', u: 0.038, v: 0.5739 }, { to: 'hall', u: 0.7378, v: 0.5544 }],
+    },
+    {
+      id: 'bedroom',
+      name: t('Унтлагын өрөө, хувцасны хэсэг', 'Bedroom & dressing area'),
+      image: '/tours/render-f/bedroom.jpg',
+      startU: 0.9757,
+      plan: { x: 0.308, y: 0.405 },
+      hotspots: [{ to: 'living', u: 0.7201, v: 0.5474 }, { to: 'bath2', u: 0.7894, v: 0.5384 }],
+    },
+    {
+      id: 'bath2',
+      name: t('Ариун цэврийн өрөө 2', 'Ensuite bathroom'),
+      image: '/tours/render-f/bath2.jpg',
+      startU: 0.7164,
+      plan: { x: 0.189, y: 0.826 },
+      hotspots: [{ to: 'bedroom', u: 0.2627, v: 0.7328 }],
+    },
+    {
+      id: 'bath1',
+      name: t('Ариун цэврийн өрөө', 'Bathroom'),
+      image: '/tours/render-f/bath1.jpg',
+      startU: 0.805,
+      plan: { x: 0.560, y: 0.841 },
+      hotspots: [{ to: 'living', u: 0.2447, v: 0.7047 }],
+    },
+    {
+      id: 'hall',
+      name: t('Үүдний өрөө', 'Entrance hall'),
+      image: '/tours/render-f/hall.jpg',
+      startU: 0.4734,
+      plan: { x: 0.843, y: 0.882 },
+      hotspots: [{ to: 'kitchen', u: 0.242, v: 0.6344 }],
+    },
+  ],
+})
+
 export const toursOf = (project: string) => TOURS.filter((x) => x.project === project)
 export const tourForSlot = (project: string, slot: string) => TOURS.find((x) => x.project === project && x.slots.includes(slot)) ?? null
 export const findTour = (id: string) => TOURS.find((x) => x.id === id) ?? null

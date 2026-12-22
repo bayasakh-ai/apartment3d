@@ -4,7 +4,6 @@ import { useName, useT } from '../i18n'
 import { bridge } from '../scene/bridge'
 import { useBuilding, useStore } from '../store'
 import { renderedPlanFor, rememberTourFrom, tourHref } from '../scene/renderedPlan'
-import { CUT_HEIGHT } from '../scene/geoms'
 
 type Label = { key: string; pos: [number, number, number]; node: React.ReactNode }
 
@@ -37,7 +36,7 @@ export function SceneLabels() {
       const [x, z] = b.toWorld(px, py)
       labels.push({
         key: `t${sc.id}`,
-        pos: [x, b.floorBaseY(unitOpen.floor) + CUT_HEIGHT + 0.05, z],
+        pos: [x, b.floorBaseY(unitOpen.floor) + 0.15, z],
         node: (
           <a className={`tour-dot${hidden ? ' bare' : ''}`} href={tourHref(rp.tour, sc.id)} onClick={rememberTourFrom} aria-label={`360° · ${sc.name[lang]}`}>
             <i aria-hidden="true" />

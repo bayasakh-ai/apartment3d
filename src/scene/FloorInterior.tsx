@@ -8,7 +8,7 @@ import { sunState } from './sun'
 import { mainRect } from '../plan/furnish'
 import { floorMaterial, tileMaterial, wallMaterial, wallTintMaterial } from './finishes'
 import { furnitureGeometry } from './furnitureModels'
-import { CUT_HEIGHT, geoOf, interiorOf, roomFloorGeometry } from './geoms'
+import { geoOf, interiorOf, roomFloorGeometry } from './geoms'
 import { renderedPlanFor, type RenderedPlan } from './renderedPlan'
 
 const ROOM_FLOOR: Record<RoomKind, string> = {
@@ -130,7 +130,7 @@ function Furniture({ b, f, room }: { b: BuildingData; f: PlanFurniture; room?: P
   return <mesh geometry={geo} material={furnitureMat} position={[x, 0.05, z]} rotation-y={face ? ROT[face] : 0} castShadow receiveShadow />
 }
 
-/** The rendered top-down picture laid on the section cut, like a plan board on the model. */
+/** The rendered top-down picture laid on the floor, with the real walls standing on it (cut like a dollhouse). */
 function RenderedPlanBoard({ b, rp }: { b: BuildingData; rp: RenderedPlan }) {
   const { x0, y0, x1, y1 } = rp.rect
   const [cx, cz] = b.toWorld((x0 + x1) / 2, (y0 + y1) / 2)
@@ -144,7 +144,7 @@ function RenderedPlanBoard({ b, rp }: { b: BuildingData; rp: RenderedPlan }) {
     return new MeshBasicMaterial({ map: tex, toneMapped: false })
   }, [rp.tour.plan, rp.flipX, rp.flipY])
   useEffect(() => () => (geo.dispose(), mat.map?.dispose(), mat.dispose()), [geo, mat])
-  return <mesh geometry={geo} material={mat} position={[cx, CUT_HEIGHT + 0.02, cz]} rotation-x={-Math.PI / 2} />
+  return <mesh geometry={geo} material={mat} position={[cx, 0.07, cz]} rotation-x={-Math.PI / 2} />
 }
 
 export function FloorInterior() {

@@ -1,5 +1,4 @@
 import { renderedPlanFor } from './renderedPlan'
-import { CUT_HEIGHT } from './geoms'
 import { CameraControls } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
@@ -118,7 +117,8 @@ export function CameraRig() {
         const viewH = Math.max((y1 - y0) * 1.2, ((x1 - x0) * 1.1) / (camera.aspect / share)) / share
         const d = viewH / tan
         const down = phone ? viewH * -0.06 : 0 // between the top bar and the sun bar
-        c.setLookAt(px, y + CUT_HEIGHT + d, pz + down + d * 0.12, px, y + CUT_HEIGHT, pz + down, true)
+        // from the south, tilted about 40° so the cut walls show their height (a dollhouse view)
+        c.setLookAt(px + d * 0.12, y + d * 0.8, pz + down + d * 0.62, px, y + 0.4, pz + down, true)
         return
       }
       const d = s * 0.8 + 4
