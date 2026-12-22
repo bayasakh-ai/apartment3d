@@ -5,6 +5,8 @@ import { tourForSlot, type Tour } from '../content/tours'
 import { DEFAULT_PROJECT } from '../content/site'
 import type { BuildingData, Unit } from '../data/building'
 
+const SMALL = typeof window !== 'undefined' && Math.min(window.screen.width, window.screen.height) < 700
+
 export type RenderedPlan = {
   tour: Tour
   /** the picture's rectangle on this building's plan */
@@ -13,6 +15,8 @@ export type RenderedPlan = {
   flipY: boolean
   /** a point of the picture (0..1 across, 0..1 down) on this building's plan */
   at: (u: number, v: number) => [number, number]
+  /** where the baked model's origin sits on this building's plan, and how it is flipped */
+  model: { src: string; light: string; x: number; y: number; sx: 1 | -1; sz: 1 | -1 } | null
 }
 
 export function renderedPlanFor(b: BuildingData, unit: Unit | null | undefined): RenderedPlan | null {
@@ -35,6 +39,9 @@ export function renderedPlanFor(b: BuildingData, unit: Unit | null | undefined):
     flipX: mx !== null,
     flipY: my !== null,
     at: (u, v) => [sx(u), sy(v)],
+    model: tour.model
+      ? { src: tour.model.src, light: (SMALL && tour.model.lightSmall) || tour.model.light, x: fx(tour.model.origin[0]), y: fy(tour.model.origin[1]), sx: mx === null ? 1 : -1, sz: my === null ? 1 : -1 }
+      : null,
   }
 }
 

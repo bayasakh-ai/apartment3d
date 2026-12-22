@@ -1,5 +1,5 @@
 import type { ThreeEvent } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, Suspense } from 'react'
 import { Color, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader } from 'three'
 import { STATUS_COLOR, type BuildingData, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
@@ -10,6 +10,7 @@ import { floorMaterial, tileMaterial, wallMaterial, wallTintMaterial } from './f
 import { furnitureGeometry } from './furnitureModels'
 import { geoOf, interiorOf, roomFloorGeometry } from './geoms'
 import { renderedPlanFor, type RenderedPlan } from './renderedPlan'
+import { ApartmentModel } from './ApartmentModel'
 
 const ROOM_FLOOR: Record<RoomKind, string> = {
   living: '#c39a70',
@@ -184,7 +185,12 @@ export function FloorInterior() {
         <RoomFloor key={r.id} b={b} room={r} units={units} pi={pi} />
       ))}
 
-      {rp && <RenderedPlanBoard b={b} rp={rp} />}
+      {rp && !rp.model && <RenderedPlanBoard b={b} rp={rp} />}
+      {rp?.model && (
+        <Suspense fallback={<RenderedPlanBoard b={b} rp={rp} />}>
+          <ApartmentModel b={b} rp={rp} />
+        </Suspense>
+      )}
 
       {selected && !rp &&
         plan.furniture

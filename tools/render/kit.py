@@ -1167,6 +1167,8 @@ print('ALL DONE')
 def finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.2):
     txt = bpy.data.texts.new('RENDER_ALL_360')
     txt.from_string(RENDER_ALL)
+    bt = bpy.data.texts.new('BAKE_FOR_WEB')
+    bt.from_string(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bake_glb.py')).read())
     sc.render.engine = 'CYCLES'
     sc.cycles.samples = SAMPLES
     sc.cycles.use_adaptive_sampling = True

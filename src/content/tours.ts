@@ -25,6 +25,8 @@ export type Tour = {
   plan?: string
   /** where the top-down picture `plan` sits on the source floor plan, in metres: [x0, y0, x1, y1] */
   planBounds?: [number, number, number, number]
+  /** the baked 3D apartment (.glb) and the point of the source plan that is its origin, in metres */
+  model?: { src: string; light: string; lightSmall?: string; origin: [number, number] }
   /** flat picture for cards (a perspective view cut from a panorama) */
   cover?: string
   note?: L
@@ -162,6 +164,7 @@ TOURS.push({
   slots: ['A'],
   plan: '/tours/render-a/plan.jpg',
   planBounds: [-0.1, 9.35, 14.25, 17.95],
+  model: { src: '/tours/render-a/model/apartment.glb', light: '/tours/render-a/model/light.jpg', origin: [7.1, 13.6] },
   cover: '/img/renders/a-kitchen-photo.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
