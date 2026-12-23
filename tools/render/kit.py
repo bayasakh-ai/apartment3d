@@ -5,7 +5,7 @@ import bpy, bmesh, json, math, random, sys, os, mathutils
 
 H = 2.8               # floor to ceiling
 FLOOR_Z = 24.0        # the courtyard is this far below (8th floor)
-WARM = (1.0, 0.78, 0.55)
+WARM = globals().get('LIGHT', (1.0, 0.78, 0.55))   # colour of every lamp; a unit script can set LIGHT before loading the kit
 FURN = '/home/claude/furn'
 random.seed(11)
 
@@ -717,15 +717,94 @@ def towel_rail(x, y0, y1, xw, m, z0=0.5, z1=1.55, along='y'):
             tube('towel rail post', [(yy, xw, z0 - 0.02), (yy, xw, z1 + 0.02)], 0.011, m)
 
 
-def shower_screen(x0, y0, x1, y1, m_glass, m_frame, z1=2.0):
+def shower_screen(x0, y0, x1, y1, m_glass, m_frame, z1=2.0, handle=True, open_end='low'):
+    """Glass with a frame on every side and a bar handle, so nobody takes it for a wall.
+    open_end: the end (low or high coordinate) people walk in at; the handle sits there."""
     CUR[0] = C_APPL
-    box('shower glass', x0, y0, x1, y1, 0.0, z1, m_glass)
-    if x1 - x0 < y1 - y0:
-        box('screen frame top', x0 - 0.005, y0, x1 + 0.005, y1, z1, z1 + 0.02, m_frame)
-        box('screen frame side', x0 - 0.005, y1 - 0.02, x1 + 0.005, y1, 0.0, z1, m_frame)
+    along_y = x1 - x0 < y1 - y0
+    a0, a1, w = (y0, y1, (x0 + x1) / 2) if along_y else (x0, x1, (y0 + y1) / 2)
+    def bar(nm, a, b, za, zb, t=0.012):
+        if along_y:
+            box(nm, w - t, a, w + t, b, za, zb, m_frame)
+        else:
+            box(nm, a, w - t, b, w + t, za, zb, m_frame)
+    if along_y:
+        box('shower glass', w - 0.004, y0, w + 0.004, y1, 0.02, z1, m_glass)
     else:
-        box('screen frame top', x0, y0 - 0.005, x1, y1 + 0.005, z1, z1 + 0.02, m_frame)
-        box('screen frame side', x1 - 0.02, y0 - 0.005, x1, y1 + 0.005, 0.0, z1, m_frame)
+        box('shower glass', x0, w - 0.004, x1, w + 0.004, 0.02, z1, m_glass)
+    bar('screen frame top', a0, a1, z1, z1 + 0.03)
+    bar('screen frame foot', a0, a1, 0.0, 0.03)
+    bar('screen frame side', a0, a0 + 0.025, 0, z1)
+    bar('screen frame side', a1 - 0.025, a1, 0, z1)
+    if handle:
+        h = a0 + 0.1 if open_end == 'low' else a1 - 0.1
+        bar('screen handle', h - 0.01, h + 0.01, 0.9, 1.3, 0.04)
+
+
+def towel_radiator(x0, y0, x1, y1, face, m, towel_m, z0=0.65, z1=1.65):
+    """A heated towel rail on the wall: flat posts, bars in groups, two folded towels hanging on it."""
+    CUR[0] = C_APPL
+    along_y = face in ('x+', 'x-')
+    s_ = 1 if face in ('x+', 'y+') else -1
+    w = {'x+': x0, 'x-': x1, 'y+': y0, 'y-': y1}[face]
+    a0, a1 = (y0, y1) if along_y else (x0, x1)
+    def b(nm, a, c, d0, d1, za, zb, mm, bev=0.004):
+        lo, hi = sorted((w + s_ * d0, w + s_ * d1))
+        return box(nm, lo, a, hi, c, za, zb, mm, bevel=bev) if along_y else box(nm, a, lo, c, hi, za, zb, mm, bevel=bev)
+    for a in (a0, a1 - 0.03):
+        b('radiator post', a, a + 0.03, 0.04, 0.075, z0, z1, m)
+        for z in (z0 + 0.1, z1 - 0.12):
+            b('radiator bracket', a + 0.005, a + 0.025, 0.0, 0.04, z, z + 0.02, m)
+    rows = [0.0, 0.05, 0.1, 0.15, 0.36, 0.41, 0.46, 0.51, 0.74, 0.79, 0.84, 0.89]
+    for r in rows:
+        z = z0 + 0.03 + r * (z1 - z0 - 0.06)
+        b('radiator bar', a0, a1, 0.075, 0.095, z, z + 0.022, m, 0.006)
+    CUR[0] = C_DECOR
+    for zt, drop in ((z0 + 0.89 * (z1 - z0) + 0.03, 0.34), (z0 + 0.51 * (z1 - z0) + 0.03, 0.3)):
+        b('towel', a0 + 0.07, a1 - 0.07, 0.098, 0.12, zt - drop, zt + 0.012, towel_m, 0.009)
+        b('towel top', a0 + 0.07, a1 - 0.07, 0.066, 0.12, zt, zt + 0.02, towel_m, 0.009)
+
+
+def interior_door(a0, a1, w0, w1, along, m, handle_side='high', z1=2.1, trim_m=None):
+    """A closed door in a wall opening a0..a1 (wall between w0 and w1), with frame and lever handles."""
+    CUR[0] = C_KIT
+    def b(nm, a, c, d, e, za, zb, mm, bev=0.0):
+        return box(nm, a, d, c, e, za, zb, mm, bevel=bev) if along == 'x' else box(nm, d, a, e, c, za, zb, mm, bevel=bev)
+    t = trim_m or m
+    b('door frame', a0 - 0.05, a0 + 0.03, w0 - 0.012, w1 + 0.012, 0, z1 + 0.05, t, 0.003)
+    b('door frame', a1 - 0.03, a1 + 0.05, w0 - 0.012, w1 + 0.012, 0, z1 + 0.05, t, 0.003)
+    b('door frame', a0 + 0.03, a1 - 0.03, w0 - 0.012, w1 + 0.012, z1, z1 + 0.05, t, 0.003)
+    c = (w0 + w1) / 2
+    b('door leaf', a0 + 0.033, a1 - 0.033, c - 0.02, c + 0.02, 0.008, z1 - 0.003, m, 0.003)
+    b('door head wall', a0 - 0.05, a1 + 0.05, w0, w1, z1 + 0.05, H, walls)
+    h = a1 - 0.1 if handle_side == 'high' else a0 + 0.1
+    k = -0.12 if handle_side == 'high' else 0.12
+    for s_ in (-1, 1):
+        f = c + s_ * 0.02
+        lo, hi = sorted((f, f + s_ * 0.05))
+        b('door rose', h - 0.012, h + 0.012, lo, hi, 0.988, 1.012, black_m)
+        lo, hi = sorted((f + s_ * 0.04, f + s_ * 0.055))
+        b('door lever', min(h - 0.01, h + k), max(h + 0.01, h + k), lo, hi, 0.99, 1.01, black_m, 0.004)
+
+
+def toiletries(x, y, z, along='x'):
+    """What people really keep by a basin: a tray with face wash, serum and cream, and a brush cup. No labels."""
+    CUR[0] = C_DECOR
+    q = (lambda d, e: (x + d, y + e)) if along == 'x' else (lambda d, e: (x + e, y + d))
+    a, b = q(-0.15, -0.055), q(0.15, 0.055)
+    box('tray', min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]), z, z + 0.012, ceramic['grey'], bevel=0.004)
+    z += 0.012
+    white, amber = mat('bottle white', (0.86, 0.85, 0.82), 0.3), mat('bottle amber', (0.28, 0.12, 0.04), 0.12)
+    sage_, lid = mat('bottle sage', (0.42, 0.5, 0.42), 0.35), mat('bottle cap', (0.05, 0.05, 0.05), 0.35)
+    for d, e, h, r, m_, pump in ((-0.11, 0.0, 0.15, 0.03, white, True), (-0.035, 0.012, 0.13, 0.027, amber, True), (0.035, 0.0, 0.085, 0.017, sage_, False)):
+        cyl('bottle', *q(d, e), z, h, r, m_)
+        cyl('bottle neck', *q(d, e), z + h, 0.018, r * 0.45, lid)
+        if pump:
+            cyl('pump', *q(d, e), z + h + 0.018, 0.02, 0.005, lid)
+            t0, t1 = q(d, e), q(d + 0.035, e)
+            tube('pump spout', [(*t0, z + h + 0.04), (*t1, z + h + 0.036)], 0.005, lid)
+    cyl('cream jar', *q(0.1, 0.0), z, 0.04, 0.032, white)
+    cyl('cream lid', *q(0.1, 0.0), z + 0.04, 0.014, 0.033, lid)
 
 
 # ----------------------------------------------------------------- furniture
@@ -741,9 +820,9 @@ def sofa(x0, y0, x1, y1, face, m, leg_m=None, arm=0.18, back=0.22, seat_h=0.42):
     horiz = face in ('y-', 'y+')
     if horiz:
         by0, by1 = (y1 - back, y1) if face == 'y-' else (y0, y0 + back)
-        objs.append(box('sofa back', x0, by0, x1, by1, 0.3, 0.8, m, bevel=0.05))
+        objs.append(box('sofa back', x0 + 0.004, by0, x1 - 0.004, by1, 0.3, 0.8, m, bevel=0.05))
         for ax in ((x0, x0 + arm), (x1 - arm, x1)):
-            objs.append(box('sofa arm', ax[0], y0, ax[1], y1, 0.3, 0.62, m, bevel=0.05))
+            objs.append(box('sofa arm', ax[0], y0 + (0.004 if face == 'y+' else 0), ax[1], y1 - (0.004 if face == 'y-' else 0), 0.3, 0.62, m, bevel=0.05))
         n_ = max(2, round((x1 - x0 - 2 * arm) / 0.75))
         sy0, sy1 = (y0, y1 - back) if face == 'y-' else (y0 + back, y1)
         for k in range(n_):
@@ -753,9 +832,9 @@ def sofa(x0, y0, x1, y1, face, m, leg_m=None, arm=0.18, back=0.22, seat_h=0.42):
             objs.append(box('back cushion', a, (by0 - 0.16) if face == 'y-' else by1, b_, by0 if face == 'y-' else by1 + 0.16, seat_h, 0.85, m, bevel=0.07))
     else:
         bx0, bx1 = (x1 - back, x1) if face == 'x-' else (x0, x0 + back)
-        objs.append(box('sofa back', bx0, y0, bx1, y1, 0.3, 0.8, m, bevel=0.05))
+        objs.append(box('sofa back', bx0, y0 + 0.004, bx1, y1 - 0.004, 0.3, 0.8, m, bevel=0.05))
         for ay in ((y0, y0 + arm), (y1 - arm, y1)):
-            objs.append(box('sofa arm', x0, ay[0], x1, ay[1], 0.3, 0.62, m, bevel=0.05))
+            objs.append(box('sofa arm', x0 + (0.004 if face == 'x+' else 0), ay[0], x1 - (0.004 if face == 'x-' else 0), ay[1], 0.3, 0.62, m, bevel=0.05))
         n_ = max(2, round((y1 - y0 - 2 * arm) / 0.75))
         sx0, sx1 = (x0, x1 - back) if face == 'x-' else (x0 + back, x1)
         for k in range(n_):
@@ -768,8 +847,8 @@ def sofa(x0, y0, x1, y1, face, m, leg_m=None, arm=0.18, back=0.22, seat_h=0.42):
 
 def cushion(x, y, z, w, m, rot=0):
     CUR[0] = C_DECOR
-    o = box('throw pillow', x - w / 2, y - 0.07, x + w / 2, y + 0.07, z, z + w * 0.9, m, bevel=0.06)
-    o.rotation_euler = (math.radians(-12), 0, math.radians(-rot))
+    o = soft_pillow(x, y, z, w, w * 0.92, 0.17, m, -rot, math.radians(76), seed=x + y)
+    o.location.z = z + w * 0.44
     return o
 
 
@@ -807,32 +886,112 @@ def bar_stool(x, y, m_seat, m_frame, h=0.75):
     return objs
 
 
+def soft_pillow(x, y, z, w, d, h, m, rot=0.0, lean=0.0, seed=0):
+    """A filled pillow: full in the middle, thin at the seams, slightly pinched corners. w runs along x."""
+    from mathutils import noise as mn
+    bm = bmesh.new()
+    n = 28
+    def put(u, v, side):
+        f = max(0.0, (1 - abs(u) ** 2.6)) ** 0.5 * max(0.0, (1 - abs(v) ** 2.6)) ** 0.5
+        k = mn.noise(mathutils.Vector((u * 2.2 + seed, v * 2.2, side * 3))) * 0.18 + 1
+        return bm.verts.new((w / 2 * u * (1 - 0.07 * v * v), d / 2 * v * (1 - 0.07 * u * u), side * h / 2 * f * k))
+    for side in (1, -1):
+        g = [[put(-1 + 2 * a / n, -1 + 2 * b / n, side) for b in range(n + 1)] for a in range(n + 1)]
+        for a in range(n):
+            for b in range(n):
+                q = (g[a][b], g[a + 1][b], g[a + 1][b + 1], g[a][b + 1])
+                bm.faces.new(q if side > 0 else q[::-1])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    me = bpy.data.meshes.new('pillow'); bm.to_mesh(me); bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    o = bpy.data.objects.new('pillow', me); me.materials.append(m)
+    o.location = (*P(x, y), z + h / 2)
+    o.rotation_euler = (lean, 0, math.radians(rot))
+    CUR[0].objects.link(o)
+    return o
+
+
+def drape(name, x0, y0, x1, y1, z, m, over, thick=0.03, frames=45, cell=0.032, seed=1, stiff=4.0, puff=0.012):
+    """Cloth dropped over the objects in `over` and left where it settles: folds and hanging edges are real."""
+    a, b = P(x0, y1), P(x1, y0)
+    nx, ny = max(8, int((b[0] - a[0]) / cell)), max(8, int((b[1] - a[1]) / cell))
+    rnd = random.Random(seed)
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    def corner(px, py, q=0.2):                      # rounded corners: square ones settle into horns
+        ex, ey = min(px - a[0], b[0] - px), min(py - a[1], b[1] - py)
+        if ex < q and ey < q:
+            dx, dy = q - ex, q - ey
+            r_ = max(dx, dy) / math.hypot(dx, dy)
+            px += (dx - dx * r_) * (1 if px - a[0] < b[0] - px else -1)
+            py += (dy - dy * r_) * (1 if py - a[1] < b[1] - py else -1)
+        return px, py
+    vs = [[bm.verts.new((a[0] + (b[0] - a[0]) * i / nx + rnd.uniform(-.002, .002), a[1] + (b[1] - a[1]) * k / ny + rnd.uniform(-.002, .002),
+                         z + 0.012 * math.sin(i * .55 + seed) * math.sin(k * .37))) for k in range(ny + 1)] for i in range(nx + 1)]
+    for row in vs:
+        for v in row:
+            v.co.x, v.co.y = corner(v.co.x, v.co.y)
+    for i in range(nx):
+        for k in range(ny):
+            bm.faces.new((vs[i][k], vs[i + 1][k], vs[i + 1][k + 1], vs[i][k + 1]))
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); CUR[0].objects.link(o); me.materials.append(m)
+    cols = []
+    for t in over:
+        c = t.modifiers.new('hit', 'COLLISION'); cols.append((t, c))
+        t.collision.thickness_outer = 0.012; t.collision.cloth_friction = 25
+    c = o.modifiers.new('cloth', 'CLOTH')
+    c.settings.quality = 6; c.settings.mass = 0.35
+    c.settings.bending_stiffness = stiff; c.settings.tension_stiffness = 25; c.settings.compression_stiffness = 25; c.settings.shear_stiffness = 8
+    c.settings.air_damping = 3
+    c.collision_settings.distance_min = 0.01
+    c.point_cache.frame_start, c.point_cache.frame_end = 1, frames
+    for f in range(1, frames + 1):
+        sc.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get()
+    done = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    o.modifiers.clear(); o.data = done
+    for t, md in cols:
+        t.modifiers.remove(md)
+    sc.frame_set(1)
+    for p in done.polygons:
+        p.use_smooth = True
+    sd = o.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = thick; sd.offset = 1
+    ss = o.modifiers.new('soft', 'SUBSURF'); ss.levels = 1; ss.render_levels = 1
+    if puff:
+        tx = bpy.data.textures.new(name + ' puff', 'CLOUDS'); tx.noise_scale = 0.28
+        dp = o.modifiers.new('puff', 'DISPLACE'); dp.texture = tx; dp.strength = puff; dp.mid_level = 0.5; dp.texture_coords = 'GLOBAL'
+    return o
+
+
 def bed(x0, y0, x1, y1, head, frame_m, duvet_m, throw_m, pillow_ms=None):
-    """Bed in footprint; head = side of the headboard (N, S, W, E)."""
+    """Bed in footprint; head = side of the headboard (N, S, W, E). Bedding is draped cloth."""
     CUR[0] = C_FURN
-    box('bed base', x0, y0, x1, y1, 0.06, 0.32, frame_m, bevel=0.015)
-    box('mattress', x0 + 0.02, y0 + 0.02, x1 - 0.02, y1 - 0.02, 0.32, 0.5, linen, bevel=0.03)
-    # duvet covers the foot 3/4, pillows at the head
+    base = box('bed base', x0, y0, x1, y1, 0.06, 0.30, frame_m, bevel=0.015)
+    mt = box('mattress', x0 + 0.03, y0 + 0.03, x1 - 0.03, y1 - 0.03, 0.30, 0.52, linen, bevel=0.06)
+    fl = box('bed floor', x0 - 0.6, y0 - 0.6, x1 + 0.6, y1 + 0.6, -0.05, 0.0, linen)
+    side, foot, clear = 0.2, 0.2, 0.52      # how far the duvet hangs over, and the bare part at the head
+    tw = 0.62                               # throw depth
     if head in ('N', 'S'):
-        hy = (y0, y0 + 0.5) if head == 'N' else (y1 - 0.5, y1)
-        dv = (y0 + 0.45, y1 + 0.03) if head == 'N' else (y0 - 0.03, y1 - 0.45)
-        box('duvet', x0 - 0.03, dv[0], x1 + 0.03, dv[1], 0.44, 0.57, duvet_m, bevel=0.05)
-        ft = (y1 - 0.55, y1 + 0.04) if head == 'N' else (y0 - 0.04, y0 + 0.55)
-        box('throw', x0 - 0.05, ft[0], x1 + 0.05, ft[1], 0.56, 0.59, throw_m, bevel=0.02)
-        nw = (x1 - x0)
-        for k, fx in enumerate((0.27, 0.73)):
-            px = x0 + nw * fx
-            box('pillow', px - 0.34, hy[0] + 0.05, px + 0.34, hy[1] - 0.05, 0.5, 0.68, (pillow_ms or [linen, linen])[k % 2], bevel=0.07)
+        dv = (x0 - side, y0 + clear, x1 + side, y1 + foot) if head == 'N' else (x0 - side, y0 - foot, x1 + side, y1 - clear)
+        th = (x0 - 0.3, y1 - tw - 0.12, x1 + 0.3, y1 - 0.12) if head == 'N' else (x0 - 0.3, y0 + 0.12, x1 + 0.3, y0 + 0.12 + tw)
     else:
-        hx = (x0, x0 + 0.5) if head == 'W' else (x1 - 0.5, x1)
-        dv = (x0 + 0.45, x1 + 0.03) if head == 'W' else (x0 - 0.03, x1 - 0.45)
-        box('duvet', dv[0], y0 - 0.03, dv[1], y1 + 0.03, 0.44, 0.57, duvet_m, bevel=0.05)
-        ft = (x1 - 0.55, x1 + 0.04) if head == 'W' else (x0 - 0.04, x0 + 0.55)
-        box('throw', ft[0], y0 - 0.05, ft[1], y1 + 0.05, 0.56, 0.59, throw_m, bevel=0.02)
-        nw = (y1 - y0)
-        for k, fy in enumerate((0.27, 0.73)):
-            py = y0 + nw * fy
-            box('pillow', hx[0] + 0.05, py - 0.34, hx[1] - 0.05, py + 0.34, 0.5, 0.68, (pillow_ms or [linen, linen])[k % 2], bevel=0.07)
+        dv = (x0 + clear, y0 - side, x1 + foot, y1 + side) if head == 'W' else (x0 - foot, y0 - side, x1 - clear, y1 + side)
+        th = (x1 - tw - 0.12, y0 - 0.3, x1 - 0.12, y1 + 0.3) if head == 'W' else (x0 + 0.12, y0 - 0.3, x0 + 0.12 + tw, y1 + 0.3)
+    d = drape('duvet', *dv, 0.60, duvet_m, [mt, base, fl], thick=0.05, seed=3, stiff=6, puff=0.03)
+    if throw_m is not None:
+        drape('throw', *th, 0.72, throw_m, [d, mt, base, fl], thick=0.008, seed=7, stiff=1.5, cell=0.028, puff=0.0)
+    bpy.data.objects.remove(fl)
+    ms = pillow_ms or [linen, linen]
+    for k, f in enumerate((0.26, 0.74)):
+        for row in (0, 1):
+            in_, tip = (0.2, 0.5) if row == 0 else (0.42, 0.22)
+            if head in ('N', 'S'):
+                px, py = x0 + (x1 - x0) * f, (y0 + in_ if head == 'N' else y1 - in_)
+                soft_pillow(px, py, 0.55 + 0.03 * row, 0.68, 0.46, 0.2, linen if row == 0 else ms[k % 2], 0, tip if head == 'N' else -tip, seed=k + row * 5)
+            else:
+                px, py = (x0 + in_ if head == 'W' else x1 - in_), y0 + (y1 - y0) * f
+                soft_pillow(px, py, 0.55 + 0.03 * row, 0.68, 0.46, 0.2, linen if row == 0 else ms[k % 2], 90 if head == 'W' else -90, tip, seed=k + row * 5)
 
 
 def table_lamp(x, y, z, base_m, shade_color=(0.95, 0.9, 0.82)):
@@ -1088,6 +1247,35 @@ def sky(sun_elev=24, sun_rot=200, strength=0.5):
     world.node_tree.links.new(s.outputs[0], wn['Background'].inputs[0])
 
 
+def daylight(sun_from=250, sun_elev=26, sun_power=4.0, sky_power=0.6, view_power=1.0):
+    """Sun from a compass bearing (0 = north, 90 = east), sky light, and our Ulaanbaatar hills seen through the windows."""
+    sky(sun_elev, 0, sky_power)
+    wt = sc.world.node_tree
+    wn, wl = wt.nodes, wt.links
+    st = next(n for n in wn if n.type == 'TEX_SKY')
+    st.sun_disc = False
+    bg = wn['Background']
+    co = wn.new('ShaderNodeTexCoord')
+    mp = wn.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(-90))   # the picture's middle is north
+    im = wn.new('ShaderNodeTexEnvironment')
+    im.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'view_ulaanbaatar.jpg'))
+    vb = wn.new('ShaderNodeBackground'); vb.inputs['Strength'].default_value = view_power
+    lp = wn.new('ShaderNodeLightPath')
+    mx = wn.new('ShaderNodeMixShader')
+    wl.new(co.outputs['Generated'], mp.inputs[0]); wl.new(mp.outputs[0], im.inputs[0]); wl.new(im.outputs[0], vb.inputs[0])
+    wl.new(lp.outputs['Is Diffuse Ray'], mx.inputs[0]); wl.new(vb.outputs[0], mx.inputs[1]); wl.new(bg.outputs[0], mx.inputs[2])
+    wl.new(mx.outputs[0], next(n for n in wn if n.type == 'OUTPUT_WORLD').inputs[0])
+    g = bpy.data.objects.get('courtyard')
+    if g:
+        g.visible_camera = g.visible_glossy = g.visible_transmission = False
+    bpy.ops.object.light_add(type='SUN', location=(0, 0, 30))
+    l = bpy.context.object; link(l, C_LIGHT); l.name = 'Sun'
+    l.data.energy = sun_power; l.data.angle = math.radians(1.0); l.data.color = (1.0, 0.93, 0.83)
+    a, e = math.radians(sun_from), math.radians(sun_elev)
+    to = mathutils.Vector((-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), -math.sin(e)))
+    l.rotation_euler = to.to_track_quat('-Z', 'Y').to_euler()
+
+
 # ----------------------------------------------------------------- cameras + render
 def pano_camera(rid, x, y, z=1.4):
     cd = bpy.data.cameras.new(f'Camera 360 {rid}')
@@ -1164,7 +1352,13 @@ print('ALL DONE')
 """
 
 
-def finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.2):
+def finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.2, warmth=6500):
+    if warmth != 6500:
+        try:
+            sc.view_settings.use_white_balance = True
+            sc.view_settings.white_balance_temperature = warmth
+        except Exception:
+            pass
     txt = bpy.data.texts.new('RENDER_ALL_360')
     txt.from_string(RENDER_ALL)
     bt = bpy.data.texts.new('BAKE_FOR_WEB')
