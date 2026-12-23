@@ -8,13 +8,14 @@ PLAN = '/home/claude/apartment3d/src/data/real/plan_1R_typ.json'
 UNIT = 'D'
 CX, CY = 25.4, 13.6
 BOX = (21.0, 9.4, 30.5, 18.2)
+LIGHT = (1.0, 0.91, 0.80)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kit.py')).read())
 random.seed(4)
 
 # ---------------------------------------------------------------- palette: teak, cream, teal, mustard, rust
-walls = plaster('cream paint', (0.78, 0.73, 0.64), (0.82, 0.77, 0.68))
+walls = plaster('cream paint', (0.81, 0.79, 0.75), (0.86, 0.84, 0.80))
 teal_paint = plaster('teal paint', (0.11, 0.28, 0.28), (0.13, 0.31, 0.31))
-honey_floor = planks('honey oak floor', (0.42, 0.27, 0.15), (0.55, 0.37, 0.21), width=0.12, length=0.6, chevron=True)
+honey_floor = planks('honey oak floor', (0.42, 0.305, 0.205), (0.55, 0.42, 0.295), width=0.12, length=0.6, chevron=True)
 teak = wood('teak', (0.32, 0.17, 0.08), (0.46, 0.26, 0.13), 0.4, 16, 'X')
 teak_v = wood('teak vertical', (0.32, 0.17, 0.08), (0.46, 0.26, 0.13), 0.42, 12, 'Z')
 cream = mat('cream lacquer', (0.80, 0.75, 0.64), 0.3)
@@ -30,11 +31,18 @@ linen_c = sheer_mat('cream curtain', (0.85, 0.78, 0.62), 0.85)
 sheer = sheer_mat('sheer white', (0.95, 0.94, 0.92), 0.45)
 opal = emit('opal glass', (1.0, 0.86, 0.7), 4)
 chrome = mat('chrome', (0.9, 0.9, 0.9), 0.08, 1.0)
-frost = glass_thin('shower glass', (0.96, 0.98, 0.97), 0.1)
+clear = glass_thin('shower glass', (0.98, 0.995, 0.988), 0.045)
+door_m = mat('interior door', (0.81, 0.79, 0.75), 0.4)
+towel_m = fabric('towel', (0.82, 0.79, 0.74), scale=120)
+
 
 # ---------------------------------------------------------------- shell
 extra = [dict(x0=21.58, y0=14.12, x1=23.09, y1=14.2)]          # bathroom / kitchen niche wall
 build_shell(walls, honey_floor, extra)
+trim_slabs([(BOX[0], BOX[1], 28.86, 18.05), (28.86, 14.2, 30.42, 17.6)], honey_floor)
+box('wall skin', 23.38, 12.15, 23.62, 12.385, 0, H - 0.004, walls, c=C_ARCH)
+box('behind the entrance door', 23.2, 10.9, 23.36, 12.0, 0, H - 0.004, walls, c=C_ARCH)
+box('wall over the door', 23.36, 10.95, 23.58, 11.95, 2.15, H - 0.004, walls, c=C_ARCH)
 floor_area('bath floor', 21.58, 12.38, 23.95, 14.12, terr)
 floor_area('laundry floor', 23.3, 14.12, 23.95, 14.57, terr)
 floor_area('kitchen floor', 21.58, 14.2, 23.2, 17.62, terr)
@@ -139,15 +147,13 @@ for o in sofa(25.0, 16.6, 27.3, 17.55, 'y-', teal_velvet, teak):
 cushion(25.45, 17.2, 0.45, 0.42, mustard, 180)
 cushion(26.85, 17.2, 0.45, 0.42, rust, 180)
 CUR[0] = C_FURN
-box('coffee table', 25.6, 15.15, 26.75, 15.75, 0.36, 0.4, teak, bevel=0.03)
-tapered_legs(25.6, 15.15, 26.75, 15.75, 0.36, teak, 0.12)
+box('coffee table', 25.7, 15.2, 26.6, 15.7, 0.36, 0.4, teak, bevel=0.03)
+tapered_legs(25.7, 15.2, 26.6, 15.7, 0.36, teak, 0.1)
 CUR[0] = C_DECOR
 book_stack(25.95, 15.45, 0.4, 3)
 vase(26.4, 15.4, 0.4, 0.18, 0.06, ceramic['dark'])
-rug('living rug', 25.0, 14.65, 27.55, 16.95, (0.6, 0.43, 0.18), (0.74, 0.6, 0.38))
-lounge_chair(28.0, 14.75, 135, mustard, 0.8)
-CUR[0] = C_FURN
-cyl('side table', 28.25, 15.55, 0.0, 0.5, 0.18, brass)
+rug('living rug', 25.0, 14.65, 27.55, 16.95, (0.66, 0.60, 0.50), (0.75, 0.70, 0.60))
+lounge_chair(27.85, 14.8, 145, mustard, 0.74)
 # brass arc floor lamp
 CUR[0] = C_DECOR
 cyl('arc lamp base', 28.3, 16.2, 0.0, 0.04, 0.16, mat('marble base', (0.85, 0.84, 0.8), 0.2))
@@ -157,12 +163,12 @@ CUR[0] = C_LIGHT
 bpy.ops.object.light_add(type='SPOT', location=(*P(27.3, 15.9), 1.7))
 l = bpy.context.object; link(l); l.data.energy = 40; l.data.color = WARM; l.data.spot_size = math.radians(100); l.data.shadow_soft_size = 0.05
 painting('sofa art', 'midcentury2', 'S', 25.5, 26.85, 17.62, 1.1, 2.1, frame=teak)
-plant('tall', 28.2, 17.25, 0.0, 60, 1.35)
 curtain_rod(14.35, 17.1, 28.47, 'y')
 curtain('balcony curtain N', 14.35, 14.95, 28.47, linen_c, z1=H - 0.13)
-curtain('balcony sheer', 14.95, 16.5, 28.5, sheer, z1=H - 0.13)
+curtain('balcony sheer N', 14.95, 15.2, 28.5, sheer, z1=H - 0.13, folds_per_m=14)
+curtain('balcony sheer S', 16.3, 16.5, 28.5, sheer, z1=H - 0.13, folds_per_m=14)
 curtain('balcony curtain S', 16.5, 17.1, 28.47, linen_c, z1=H - 0.13)
-downlights([(25.2, 15.0), (27.4, 15.0), (24.8, 13.4)], 35)
+downlights([(25.0, 14.7), (26.5, 14.7), (28.0, 14.7), (25.0, 16.4), (26.5, 16.4), (28.0, 16.4), (24.8, 13.3), (23.7, 15.2), (22.6, 15.4), (22.6, 16.6)], 50)
 
 # ================================================================ BEDROOM: teal wall, teak headboard, mustard throw
 CUR[0] = C_KIT
@@ -180,17 +186,16 @@ for nx in (26.01, 28.19):
     bpy.ops.object.light_add(type='POINT', location=(*P(nx, 10.15), 0.86))
     l = bpy.context.object; link(l); l.data.energy = 12; l.data.color = WARM; l.data.shadow_soft_size = 0.06
 painting('bed art', 'arches_mc', 'N', 26.8, 27.4, 9.93, 1.3, 2.1, frame=teak)
-fronts('wardrobe', 26.3, 12.84, 28.52, 13.44, 0, 2.4, 'x', teak, width=0.55, face='y-', carcass=teak)
+fronts('wardrobe', 26.3, 12.84, 28.52, 13.44, 0, 2.4, 'x', teak_v, width=0.55, face='y-', carcass=teak)
 for k in range(4):
     xx = 26.3 + 2.22 * (k + 0.5) / 4
     box('wardrobe pull', xx - 0.005, 12.81, xx + 0.005, 12.84, 0.9, 1.3, brass)
 box('wardrobe top', 26.3, 12.84, 28.52, 13.44, 2.4, H, ceiling_m, c=C_CEIL)
-lounge_chair(28.05, 12.35, -135, teal_velvet, 0.72)
 rug('bedroom rug', 25.85, 10.9, 28.35, 12.6, (0.8, 0.76, 0.68), (0.86, 0.82, 0.75))
 curtain_rod(10.4, 12.85, 28.47, 'y')
 curtain('bedroom curtain N', 10.4, 10.95, 28.47, linen_c, z1=H - 0.13)
-curtain('bedroom curtain S', 12.3, 12.85, 28.47, linen_c, z1=H - 0.13)
-downlights([(26.0, 11.2), (28.1, 11.2)], 30)
+curtain('bedroom curtain S', 12.35, 12.8, 28.47, linen_c, z1=H - 0.13)
+downlights([(26.0, 11.0), (28.1, 11.0), (26.2, 12.4), (27.9, 12.4), (27.1, 11.6)], 62)
 
 # ================================================================ BATHROOM: terrazzo floor, white tiles, teal tub front, teak vanity, brass
 CUR[0] = C_KIT
@@ -199,7 +204,7 @@ CUR[0] = C_APPL
 box('bathtub', 21.6, 12.4, 22.33, 14.1, 0.0, 0.56, porcelain, bevel=0.02)
 box('tub front tiles', 22.33, 12.4, 22.342, 14.1, 0.0, 0.55, teal_tile)
 box('tub inside', 21.68, 12.48, 22.25, 14.02, 0.42, 0.561, mat('tub inside', (0.78, 0.78, 0.76), 0.15))
-shower_screen(22.31, 12.4, 22.32, 13.2, frost, brass, 2.0)
+shower_screen(22.31, 12.4, 22.33, 13.2, clear, brass, 2.0, handle=False)
 rain_shower(21.95, 12.85, 21.59, 12.85, brass)
 tube('tub spout', [(21.59, 13.3, 0.75), (21.72, 13.3, 0.75), (21.72, 13.3, 0.7)], 0.012, brass)
 CUR[0] = C_KIT
@@ -218,17 +223,19 @@ box('washing machine', 23.33, 13.95, 23.93, 14.55, 0.0, 0.85, porcelain, bevel=0
 round_mirror(23.63, 13.945, 0.42, 0.17, 'N', m=black_glass, frame=steel)
 box('washer panel', 23.35, 13.944, 23.91, 13.95, 0.72, 0.82, mat('washer panel', (0.7, 0.7, 0.7), 0.3))
 CUR[0] = C_DECOR
-box('towel', 22.2, 12.6, 22.36, 13.0, 0.35, 0.58, fabric('towel mustard', (0.62, 0.44, 0.12)), bevel=0.02)
-plant('small', 22.7, 12.6, 0.83, 0, 0.7)
-downlights([(23.2, 13.4), (21.95, 13.6)], 45)
+towel_radiator(23.75, 13.42, 23.95, 13.85, 'x-', brass, fabric('towel mustard', (0.62, 0.46, 0.18), scale=120))
+toiletries(22.72, 12.66, 0.83)
+downlights([(22.8, 13.2), (23.5, 13.1), (22.75, 13.85)], 100)
+downlights([(21.95, 13.6)], 90)
+interior_door(12.59, 13.31, 23.94, 24.23, 'y', door_m)
 
 # ================================================================ HALL: teak wardrobe, console + round mirror, runner
 CUR[0] = C_KIT
-fronts('hall wardrobe', 24.8, 9.9, 25.38, 11.95, 0, 2.4, 'y', teak, width=0.5, face='x-', carcass=teak)
+fronts('hall wardrobe', 24.8, 9.9, 25.38, 11.95, 0, 2.4, 'y', teak_v, width=0.5, face='x-', carcass=teak)
 for yy in (10.4, 11.4):
     box('wardrobe pull', 24.77, yy, 24.8, yy + 0.01, 0.9, 1.3, brass)
 box('hall wardrobe top', 24.8, 9.9, 25.38, 11.95, 2.4, H, ceiling_m, c=C_CEIL)
-box('entrance door', 23.46, 11.02, 23.5, 11.87, 0.0, 2.15, teak, bevel=0.004)
+box('entrance door', 23.46, 11.02, 23.5, 11.87, 0.0, 2.15, teak_v, bevel=0.004)
 box('door handle', 23.5, 11.7, 23.53, 11.82, 1.0, 1.02, brass)
 CUR[0] = C_FURN
 box('console', 23.6, 10.0, 23.95, 10.9, 0.76, 0.8, teak, bevel=0.004)
@@ -238,7 +245,7 @@ CUR[0] = C_DECOR
 vase(23.78, 10.2, 0.8, 0.2, 0.06, ceramic['terracotta'])
 cyl('key bowl', 23.78, 10.65, 0.8, 0.04, 0.09, ceramic['dark'])
 rug('hall runner', 23.75, 10.1, 24.65, 12.55, (0.55, 0.3, 0.15), (0.65, 0.42, 0.22))
-downlights([(24.3, 10.6), (24.6, 12.3)], 35)
+downlights([(24.25, 10.4), (24.25, 11.5), (24.7, 12.4)], 80)
 
 # ================================================================ BALCONY
 CUR[0] = C_FURN
@@ -249,11 +256,11 @@ plant('trailing', 29.6, 17.1, 0.0, 0, 1.2)
 plant('tall', 29.5, 14.7, 0.0, 200, 1.1)
 
 # ================================================================ light, cameras, finish
-sky(26, 200, 0.5)
+daylight(sun_from=118, sun_elev=26, sun_power=3.0, sky_power=0.6, view='view_east.jpg')      # morning sun on the balcony side
 portals()
 PANOS = {'living': (26.9, 14.6), 'kitchen': (22.85, 15.55), 'bedroom': (26.95, 12.45), 'bath': (23.35, 13.3), 'hall': (24.3, 11.0)}
 for rid, (x, y) in PANOS.items():
     pano_camera(rid, x, y)
 plan_camera((21.15, 9.5, 30.35, 18.1))
 photo = photo_camera(28.1, 16.3, 23.4, 14.6, 1.25, 17)
-finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.3)
+finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.05, warmth=6700)

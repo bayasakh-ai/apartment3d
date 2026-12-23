@@ -11,10 +11,10 @@ TOURS = {
     'render-e': {
         'plan': (21.15, 1.05, 30.55, 10.45),
         'rooms': {  # id: (Mongolian, English, camera x, y, look-at x, y)
-            'living': ('Зочны өрөө', 'Living room', 27.4, 8.6, 24.5, 7.6),
-            'kitchen': ('Гал тогоо, хоолны хэсэг', 'Kitchen & dining', 22.95, 4.85, 24.1, 3.8),
-            'bedroom': ('Унтлагын өрөө', 'Bedroom', 26.35, 3.05, 27.05, 4.5),
-            'bath': ('Ариун цэврийн өрөө', 'Bathroom', 23.0, 7.35, 23.97, 6.9),
+            'living': ('Зочны өрөө', 'Living room', 26.95, 8.45, 26.5, 6.2),
+            'kitchen': ('Гал тогоо, хоолны хэсэг', 'Kitchen & dining', 22.95, 4.7, 24.1, 3.8),
+            'bedroom': ('Унтлагын өрөө', 'Bedroom', 25.95, 2.98, 27.1, 4.9),
+            'bath': ('Ариун цэврийн өрөө', 'Bathroom', 22.95, 7.2, 23.97, 6.9),
             'hall': ('Үүдний өрөө', 'Entrance hall', 22.95, 8.9, 26.0, 8.8),
         },
         # (room a, room b, point seen from a, point seen from b); None = the other camera (open plan)
@@ -78,7 +78,7 @@ TOURS = {
         'rooms': {
             'living': ('Зочны өрөө', 'Living room', 18.35, 4.7, 16.9, 3.9),
             'kitchen': ('Гал тогоо, хоолны хэсэг', 'Kitchen & dining', 20.2, 5.15, 21.34, 5.6),
-            'bedroom': ('Унтлагын өрөө, хувцасны хэсэг', 'Bedroom & dressing area', 16.2, 4.1, 14.9, 4.3),
+            'bedroom': ('Унтлагын өрөө, хувцасны хэсэг', 'Bedroom & dressing area', 16.15, 3.55, 14.9, 4.3),
             'bath2': ('Ариун цэврийн өрөө 2', 'Ensuite bathroom', 15.25, 8.2, 15.55, 9.6),
             'bath1': ('Ариун цэврийн өрөө', 'Bathroom', 18.2, 8.35, 17.75, 9.6),
             'hall': ('Үүдний өрөө', 'Entrance hall', 20.45, 8.75, 21.34, 8.6),

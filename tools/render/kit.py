@@ -301,7 +301,13 @@ def glass_thin(name='glass', tint=(1, 1, 1), refl=0.08):
     mx = n.new('ShaderNodeMixShader')
     sc_ = n.new('ShaderNodeMath'); sc_.operation = 'MAXIMUM'; sc_.inputs[1].default_value = refl
     m.node_tree.links.new(fr.outputs['Fresnel'], sc_.inputs[0])
-    m.node_tree.links.new(sc_.outputs[0], mx.inputs[0])
+    # reflect on the outer face only: light bouncing between the two faces of a pane turned it black from the side
+    geo = n.new('ShaderNodeNewGeometry'); fr1 = n.new('ShaderNodeMath'); fr1.operation = 'SUBTRACT'; fr1.inputs[0].default_value = 1.0
+    out_ = n.new('ShaderNodeMath'); out_.operation = 'MULTIPLY'
+    cap = n.new('ShaderNodeMath'); cap.operation = 'MINIMUM'; cap.inputs[1].default_value = 0.55
+    m.node_tree.links.new(geo.outputs['Backfacing'], fr1.inputs[1]); m.node_tree.links.new(sc_.outputs[0], cap.inputs[0])
+    m.node_tree.links.new(cap.outputs[0], out_.inputs[0]); m.node_tree.links.new(fr1.outputs[0], out_.inputs[1])
+    m.node_tree.links.new(out_.outputs[0], mx.inputs[0])
     m.node_tree.links.new(t.outputs[0], mx.inputs[1]); m.node_tree.links.new(g.outputs[0], mx.inputs[2])
     m.node_tree.links.new(mx.outputs[0], n['Material Output'].inputs[0])
     return m
@@ -1266,7 +1272,7 @@ def sky(sun_elev=24, sun_rot=200, strength=0.5):
     world.node_tree.links.new(s.outputs[0], wn['Background'].inputs[0])
 
 
-def daylight(sun_from=250, sun_elev=26, sun_power=4.0, sky_power=0.6, view_power=1.0):
+def daylight(sun_from=250, sun_elev=26, sun_power=4.0, sky_power=0.6, view_power=1.0, view='view_ulaanbaatar.jpg'):
     """Sun from a compass bearing (0 = north, 90 = east), sky light, and our Ulaanbaatar hills seen through the windows."""
     sky(sun_elev, 0, sky_power)
     wt = sc.world.node_tree
@@ -1277,7 +1283,7 @@ def daylight(sun_from=250, sun_elev=26, sun_power=4.0, sky_power=0.6, view_power
     co = wn.new('ShaderNodeTexCoord')
     mp = wn.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(-90))   # the picture's middle is north
     im = wn.new('ShaderNodeTexEnvironment')
-    im.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'view_ulaanbaatar.jpg'))
+    im.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), view))
     vb = wn.new('ShaderNodeBackground'); vb.inputs['Strength'].default_value = view_power
     lp = wn.new('ShaderNodeLightPath')
     mx = wn.new('ShaderNodeMixShader')
@@ -1337,39 +1343,60 @@ def plan_camera(bounds):
 
 
 RENDER_ALL = """# Bayasakh3D: render the whole 360 tour of this apartment.
-# Press Run Script (or paste into the Python Console:  exec(bpy.data.texts['RENDER_ALL_360'].as_string())  ).
-# Every room renders one after another into the folder 'tour' next to this .blend file.
+# Press Run Script. Every room renders one after another into the folder 'tour_FLAT' next to this .blend file.
 # Blender looks frozen while it works; the console prints a line after each room and ALL DONE at the end.
-import bpy, time
+# If it stops half way, just run it again: pictures that are finished are skipped.
+import bpy, os, time
 ONLY = []          # e.g. ['bedroom1'] to render just that room again
-SIZE = 4096        # 360 image width (height is half)
-SAMPLES = 128
+SIZE = 6144        # 360 image width (height is half); use 4096 if the graphics card runs out of memory
+SAMPLES = 256
 sc = bpy.context.scene
-sc.cycles.device = 'GPU'
+pr = bpy.context.preferences.addons['cycles'].preferences
+for kind in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+    try:
+        pr.compute_device_type = kind
+        pr.get_devices()
+        found = [d for d in pr.devices if d.type == kind]
+        if found:
+            for d in pr.devices:
+                d.use = d.type == kind
+            sc.cycles.device = 'GPU'
+            print('Graphics card:', ', '.join(d.name for d in found))
+            break
+    except Exception:
+        pass
+else:
+    sc.cycles.device = 'CPU'
+    print('No graphics card found, using the processor: this will be slow')
 sc.cycles.samples = SAMPLES
-sc.cycles.adaptive_threshold = 0.05
+sc.cycles.use_adaptive_sampling = True
+sc.cycles.adaptive_threshold = 0.02
 sc.render.image_settings.file_format = 'JPEG'
-sc.render.image_settings.quality = 90
+sc.render.image_settings.quality = 92
 ceil = bpy.data.collections['Ceiling (hidden in the plan view)']
+folder = bpy.path.abspath('//tour_FLAT/')
 jobs = [o.name[len('Camera 360 '):] for o in bpy.data.objects if o.name.startswith('Camera 360 ')] + ['plan']
 for rid in jobs:
-    if ONLY and rid not in ONLY:
+    out = os.path.join(folder, rid + '.jpg')
+    if (ONLY and rid not in ONLY) or (not ONLY and os.path.exists(out)):
         continue
     t = time.time()
     if rid == 'plan':
         sc.camera = bpy.data.objects['Camera plan']
-        sc.render.resolution_x = 2048
-        sc.render.resolution_y = int(2048 * sc.camera.get('aspect', 1.0))
+        sc.render.resolution_x = 3072
+        sc.render.resolution_y = int(3072 * sc.camera.get('aspect', 1.0))
         ceil.hide_render = True
     else:
         sc.camera = bpy.data.objects['Camera 360 ' + rid]
         sc.render.resolution_x, sc.render.resolution_y = SIZE, SIZE // 2
         ceil.hide_render = False
-    sc.render.filepath = '//tour/' + rid + '.jpg'
+    sc.render.resolution_percentage = 100
+    sc.render.filepath = os.path.join(folder, 'part_' + rid + '.jpg')
     bpy.ops.render.render(write_still=True)
-    print(rid, 'done in', round(time.time() - t), 's')
+    os.replace(sc.render.filepath, out)
+    print('FLAT', rid, 'done in', round(time.time() - t), 's', flush=True)
 ceil.hide_render = False
-print('ALL DONE')
+print('ALL DONE: apartment FLAT')
 """
 
 
@@ -1403,10 +1430,10 @@ def finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.2, warmth=6500):
             sc.view_settings.white_balance_temperature = warmth
         except Exception:
             pass
-    if bpy.data.images.get('view_ulaanbaatar.jpg'):
+    if any(i.name.startswith('view_') for i in bpy.data.images):
         plan_paper()
     txt = bpy.data.texts.new('RENDER_ALL_360')
-    txt.from_string(RENDER_ALL)
+    txt.from_string(RENDER_ALL.replace('FLAT', UNIT))
     bt = bpy.data.texts.new('BAKE_FOR_WEB')
     bt.from_string(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bake_glb.py')).read())
     sc.render.engine = 'CYCLES'

@@ -8,11 +8,12 @@ PLAN = '/home/claude/apartment3d/src/data/real/plan_1R_typ.json'
 UNIT = 'C'
 CX, CY = 16.5, 22.4
 BOX = (13.6, 17.4, 19.4, 27.4)
+LIGHT = (1.0, 0.91, 0.80)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kit.py')).read())
 random.seed(3)
 
 # ---------------------------------------------------------------- palette: warm white, pale oak, oatmeal, sage, dusty blue
-walls = plaster('warm white paint', (0.80, 0.78, 0.74), (0.84, 0.82, 0.78))
+walls = plaster('warm white paint', (0.81, 0.80, 0.775), (0.86, 0.85, 0.825))
 pale_oak_floor = planks('pale oak floor', (0.56, 0.44, 0.32), (0.68, 0.56, 0.43), width=0.18, length=2.0)
 oak = wood('pale oak', (0.56, 0.42, 0.28), (0.68, 0.54, 0.38), 0.45, 14, 'X')
 oak_v = wood('pale oak slat', (0.56, 0.42, 0.28), (0.68, 0.54, 0.38), 0.5, 10, 'Z')
@@ -31,10 +32,17 @@ linen_curtain = sheer_mat('linen curtain', (0.88, 0.85, 0.78), 0.8)
 sheer = sheer_mat('sheer white', (0.95, 0.94, 0.92), 0.45)
 duvet = fabric('duvet oat', (0.80, 0.76, 0.69))
 steel_tap = steel
-frost = glass_thin('shower glass', (0.96, 0.98, 0.97), 0.1)
+clear = glass_thin('shower glass', (0.98, 0.995, 0.988), 0.045)
+door_m = mat('interior door', (0.82, 0.81, 0.785), 0.4)
+towel_m = fabric('towel', (0.82, 0.79, 0.74), scale=120)
+
 
 # ---------------------------------------------------------------- shell
-build_shell(walls, pale_oak_floor)
+build_shell(walls, pale_oak_floor, [dict(x0=14.09, y0=19.91, x1=15.84, y1=20.02)])      # the bathroom's south wall
+trim_slabs([(BOX[0], BOX[1], BOX[2], 25.73), (13.95, 25.73, 18.8, 27.3)], pale_oak_floor)
+box('wall skin', 15.55, 17.6, 15.75, 17.885, 0, H - 0.004, walls, c=C_ARCH)
+box('behind the entrance door', 17.3, 17.6, 18.9, 17.74, 0, H - 0.004, walls, c=C_ARCH)
+box('wall over the door', 17.45, 17.74, 18.5, 17.86, 2.15, H - 0.004, walls, c=C_ARCH)
 floor_area('bath floor', 14.09, 17.89, 16.73, 19.91, bath_floor)
 
 # ================================================================ KITCHEN (west wall, north end)
@@ -133,25 +141,21 @@ painting('gallery arches', 'arches_blue', 'W', 22.95, 23.36, GW, 1.47, 2.0, fram
 painting('gallery strokes', 'strokes', 'W', 22.95, 23.36, GW, 1.03, 1.34, frame=oak)
 # coffee table, rug, pouf, floor lamp, plants
 CUR[0] = C_FURN
-cyl('coffee table', 15.6, 24.05, 0.36, 0.04, 0.36, oak, verts=64)
+cyl('coffee table', 15.6, 24.05, 0.36, 0.035, 0.3, oak, verts=64)
 for k in range(3):
     a = 2 * math.pi * k / 3
-    box('coffee table leg', 15.6 + 0.24 * math.cos(a) - 0.02, 24.05 + 0.24 * math.sin(a) - 0.02, 15.6 + 0.24 * math.cos(a) + 0.02, 24.05 + 0.24 * math.sin(a) + 0.02, 0, 0.36, oak)
-cyl('pouf', 16.2, 24.75, 0.0, 0.38, 0.24, sheep)
+    box('coffee table leg', 15.6 + 0.19 * math.cos(a) - 0.02, 24.05 + 0.19 * math.sin(a) - 0.02, 15.6 + 0.19 * math.cos(a) + 0.02, 24.05 + 0.19 * math.sin(a) + 0.02, 0, 0.36, oak)
 CUR[0] = C_DECOR
-book_stack(15.5, 24.0, 0.4, 3)
-cyl('mug', 15.75, 24.2, 0.4, 0.09, 0.04, ceramic['sand'])
-cyl('candle jar', 15.7, 23.85, 0.4, 0.08, 0.04, glass_thin('candle glass', (0.95, 0.92, 0.85), 0.15))
+book_stack(15.52, 24.02, 0.395, 2)
+cyl('mug', 15.72, 24.18, 0.395, 0.09, 0.04, ceramic['sand'])
 rug('wool rug', 15.0, 23.1, 16.55, 25.15, (0.78, 0.75, 0.69), (0.86, 0.84, 0.79))
-paper_floor_lamp(14.35, 25.22, 1.55)
-plant('tall', 15.35, 25.2, 0.0, 30, 1.3)
-plant('small', 14.4, 22.85, 0.0, 0, 1.4)
 # curtains at the balcony window
 curtain_rod(15.4, 17.75, 25.33, 'x')
 curtain('curtain W', 15.4, 15.95, 25.33, linen_curtain, axis='x', z1=H - 0.13)
-curtain('sheer', 15.95, 17.2, 25.36, sheer, axis='x', z1=H - 0.13)
+curtain('sheer', 15.95, 16.15, 25.36, sheer, axis='x', z1=H - 0.13, folds_per_m=14)
+curtain('sheer E', 17.0, 17.2, 25.36, sheer, axis='x', z1=H - 0.13, folds_per_m=14)
 curtain('curtain E', 17.2, 17.75, 25.33, linen_curtain, axis='x', z1=H - 0.13)
-downlights([(15.7, 23.2), (17.7, 22.0)], 30)
+downlights([(15.0, 21.0), (15.0, 22.2), (16.3, 20.9), (17.9, 20.9), (17.6, 22.2), (15.0, 23.4), (15.0, 24.7), (16.4, 23.3), (16.4, 24.8), (17.8, 24.1)], 50)
 
 # ================================================================ HALL: wardrobe, bench, mirror
 CUR[0] = C_KIT
@@ -171,7 +175,7 @@ for k in range(3):
 box('hanging coat', 18.72, 18.43, 18.8, 18.7, 0.9, 1.6, fabric('coat camel', (0.55, 0.42, 0.28)), bevel=0.03)
 rug('hall rug', 17.6, 18.0, 18.4, 19.7, (0.7, 0.68, 0.64), (0.8, 0.78, 0.74))
 round_mirror(17.47, 19.0, 1.55, 0.3, 'W', frame=oak)
-downlights([(17.95, 18.9)], 35)
+downlights([(17.95, 18.4), (17.95, 19.4)], 48)
 
 # ================================================================ BATHROOM: white tiles, sage shower wall, oak vanity in the alcove
 CUR[0] = C_KIT
@@ -179,10 +183,11 @@ cladding('bath tiles', 14.09, 18.13, 16.73, 19.91, white_tile, z1=2.2, gaps=[('S
 box('shower back', 14.1, 18.13, 14.112, 19.91, 0.0, 2.2, sage_tile)
 box('shower side', 14.09, 18.14, 15.05, 18.152, 0.0, 2.2, sage_tile)
 box('shower floor', 14.1, 18.15, 15.05, 19.9, 0.0, 0.01, bath_floor)
-shower_screen(15.05, 18.14, 15.06, 19.25, frost, steel, 2.0)
+shower_screen(15.04, 18.14, 15.06, 19.25, clear, steel, 2.0, open_end='high')
 rain_shower(14.55, 19.0, 14.1, 19.0, steel)
-box('shower niche', 14.1, 18.6, 14.135, 19.1, 1.05, 1.4, mat('niche shadow', (0.3, 0.36, 0.3), 0.3))
-box('niche shelf', 14.11, 18.6, 14.2, 19.1, 1.05, 1.07, oak)
+box('shower shelf', 14.115, 18.55, 14.22, 18.83, 1.05, 1.065, oak)
+cyl('shampoo', 14.17, 18.62, 1.065, 0.19, 0.028, mat('shampoo white', (0.84, 0.83, 0.8), 0.3))
+cyl('body wash', 14.17, 18.72, 1.065, 0.16, 0.028, mat('body wash blue', (0.35, 0.45, 0.52), 0.3))
 # vanity in the north alcove
 box('vanity', 15.66, 17.9, 16.71, 18.38, 0.45, 0.75, oak, bevel=0.004)
 box('vanity top', 15.65, 17.9, 16.72, 18.4, 0.75, 0.78, mat('white solid surface', (0.88, 0.87, 0.85), 0.3), bevel=0.004)
@@ -192,11 +197,12 @@ box('alcove tiles back', 15.63, 17.89, 16.73, 17.9, 0.78, 2.2, white_tile)
 box('mirror', 15.75, 17.9, 16.61, 17.912, 1.0, 1.9, mirror_m)
 box('mirror light', 15.85, 17.9, 16.51, 17.96, 1.92, 1.95, led)
 toilet(16.72, 19.0, 180, flush_m=steel)
-towel_rail(16.71, 18.3, 18.6, 16.7, steel)
+towel_radiator(16.55, 18.42, 16.725, 18.78, 'x-', steel, fabric('towel sage', (0.5, 0.57, 0.48), scale=120))
 CUR[0] = C_DECOR
-box('towel', 16.62, 18.32, 16.69, 18.58, 0.9, 1.4, fabric('towel sage', (0.5, 0.57, 0.48)), bevel=0.02)
-plant('small', 15.85, 18.2, 0.78, 0, 0.7)
-downlights([(15.7, 19.3), (14.55, 19.0)], 45)
+toiletries(15.85, 18.22, 0.78)
+downlights([(15.7, 18.7), (15.9, 19.4), (16.3, 18.35)], 100)
+downlights([(14.75, 18.5)], 90)
+interior_door(15.84, 16.56, 19.90, 20.03, 'x', door_m)
 
 # ================================================================ BALCONY: bistro set and plants
 CUR[0] = C_FURN
@@ -207,11 +213,11 @@ plant('trailing', 15.4, 26.6, 0.0, 0, 1.2)
 plant('tall', 18.3, 26.6, 0.0, 200, 1.1)
 
 # ================================================================ light, cameras, finish
-sky(26, 200, 0.5)
+daylight(sun_from=205, sun_elev=27, sun_power=3.0, sky_power=0.6)      # south window
 portals()
 PANOS = {'living': (15.9, 23.3), 'kitchen': (16.85, 21.4), 'bath': (15.75, 19.3), 'hall': (17.95, 19.35)}
 for rid, (x, y) in PANOS.items():
     pano_camera(rid, x, y)
 plan_camera((13.75, 17.55, 19.3, 27.25))
 photo = photo_camera(17.6, 21.3, 14.6, 24.3, 1.25, 17)
-finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.3)
+finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.05, warmth=6700)

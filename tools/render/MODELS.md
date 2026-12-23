@@ -11,8 +11,8 @@ we use it under. Rules:
 
 | Model | Used in | Source | Link | Licence | Credit needed | Added |
 |---|---|---|---|---|---|---|
-| Sofa 01 | type E living room | Poly Haven | https://polyhaven.com/a/Sofa_01 | CC0 | No | 2026-12-20 |
-| Arm Chair 01 | type E living room | Poly Haven | https://polyhaven.com/a/ArmChair_01 | CC0 | No | 2026-12-20 |
+| Sofa 01 | type E living room (old version, no longer used) | Poly Haven | https://polyhaven.com/a/Sofa_01 | CC0 | No | 2026-12-20 |
+| Arm Chair 01 | type E living room (old version, no longer used) | Poly Haven | https://polyhaven.com/a/ArmChair_01 | CC0 | No | 2026-12-20 |
 | Coffee Table Round 01 | type E living room | Poly Haven | https://polyhaven.com/a/coffee_table_round_01 | CC0 | No | 2026-12-20 |
 | Modern Ceiling Lamp 01 | type E living room | Poly Haven | https://polyhaven.com/a/modern_ceiling_lamp_01 | CC0 | No | 2026-12-20 |
 | Modern Wooden Cabinet | type E living room | Poly Haven | https://polyhaven.com/a/modern_wooden_cabinet | CC0 | No | 2026-12-20 |
