@@ -35,6 +35,13 @@ export function wallsGeometry(plan: Plan, height: number, fullHeight: number, to
     parts.push(box(w, 0, Math.min(SILL, height), toWorld))
     if (height > WINDOW_HEAD) parts.push(box(w, WINDOW_HEAD, height, toWorld))
   }
+  // the wall above each entrance door
+  if (height > 2.1) for (const d of plan.doors ?? []) parts.push(box(d, 2.1, height, toWorld))
+  if (height > 2.1)
+    for (const l of plan.core?.lifts ?? []) {
+      const e = plan.core!.lobby !== 'w'
+      parts.push(box({ x0: e ? l.shaft.x1 : l.shaft.x0 - 0.23, x1: e ? l.shaft.x1 + 0.23 : l.shaft.x0, y0: l.door[0], y1: l.door[1] }, 2.1, height, toWorld))
+    }
   for (const s of plan.solids) parts.push(box(s, 0, height >= fullHeight ? fullHeight : height, toWorld))
   return merge(parts)
 }
@@ -90,6 +97,40 @@ export function worldUV<T extends BufferGeometry>(g: T): T {
     }
   }
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+  return g
+}
+
+/**
+ * Boxes for the outside of the towers, without the faces nobody can see (`skip`: back, ends, top, bottom).
+ * Twenty floors times four buildings repeat them, so this halves the work for the phone.
+ */
+export function shellGeometry(boxes: (Box3 & { skip?: string })[], toWorld: ToWorld) {
+  const pos: number[] = []
+  const nor: number[] = []
+  const idx: number[] = []
+  const face = (n: [number, number, number], ...p: [number, number, number][]) => {
+    const k = pos.length / 3
+    for (const q of p) pos.push(...q), nor.push(...n)
+    idx.push(k, k + 1, k + 2, k, k + 2, k + 3)
+  }
+  for (const b of boxes) {
+    if (b.x1 - b.x0 < 1e-3 || b.y1 - b.y0 < 1e-3 || b.z1 - b.z0 < 1e-3) continue
+    const [ax, az] = toWorld(b.x0, b.y0)
+    const [bx, bz] = toWorld(b.x1, b.y1)
+    const [x0, x1, z0, z1] = [Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz)]
+    const [y0, y1] = [b.z0, b.z1]
+    const s = b.skip ?? ''
+    if (!s.includes('w')) face([-1, 0, 0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0])
+    if (!s.includes('e')) face([1, 0, 0], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1])
+    if (!s.includes('n')) face([0, 0, -1], [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0])
+    if (!s.includes('s')) face([0, 0, 1], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1])
+    if (!s.includes('t')) face([0, 1, 0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0])
+    if (!s.includes('b')) face([0, -1, 0], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1])
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new Float32BufferAttribute(nor, 3))
+  g.setIndex(idx)
   return g
 }
 

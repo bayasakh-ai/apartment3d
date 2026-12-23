@@ -132,12 +132,18 @@ export function SceneLabels() {
           if (!p) continue
           const v = project(p[0], p[1], p[2])
           const visible = !v.behind && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2
-          el.style.display = visible ? '' : 'none'
+          const show = visible ? '' : 'none'
+          if (el.style.display !== show) el.style.display = show
           if (visible) {
             const x = ((v.x + 1) / 2) * bridge.width
             const y = ((1 - v.y) / 2) * bridge.height
-            el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
-            el.style.zIndex = String(Math.round((1 - v.z) * 1000))
+            // touch the page only when a label really moved
+            const to = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`
+            if (el.dataset.at !== to) {
+              el.dataset.at = to
+              el.style.transform = to
+              el.style.zIndex = String(Math.round((1 - v.z) * 1000))
+            }
           }
         }
       }

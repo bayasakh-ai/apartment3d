@@ -22,6 +22,15 @@ export function mirrorPlan(p: Plan, width: number): Plan {
     rooms: p.rooms.map((r) => ({ ...r, rects: r.rects.map(m), cx: width - r.cx })),
     units: p.units,
     furniture: p.furniture.map(m),
+    doors: p.doors?.map(m),
+    core: p.core && {
+      ...p.core,
+      stairs: m(p.core.stairs),
+      door: m(p.core.door),
+      spine: [width - p.core.spine[1], width - p.core.spine[0]],
+      lifts: p.core.lifts.map((l) => ({ ...l, shaft: m(l.shaft) })),
+      lobby: 'w',
+    },
   }
 }
 /** Turn a plan half a turn (building 3 is building 1's plan turned around). */
@@ -35,6 +44,17 @@ export function rotatePlan180(p: Plan, width: number, height: number): Plan {
     rooms: p.rooms.map((r) => ({ ...r, rects: r.rects.map(m), cx: width - r.cx, cy: height - r.cy })),
     units: p.units,
     furniture: p.furniture.map((f) => ({ ...m(f), face: f.face && face[f.face] })),
+    doors: p.doors?.map(m),
+    core: p.core && {
+      ...p.core,
+      stairs: m(p.core.stairs),
+      door: m(p.core.door),
+      spine: [width - p.core.spine[1], width - p.core.spine[0]],
+      treads: [height - p.core.treads[1], height - p.core.treads[0]],
+      landing: p.core.landing === 'n' ? 's' : 'n',
+      lifts: p.core.lifts.map((l) => ({ shaft: m(l.shaft), door: [height - l.door[1], height - l.door[0]] as [number, number] })),
+      lobby: 'w',
+    },
   }
 }
 const heightOf = (...ps: Plan[]) => Math.max(...ps.flatMap((p) => [...p.walls, ...p.windows].map((r) => r.y1)))

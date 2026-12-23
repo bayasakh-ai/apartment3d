@@ -8,6 +8,7 @@ import { sunState } from './sun'
 import { mainRect } from '../plan/furnish'
 import { floorMaterial, tileMaterial, wallMaterial, wallTintMaterial } from './finishes'
 import { furnitureGeometry } from './furnitureModels'
+import { Core } from './Core'
 import { geoOf, interiorOf, roomFloorGeometry } from './geoms'
 import { renderedPlanFor, type RenderedPlan } from './renderedPlan'
 import { ApartmentModel } from './ApartmentModel'
@@ -27,9 +28,9 @@ const furnitureMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0
 const wallMat = new MeshStandardMaterial({ color: '#f2efe9', roughness: 0.9 })
 const glassMat = new MeshStandardMaterial({ color: '#a9d0e6', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.25, depthWrite: false })
 const slabMat = new MeshStandardMaterial({ color: '#cfc9bf', roughness: 0.9 })
-const ceilingMat = new MeshStandardMaterial({ color: '#f7f5f1', roughness: 0.95 })
+// lit by itself: from below, the green of the ground would colour it
+const ceilingMat = new MeshStandardMaterial({ color: '#8d8b87', roughness: 0.95, emissive: '#d9d6d0', emissiveIntensity: 0.75 })
 const frameMat = new MeshStandardMaterial({ color: '#2b3035', metalness: 0.6, roughness: 0.35 })
-const balconyMat = new MeshStandardMaterial({ color: '#d8d3ca', roughness: 0.8 })
 const railGlassMat = new MeshStandardMaterial({ color: '#cfe6f2', roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false })
 
 const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 6 // ignore clicks that were really drags
@@ -57,7 +58,8 @@ function RoomFloor({ b, room, units, pi }: { b: BuildingData; room: PlanRoom; un
   }
   // the opened apartment shows its real finishes: chosen floor in dry rooms, tiles in bathrooms
   const finished = focus && selected && room.kind !== 'balcony' && room.kind !== 'corridor'
-  const finishMat = finished ? (room.kind === 'bath' ? tileMaterial() : floorMaterial(floorStyle)) : null
+  // the shared hall and corridors are tiled
+  const finishMat = room.kind === 'corridor' ? tileMaterial() : finished ? (room.kind === 'bath' ? tileMaterial() : floorMaterial(floorStyle)) : null
 
   // one plain material per room, recoloured in place (never swapped in and out as a child)
   const plainMat = useMemo(() => new MeshStandardMaterial({ roughness: 0.85 }), [])
@@ -164,20 +166,19 @@ export function FloorInterior() {
   const selected = units.find((u) => u.id === unitId)
   const rp = view === 'unit' ? renderedPlanFor(b, selected) : null
   const full = (view === 'unit' && !rp) || view === 'room'
-  const balconies = useStore.getState().balconies && units.length > 0 && !rp
+  const balconies = useStore.getState().balconies && units.length > 0 && full
   // walls take the chosen finish when an apartment is open (neighbours' walls get it too: shared walls)
   const walls = view === 'room' ? wallMaterial(wallStyle) : full ? wallTintMaterial(wallStyle) : wallMat
 
   return (
     <group position-y={b.floorBaseY(floor)}>
-      <mesh geometry={GEO.slab} material={slabMat} receiveShadow />
+      <mesh geometry={GEO.floorSlab} material={slabMat} receiveShadow />
+      <Core b={b} n={floor} full={full} />
       <mesh geometry={full ? IN.wallsFull : IN.wallsCut} material={walls} castShadow receiveShadow />
       <mesh geometry={full ? IN.glassFull : IN.glassCut} material={glassMat} />
-      {full && <mesh geometry={GEO.frames} material={frameMat} castShadow />}
+      {full && <mesh geometry={IN.frames} material={frameMat} castShadow />}
       {balconies && (
         <>
-          <mesh geometry={GEO.balconySlabs} material={balconyMat} castShadow receiveShadow />
-          <mesh geometry={GEO.balconyRails} material={frameMat} />
           <mesh geometry={GEO.balconyGlass} material={railGlassMat} />
         </>
       )}

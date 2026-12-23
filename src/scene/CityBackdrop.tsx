@@ -1,8 +1,8 @@
 // The neighbourhood around the live 3D model, from the same Blender scene as the spin pictures
 // (tools/render/city.py, city_extra.py, city_far.py):
 //   real 3D houses, gers, blocks, fences, cars and tree sprites (city.json)
-//   ground.jpg      straight-down picture, 700 m across;  ground-far.jpg  3 km across
-//   skyline.jpg     360° panorama of only what lies beyond 1.4 km, on a dome 1.5 km away
+//   ground.webp     straight-down picture, 700 m across;  ground-far.webp  3 km across
+//   skyline.webp    360° panorama of only what lies beyond 1.4 km, on a dome 1.5 km away
 import { useTexture } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useState } from 'react'
@@ -75,7 +75,7 @@ export function CityBackdrop({ night, low }: { night: number; low: boolean }) {
   const scene = useThree((s) => s.scene)
   const invalidate = useThree((s) => s.invalidate)
   const k = low ? '-2k' : ''
-  const tex = useTexture([`/img/city/skyline${k}.jpg`, `/img/spin/ground${k}.jpg`, `/img/city/ground-far${k}.jpg`, '/img/city/trees.png', ...facadeUrls]) as Texture[]
+  const tex = useTexture([`/img/city/skyline${k}.webp`, `/img/spin/ground${k}.webp`, `/img/city/ground-far${k}.webp`, '/img/city/trees.webp', ...facadeUrls]) as Texture[]
   const [city, setCity] = useState<City | null>(null)
   useEffect(() => {
     let live = true

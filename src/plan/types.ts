@@ -24,6 +24,23 @@ export type PlanFurniture = R & { kind: FurnitureKind; h: number; room: string; 
 
 export type PlanUnit = { slot: string; name: string }
 
+/** The stairs and lifts in the middle of the building, from the developer's sheets. */
+export type PlanCore = {
+  stairs: R
+  /** the flight's extent (y) and the thin wall between the two flights (x) */
+  treads: [number, number]
+  spine: [number, number]
+  /** the side where the stairs meet the floor's corridor */
+  landing: 'n' | 's'
+  door: R
+  /** the lift shafts; `door` is the opening (y) in the wall towards the lobby */
+  lifts: { shaft: R; door: [number, number] }[]
+  /** which way the lift doors face */
+  lobby?: 'e' | 'w'
+}
+/** An entrance door in a wall opening (unit = null: the door to the stairs). */
+export type PlanDoor = R & { axis: 'h' | 'v'; unit: string | null }
+
 export type Plan = {
   walls: R[]
   windows: PlanWindow[]
@@ -31,6 +48,8 @@ export type Plan = {
   rooms: PlanRoom[]
   units: PlanUnit[]
   furniture: PlanFurniture[]
+  core?: PlanCore
+  doors?: PlanDoor[]
 }
 
 export type FacadeStyle = 'glass' | 'metal' | 'brick' | 'concrete'

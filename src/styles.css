@@ -248,6 +248,17 @@ h3 { margin: 22px 0 8px; font: 500 13px var(--font-label); color: var(--muted); 
   .time { bottom: 32px; padding: 7px 12px; width: calc(100% - 20px); border-radius: var(--r-md); }
   .time input { width: 100%; }
   .time-row { width: 100%; }
+  .time.shut, .time-pill.gone { display: none; }
+  .time-pill { position: absolute; right: 10px; bottom: 32px; width: auto; height: 42px; padding: 0 16px; border-radius: var(--r-pill); font: 600 14px var(--font-label); font-variant-numeric: tabular-nums; grid-auto-flow: column; align-items: center; gap: 7px; }
+  .time-close { background: none; border: 0; width: 36px; height: 36px; margin: -6px -8px -6px 0; font-size: 15px; color: var(--muted); }
+  /* only where you are and one step up, so the last name is never cut off */
+  .crumbs > span:not(:nth-last-child(-n + 2)), .crumbs > span:nth-last-child(2) > .sep { display: none; }
+  /* small tags: the plan stays visible, sizes and prices are in the list below. No blur: it is slow over 3D */
+  .unit-badge, .room-label, .site-badge { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .unit-badge, .site-badge { background: color-mix(in oklab, var(--color-paper) 88%, transparent); }
+  .unit-badge { padding: 7px 10px; font-size: 13px; }
+  .room-label { padding: 6px 9px; font-size: 12px; }
+  .unit-badge small, .room-label small { display: none; }
   .viewer-link { display: none; }
   .minimap { left: 10px; top: 62px; bottom: auto; width: 116px; padding: 5px; border-radius: var(--r-md); }
   .site-badge { padding: 4px 10px; border-radius: var(--r-md); }

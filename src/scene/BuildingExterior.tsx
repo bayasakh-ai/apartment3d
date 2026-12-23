@@ -83,12 +83,12 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
       }}
     >
       <mesh geometry={geo.slab} material={mats.slab} castShadow receiveShadow />
+      <mesh geometry={geo.bands} material={mats.slab} castShadow receiveShadow />
       <mesh geometry={geo.facade} material={mats.wall} castShadow receiveShadow />
       <mesh geometry={geo.glassFull} material={mats.glass} />
       <mesh geometry={geo.frames} material={mats.frame} castShadow />
       {balconies && (
         <>
-          <mesh geometry={geo.balconySlabs} material={mats.balcony} castShadow receiveShadow />
           <mesh geometry={geo.balconyRails} material={mats.frame} castShadow />
           <mesh geometry={geo.balconyGlass} material={mats.railGlass} />
         </>
@@ -117,7 +117,7 @@ function Roof({ b }: { b: BuildingData }) {
   })
   return (
     <group ref={group} position-y={b.floorBaseY(top + 1)}>
-      <mesh geometry={geoOf(b, b.planIndexOf(top)).slab} position-y={0.2} castShadow receiveShadow>
+      <mesh geometry={geoOf(b, b.planIndexOf(top)).roof} position-y={0} castShadow receiveShadow>
         <meshStandardMaterial {...roofMat} />
       </mesh>
     </group>
@@ -205,12 +205,12 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
         return (
           <group key={`${pi}:${lobby}`}>
             <Stack b={b} floors={floors} geometry={geo.slab} material={m.slab} shadow />
+            <Stack b={b} floors={floors} geometry={geo.bands} material={m.slab} shadow />
             <Stack b={b} floors={floors} geometry={geo.facade} material={m.wall} shadow />
             <Stack b={b} floors={floors} geometry={geo.glassFull} material={m.glass} />
             <Stack b={b} floors={floors} geometry={geo.frames} material={m.frame} />
             {balconies && !lobby && (
               <>
-                <Stack b={b} floors={floors} geometry={geo.balconySlabs} material={m.balcony} shadow />
                 <Stack b={b} floors={floors} geometry={geo.balconyRails} material={m.frame} />
                 <Stack b={b} floors={floors} geometry={geo.balconyGlass} material={m.railGlass} />
               </>
@@ -218,7 +218,7 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
           </group>
         )
       })}
-      <mesh geometry={geoOf(b, b.planIndexOf(top)).slab} position-y={b.floorBaseY(top + 1) + 0.2} castShadow receiveShadow>
+      <mesh geometry={geoOf(b, b.planIndexOf(top)).roof} position-y={b.floorBaseY(top + 1)} castShadow receiveShadow>
         <meshStandardMaterial {...roofMat} />
       </mesh>
     </group>

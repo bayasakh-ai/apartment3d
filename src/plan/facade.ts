@@ -11,8 +11,25 @@ const T = 0.3 // facade thickness, m
 const SILL = 0.85
 const HEAD = 2.45
 const FRAME = 0.06
+const RECESS = 0.16 // how deep the windows sit
+const BAND = 0.06
+const FIN = 0.28 // side fins of the balconies
+const PARAPET = 0.95
 
-export type Facade = { walls: Box3[]; glass: Box3[]; frames: Box3[]; balconyGlass: Box3[]; balconyRails: Box3[]; slab: R[] }
+/** `skip`: faces never seen from outside, by letter (n s w e, t top, b bottom) */
+export type ShellBox = Box3 & { skip?: string }
+export type Facade = {
+  walls: ShellBox[]
+  glass: ShellBox[]
+  frames: ShellBox[]
+  balconyGlass: ShellBox[]
+  balconyRails: ShellBox[]
+  slab: R[]
+  /** the band that marks each floor on the outside */
+  bands: ShellBox[]
+  /** the wall around the roof */
+  parapet: Box3[]
+}
 
 type Grid = { w: number; h: number; x0: number; y0: number; a: Uint8Array }
 
@@ -117,7 +134,7 @@ type Kind = 0 | 1 | 2 // wall, window, balcony glazing
 
 export function buildFacade(plan: Plan, floorHeight: number): Facade {
   const all: R[] = [...plan.walls, ...plan.windows, ...plan.solids, ...plan.rooms.flatMap((r) => r.rects)]
-  const f: Facade = { walls: [], glass: [], frames: [], balconyGlass: [], balconyRails: [], slab: [] }
+  const f: Facade = { walls: [], glass: [], frames: [], balconyGlass: [], balconyRails: [], slab: [], bands: [], parapet: [] }
   if (!all.length) return f
   const pad = 1
   const x0 = Math.min(...all.map((r) => r.x0)) - pad
@@ -183,66 +200,70 @@ export function buildFacade(plan: Plan, floorHeight: number): Facade {
       }
     }
   }
-  const balcKind = (): Kind => 2
+  const balcKind = (axis: 'h' | 'v', line: number, along: number): Kind => (winAt(axis, line, along) ? 2 : 0)
   const mainKind = (axis: 'h' | 'v', line: number, along: number): Kind => (winAt(axis, line, along) ? 1 : 0)
 
   function emit(d: { axis: 'h' | 'v'; di: number; dj: number }, L: number, s: number, e: number, k: Kind) {
-    let a0 = (d.axis === 'h' ? x0 : y0) + s * S
-    let a1 = (d.axis === 'h' ? x0 : y0) + e * S
+    const a0 = (d.axis === 'h' ? x0 : y0) + s * S
+    const a1 = (d.axis === 'h' ? x0 : y0) + e * S
     const outer = d.axis === 'h' ? y0 + (d.dj < 0 ? L : L + 1) * S : x0 + (d.di < 0 ? L : L + 1) * S
     const inward = d.axis === 'h' ? -d.dj : -d.di // +1: inside is towards larger coordinate
-    const c = (o: number, z0: number, z1: number, th = T): Box3 => {
-      const lo = Math.min(outer + inward * o, outer + inward * (o + th))
-      const hi = Math.max(outer + inward * o, outer + inward * (o + th))
-      return d.axis === 'h' ? { x0: a0, x1: a1, y0: lo, y1: hi, z0, z1 } : { y0: a0, y1: a1, x0: lo, x1: hi, z0, z1 }
+    /** a box along this stretch: from b0 to b1, starting `o` metres behind the outer face (negative = sticks out) */
+    // the face towards the rooms, and the two ends of this stretch
+    const back = d.axis === 'h' ? (inward > 0 ? 's' : 'n') : inward > 0 ? 'e' : 'w'
+    const ends = d.axis === 'h' ? 'we' : 'ns'
+    const at2 = (b0: number, b1: number, o: number, z0: number, z1: number, th: number, skip = ''): ShellBox => {
+      const p = outer + inward * o
+      const q = outer + inward * (o + th)
+      const lo = Math.min(p, q)
+      const hi = Math.max(p, q)
+      return d.axis === 'h' ? { x0: b0, x1: b1, y0: lo, y1: hi, z0, z1, skip } : { y0: b0, y1: b1, x0: lo, x1: hi, z0, z1, skip }
     }
+    const c = (o: number, z0: number, z1: number, th = T, skip = '') => at2(a0, a1, o, z0, z1, th, skip)
     if (k === 1 && a1 - a0 < 0.5) k = 0
+
+    // every floor ends in a band that stands out from the wall and throws a thin shadow
+    if (k !== 2) f.bands.push(at2(a0 - BAND, a1 + BAND, -BAND, -0.16, 0.06, BAND + 0.1, back))
+    f.parapet.push(at2(a0, a1, 0, 0, PARAPET, 0.22), at2(a0 - 0.05, a1 + 0.05, -0.05, PARAPET, PARAPET + 0.07, 0.32))
+
     if (k === 0) {
-      // overlap corners by the thickness so walls meet cleanly
-      a0 -= 0
-      f.walls.push(c(0, 0, floorHeight))
+      f.walls.push(c(0, 0, floorHeight, T, back + 'tb'))
       return
     }
     if (k === 1) {
-      f.walls.push(c(0, 0, SILL), c(0, HEAD, floorHeight))
-      f.glass.push(c(T * 0.45, SILL, HEAD, 0.03))
-      const sa0 = a0
-      const sa1 = a1
-      // frame ring and mullions
-      const fr = (b0: number, b1: number, z0: number, z1: number) => {
-        a0 = b0
-        a1 = b1
-        f.frames.push(c(-0.03, z0, z1, 0.09))
-        a0 = sa0
-        a1 = sa1
-      }
-      fr(sa0, sa0 + FRAME, SILL, HEAD)
-      fr(sa1 - FRAME, sa1, SILL, HEAD)
-      fr(sa0, sa1, HEAD - FRAME, HEAD)
-      fr(sa0, sa1, SILL, SILL + FRAME)
-      const n = Math.max(1, Math.round((sa1 - sa0) / 1.3))
+      f.walls.push(c(0, 0, SILL, T, back + 'tb'), c(0, HEAD, floorHeight, T, back + 't'))
+      // the window sits deep in the wall, inside a thin metal surround with a sill that sticks out
+      f.glass.push(c(RECESS + 0.03, SILL, HEAD, 0.03, back + 'tb' + ends))
+      const bar = (b0: number, b1: number, z0: number, z1: number, skip = 'tb') => f.frames.push(at2(b0, b1, RECESS, z0, z1, 0.08, back + skip))
+      bar(a0, a0 + FRAME, SILL, HEAD)
+      bar(a1 - FRAME, a1, SILL, HEAD)
+      bar(a0, a1, HEAD - FRAME, HEAD, ends + 't')
+      bar(a0, a1, SILL, SILL + FRAME, ends + 'b')
+      const n = Math.max(1, Math.round((a1 - a0) / 1.3))
       for (let m = 1; m < n; m++) {
-        const x = sa0 + ((sa1 - sa0) * m) / n
-        fr(x - FRAME / 2, x + FRAME / 2, SILL, HEAD)
+        const x = a0 + ((a1 - a0) * m) / n
+        bar(x - FRAME / 2, x + FRAME / 2, SILL, HEAD)
       }
+      const trim = (b0: number, b1: number, o: number, z0: number, z1: number, skip = 'tb') => f.frames.push(at2(b0, b1, -o, z0, z1, o + 0.02, back + skip))
+      trim(a0 - 0.07, a0, 0.05, SILL, HEAD)
+      trim(a1, a1 + 0.07, 0.05, SILL, HEAD)
+      trim(a0 - 0.07, a1 + 0.07, 0.05, HEAD, HEAD + 0.07, '')
+      f.frames.push(at2(a0 - 0.1, a1 + 0.1, -0.1, SILL - 0.05, SILL, RECESS + 0.1, back))
       return
     }
-    // balcony front: solid parapet, glazing above, slim frames
-    f.walls.push(c(0, 0, 1.0, 0.18))
-    f.walls.push(c(0, floorHeight - 0.25, floorHeight, 0.18))
-    f.balconyGlass.push(c(0.08, 1.0, floorHeight - 0.25, 0.03))
-    const sa0 = a0
-    const sa1 = a1
-    const n = Math.max(1, Math.round((sa1 - sa0) / 1.2))
+
+    // balcony: a parapet, glazing set back behind it, and the side fins of the developer's drawing
+    const BG = 0.16
+    f.walls.push(c(0, 0, 0.95, 0.14, 'tb' + ends), c(0, floorHeight - 0.3, floorHeight, 0.24, 't' + ends))
+    f.bands.push(at2(a0, a1, -0.05, 0.95, 1.01, BG + 0.12, ends), at2(a0, a1, -0.05, -0.16, 0.06, 0.2, back + ends))
+    f.balconyGlass.push(c(BG, 1.01, floorHeight - 0.3, 0.02, back + 'tb' + ends))
+    const n = Math.max(1, Math.round((a1 - a0) / 1.2))
     for (let m = 0; m <= n; m++) {
-      const x = sa0 + ((sa1 - sa0) * m) / n
-      a0 = x - FRAME / 2
-      a1 = x + FRAME / 2
-      f.balconyRails.push(c(-0.02, 1.0, floorHeight - 0.25, 0.08))
+      const x = a0 + ((a1 - a0) * m) / n
+      f.balconyRails.push(at2(x - FRAME / 2, x + FRAME / 2, BG - 0.03, 1.01, floorHeight - 0.3, 0.08, back + 'tb'))
     }
-    a0 = sa0
-    a1 = sa1
-    f.balconyRails.push(c(-0.02, 1.0, 1.06, 0.08))
+    f.balconyRails.push(c(BG - 0.03, 2.2, 2.25, 0.08, back + ends))
+    if (a1 - a0 > 1.9) for (const x of [a0, a1 - 0.24]) f.walls.push(at2(x, x + 0.24, -FIN, 0, floorHeight, FIN + 0.2, back + 'tb'))
   }
 
   outline(main, null, mainKind)
