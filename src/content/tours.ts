@@ -42,9 +42,74 @@ export type Tour = {
 
 const t = (mn: string, en: string): L => ({ mn, en })
 
-export const TOURS: Tour[] = []
+export const TOURS: Tour[] = [
+  {
+    id: 'model-1',
+    project: 'sample',
+    name: t('Загвар байр: 2 унтлагын өрөөтэй', 'Model house: 2 bedrooms'),
+    slots: [], // TODO: the developer's apartment letter for this model house
+    plan: '/tours/model-1/plan.jpg',
+    cover: '/img/renders/model-living.jpg',
+    note: t('Загвар байрны тавилга, чимэглэл үнэд ороогүй.', 'Model house furniture and decor are not included in the price.'),
+    scenes: [
+      {
+        id: 'hall',
+        name: t('Үүдний өрөө, гал тогоо', 'Hall and kitchen'),
+        image: '/tours/model-1/hall.jpg',
+        startU: 0.47,
+        nadir: 11,
+        plan: { x: 0.46, y: 0.56 },
+        hotspots: [
+          { to: 'living', u: 0.9, v: 0.58 },
+          { to: 'bath', u: 0.1, v: 0.6 },
+          { to: 'bedroom-1', u: 0.8, v: 0.58 },
+        ],
+      },
+      {
+        id: 'living',
+        name: t('Зочны өрөө', 'Living room'),
+        image: '/tours/model-1/living.jpg',
+        startU: 0.5,
+        nadir: 11,
+        plan: { x: 0.41, y: 0.41 },
+        hotspots: [
+          { to: 'hall', u: 0.49, v: 0.58 },
+          { to: 'bedroom-2', u: 0.385, v: 0.56 },
+          { to: 'bedroom-1', u: 0.578, v: 0.56 },
+        ],
+      },
+      {
+        id: 'bath',
+        name: t('Ариун цэврийн өрөө', 'Bathroom'),
+        image: '/tours/model-1/bath.jpg',
+        startU: 0.3,
+        nadir: 11,
+        plan: { x: 0.74, y: 0.44 },
+        hotspots: [{ to: 'hall', u: 0.74, v: 0.6 }],
+      },
+      {
+        id: 'bedroom-1',
+        name: t('Унтлагын өрөө 1', 'Bedroom 1'),
+        image: '/tours/model-1/bedroom-1.jpg',
+        startU: 0.45,
+        nadir: 11,
+        plan: { x: 0.24, y: 0.55 },
+        hotspots: [{ to: 'hall', u: 0.62, v: 0.56 }],
+      },
+      {
+        id: 'bedroom-2',
+        name: t('Унтлагын өрөө 2', 'Bedroom 2'),
+        image: '/tours/model-1/bedroom-2.jpg',
+        startU: 0.5,
+        nadir: 11,
+        plan: { x: 0.58, y: 0.24 },
+        hotspots: [{ to: 'living', u: 0.43, v: 0.56 }],
+      },
+    ],
+  },
+]
 
-// Rendered in Blender from the real floor plan (building 1, type E).
+// Rendered in Blender from the real floor plan (building 1, type E) — for types without a model house.
 TOURS.push({
   id: 'render-e',
   project: 'sample',
