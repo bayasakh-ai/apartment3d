@@ -28,9 +28,10 @@ export function SceneLabels() {
   const labels: Label[] = []
   const unitOpen = view === 'unit' ? b.findUnit(unitId) : null
   const rp = renderedPlanFor(b, unitOpen)
-  if (rp && unitOpen) {
+  const tour = rp?.tour
+  if (rp && tour && unitOpen) {
     // dots on the rendered plan: each opens the 360° tour in that room
-    for (const sc of rp.tour.scenes) {
+    for (const sc of tour.scenes) {
       if (!sc.plan) continue
       const [px, py] = rp.at(sc.plan.x, sc.plan.y)
       const [x, z] = b.toWorld(px, py)
@@ -38,7 +39,7 @@ export function SceneLabels() {
         key: `t${sc.id}`,
         pos: [x, b.floorBaseY(unitOpen.floor) + 0.15, z],
         node: (
-          <a className={`tour-dot${hidden ? ' bare' : ''}`} href={tourHref(rp.tour, sc.id)} onClick={rememberTourFrom} aria-label={`360° · ${sc.name[lang]}`}>
+          <a className={`tour-dot${hidden ? ' bare' : ''}`} href={tourHref(tour, sc.id)} onClick={rememberTourFrom} aria-label={`360° · ${sc.name[lang]}`}>
             <i aria-hidden="true" />
             {!hidden && <span>{sc.name[lang]}</span>}
           </a>

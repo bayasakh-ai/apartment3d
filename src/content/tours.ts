@@ -4,6 +4,13 @@
 // the panorama (u = x / width, v = y / height), so they can be read straight off the image.
 import type { L } from './site'
 
+/** the baked apartment, its light texture (a smaller one for phones) and the source plan point that is its origin */
+type Model = { src: string; light: string; lightSmall: string; origin: [number, number] }
+function modelOf(id: string, origin: [number, number]): Model {
+  const dir = `/tours/${id}/model`
+  return { src: `${dir}/apartment.glb`, light: `${dir}/light.jpg`, lightSmall: `${dir}/light-2k.jpg`, origin }
+}
+
 export type TourScene = {
   id: string
   name: L
@@ -26,7 +33,7 @@ export type Tour = {
   /** where the top-down picture `plan` sits on the source floor plan, in metres: [x0, y0, x1, y1] */
   planBounds?: [number, number, number, number]
   /** the baked 3D apartment (.glb) and the point of the source plan that is its origin, in metres */
-  model?: { src: string; light: string; lightSmall?: string; origin: [number, number] }
+  model?: Model
   /** flat picture for cards (a perspective view cut from a panorama) */
   cover?: string
   note?: L
@@ -164,7 +171,7 @@ TOURS.push({
   slots: ['A'],
   plan: '/tours/render-a/plan.jpg',
   planBounds: [-0.1, 9.35, 14.25, 17.95],
-  model: { src: '/tours/render-a/model/apartment.glb', light: '/tours/render-a/model/light.jpg', origin: [7.1, 13.6] },
+  model: modelOf('render-a', [7.1, 13.6]),
   cover: '/img/renders/a-kitchen-photo.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
@@ -227,6 +234,7 @@ TOURS.push({
   slots: ['B'],
   plan: '/tours/render-b/plan.jpg',
   planBounds: [-0.1, 17.6, 14.25, 26.0],
+  model: modelOf('render-b', [7.1, 21.7]),
   cover: '/img/renders/b-living.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
@@ -297,6 +305,7 @@ TOURS.push({
   slots: ['F'],
   plan: '/tours/render-f/plan.jpg',
   planBounds: [13.75, 0.15, 21.7, 9.9],
+  model: modelOf('render-f', [17.7, 4.9]),
   cover: '/img/renders/f-living.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
@@ -350,6 +359,12 @@ TOURS.push({
     },
   ],
 })
+
+/** Apartment types with a baked 3D model but no 360° tour yet. Once the tour is rendered, move the
+ *  planBounds and model lines into its TOURS entry and delete the line here. */
+export const MODELS: { slot: string; project: string; planBounds: [number, number, number, number]; model: Model }[] = [
+  { slot: 'D', project: 'sample', planBounds: [21.15, 9.5, 30.35, 18.1], model: modelOf('render-d', [25.4, 13.6]) },
+]
 
 export const toursOf = (project: string) => TOURS.filter((x) => x.project === project)
 export const tourForSlot = (project: string, slot: string) => TOURS.find((x) => x.project === project && x.slots.includes(slot)) ?? null

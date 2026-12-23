@@ -390,7 +390,7 @@ function UnitPanel() {
         </a>
       )}
       <TourCta slot={unit.slot} />
-      {renderedPlanFor(b, unit) && <p className="dots-hint">{t('tourDotsHint')}</p>}
+      {renderedPlanFor(b, unit)?.tour && <p className="dots-hint">{t('tourDotsHint')}</p>}
       {!unit.lease && <Finishes />}
       {!unit.lease && unit.status !== 'sold' && (
         <details className="mg-box">

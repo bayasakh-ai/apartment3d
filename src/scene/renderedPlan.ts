@@ -1,14 +1,15 @@
 // The Blender top-down picture of an apartment type, placed on the apartment in the 3D view.
 // A tour's `planBounds` are on the source sheet (building 1); buildings made by mirroring or turning
 // that sheet carry `planFrame`, and the picture is flipped the same way.
-import { tourForSlot, type Tour } from '../content/tours'
+import { MODELS, tourForSlot, type Tour } from '../content/tours'
 import { DEFAULT_PROJECT } from '../content/site'
 import type { BuildingData, Unit } from '../data/building'
 
 const SMALL = typeof window !== 'undefined' && Math.min(window.screen.width, window.screen.height) < 700
 
 export type RenderedPlan = {
-  tour: Tour
+  /** its 360° tour, if it has been rendered */
+  tour: Tour | null
   /** the picture's rectangle on this building's plan */
   rect: { x0: number; y0: number; x1: number; y1: number }
   flipX: boolean
@@ -24,8 +25,11 @@ export function renderedPlanFor(b: BuildingData, unit: Unit | null | undefined):
   // only the typical floor matches the rendered layout (floors 2–4 have their own sheets)
   if (b.planIndexOf(unit.floor) !== 0) return null
   const tour = tourForSlot(DEFAULT_PROJECT.slug, unit.slot)
-  if (!tour?.plan || !tour.planBounds) return null
-  const [x0, y0, x1, y1] = tour.planBounds
+  const alone = MODELS.find((m) => m.project === DEFAULT_PROJECT.slug && m.slot === unit.slot)
+  const model = tour?.model ?? alone?.model
+  const bounds = tour?.planBounds ?? alone?.planBounds
+  if (!bounds || (!model && !tour?.plan)) return null
+  const [x0, y0, x1, y1] = bounds
   const f = b.spec.planFrame
   const mx = f?.mirrorW ?? (f?.turn ? f.turn[0] : null)
   const my = f?.turn ? f.turn[1] : null
@@ -39,8 +43,8 @@ export function renderedPlanFor(b: BuildingData, unit: Unit | null | undefined):
     flipX: mx !== null,
     flipY: my !== null,
     at: (u, v) => [sx(u), sy(v)],
-    model: tour.model
-      ? { src: tour.model.src, light: (SMALL && tour.model.lightSmall) || tour.model.light, x: fx(tour.model.origin[0]), y: fy(tour.model.origin[1]), sx: mx === null ? 1 : -1, sz: my === null ? 1 : -1 }
+    model: model
+      ? { src: model.src, light: SMALL ? model.lightSmall : model.light, x: fx(model.origin[0]), y: fy(model.origin[1]), sx: mx === null ? 1 : -1, sz: my === null ? 1 : -1 }
       : null,
   }
 }

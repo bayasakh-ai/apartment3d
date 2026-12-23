@@ -137,13 +137,13 @@ function RenderedPlanBoard({ b, rp }: { b: BuildingData; rp: RenderedPlan }) {
   const [cx, cz] = b.toWorld((x0 + x1) / 2, (y0 + y1) / 2)
   const geo = useMemo(() => new PlaneGeometry(x1 - x0, y1 - y0), [x0, y0, x1, y1])
   const mat = useMemo(() => {
-    const tex = new TextureLoader().load(rp.tour.plan!)
+    const tex = new TextureLoader().load(rp.tour!.plan!)
     tex.colorSpace = SRGBColorSpace
     tex.anisotropy = 8
     tex.repeat.set(rp.flipX ? -1 : 1, rp.flipY ? -1 : 1)
     tex.offset.set(rp.flipX ? 1 : 0, rp.flipY ? 1 : 0)
     return new MeshBasicMaterial({ map: tex, toneMapped: false })
-  }, [rp.tour.plan, rp.flipX, rp.flipY])
+  }, [rp.tour?.plan, rp.flipX, rp.flipY])
   useEffect(() => () => (geo.dispose(), mat.map?.dispose(), mat.dispose()), [geo, mat])
   return <mesh geometry={geo} material={mat} position={[cx, 0.07, cz]} rotation-x={-Math.PI / 2} />
 }
@@ -187,7 +187,7 @@ export function FloorInterior() {
 
       {rp && !rp.model && <RenderedPlanBoard b={b} rp={rp} />}
       {rp?.model && (
-        <Suspense fallback={<RenderedPlanBoard b={b} rp={rp} />}>
+        <Suspense fallback={rp.tour?.plan ? <RenderedPlanBoard b={b} rp={rp} /> : null}>
           <ApartmentModel b={b} rp={rp} />
         </Suspense>
       )}

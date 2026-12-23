@@ -136,7 +136,9 @@ export function CameraRig() {
         const d = viewH / tan
         const down = phone ? viewH * -0.06 : 0 // between the top bar and the sun bar
         // from the south, tilted about 40° so the cut walls show their height (a dollhouse view)
-        c.setLookAt(px + d * 0.12, y + d * 0.8, pz + down + d * 0.62, px, y + 0.4, pz + down, true)
+        // the full model has whole walls, so it is seen from higher up, into the rooms
+        if (rp.model) c.setLookAt(px + d * 0.06, y + d * 1.02, pz + down + d * 0.36, px, y + 0.6, pz + down, true)
+        else c.setLookAt(px + d * 0.12, y + d * 0.8, pz + down + d * 0.62, px, y + 0.4, pz + down, true)
         return
       }
       const d = s * 0.8 + 4
