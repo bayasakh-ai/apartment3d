@@ -11,3 +11,4 @@ dist
 .impeccable/
 .hallmark/
 __pycache__/
+*.tsbuildinfo

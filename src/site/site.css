@@ -443,3 +443,4 @@
 @media (max-width: 60rem) { .hero.complex .hour-scrim { background: linear-gradient(to bottom, transparent 70%, var(--color-paper)), linear-gradient(to bottom, color-mix(in oklab, var(--color-fog) 86%, transparent) 40%, transparent 62%); } }
 .hero.complex .hero-cap { color: var(--color-ink-2); }
 .pane-rows li > span { white-space: nowrap; }
+@media (max-width: 40rem) { .pane-rows li { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); } .pane-rows li > span:nth-child(2) { text-align: right; } }
