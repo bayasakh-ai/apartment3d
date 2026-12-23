@@ -8,36 +8,47 @@ PLAN = '/home/claude/apartment3d/src/data/real/plan_1R_typ.json'
 UNIT = 'B'
 CX, CY = 7.1, 21.7
 BOX = (-0.5, 16.9, 15.0, 26.6)
+LIGHT = (1.0, 0.92, 0.82)      # soft white, not yellow
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kit.py')).read())
 
 # ---------------------------------------------------------------- palette
-floor_oak = planks('oak chevron', (0.48, 0.33, 0.21), (0.62, 0.46, 0.31), 0.12, chevron=True, rough=0.38)
-walls = plaster('warm cream paint', (0.74, 0.70, 0.63), (0.79, 0.75, 0.68))
-cream = mat('cream lacquer', (0.76, 0.71, 0.62), 0.45)
+floor_oak = planks('oak chevron', (0.45, 0.345, 0.25), (0.59, 0.475, 0.36), 0.12, chevron=True, rough=0.38)
+walls = plaster('warm white paint', (0.81, 0.795, 0.765), (0.86, 0.845, 0.815))
+cream = mat('off-white lacquer', (0.80, 0.78, 0.74), 0.45)
 walnut = wood('walnut', (0.17, 0.10, 0.06), (0.30, 0.19, 0.11), 0.42, 16, 'Z')
 walnut_h = wood('walnut horizontal', (0.17, 0.10, 0.06), (0.30, 0.19, 0.11), 0.42, 16, 'X')
-quartz = stone('warm quartz', (0.80, 0.76, 0.69), (0.86, 0.82, 0.76), (0.9, 0.87, 0.82), 0.2, 0.96)
-splash = zellige('cream zellige', (0.80, 0.75, 0.66), (0.88, 0.84, 0.76))
-boucle = fabric('cream boucle', (0.82, 0.78, 0.70), boucle=True)
+quartz = stone('warm quartz', (0.81, 0.79, 0.75), (0.87, 0.85, 0.81), (0.9, 0.88, 0.85), 0.2, 0.96)
+splash = zellige('cream zellige', (0.80, 0.78, 0.73), (0.88, 0.86, 0.81))
+boucle = fabric('cream boucle', (0.80, 0.775, 0.73), boucle=True)
 terracotta = velvet('terracotta velvet', (0.52, 0.22, 0.11))
 rust = fabric('rust linen', (0.48, 0.21, 0.11))
 travertine = stone('travertine', (0.66, 0.58, 0.46), (0.76, 0.68, 0.56), (0.62, 0.54, 0.43), 0.55, 0.9, 3.0)
 linen_curtain = sheer_mat('linen curtain', (0.86, 0.81, 0.72), 0.78)
 rattan_m = rattan('rattan', (0.66, 0.50, 0.31))
 seat_linen = fabric('oat linen', (0.74, 0.68, 0.58))
-duvet_oat = fabric('oat duvet', (0.80, 0.75, 0.66))
+duvet_oat = fabric('oat duvet', (0.86, 0.84, 0.80))
 throw_rust = fabric('rust throw', (0.5, 0.23, 0.12))
-micro = plaster('beige microcement', (0.66, 0.60, 0.52), (0.72, 0.66, 0.58))
-trav_tile = tiles('travertine tile', (0.70, 0.63, 0.52), (0.78, 0.71, 0.60), (0.6, 0.54, 0.45), 0.6, 0.3, rough=0.4, veins=False, wall=True)
-trav_floor = tiles('travertine floor', (0.66, 0.59, 0.49), (0.74, 0.67, 0.56), (0.55, 0.5, 0.42), 0.6, 0.6, rough=0.45, veins=False)
+micro = plaster('beige microcement', (0.77, 0.755, 0.72), (0.83, 0.815, 0.78))
+trav_tile = tiles('travertine tile', (0.72, 0.70, 0.66), (0.79, 0.77, 0.73), (0.58, 0.55, 0.5), 0.6, 0.3, rough=0.4, veins=False, wall=True)
+trav_floor = tiles('travertine floor', (0.65, 0.63, 0.59), (0.72, 0.70, 0.66), (0.55, 0.5, 0.42), 0.6, 0.6, rough=0.45, veins=False)
 fluted = glass_thin('fluted glass', (0.93, 0.92, 0.88), 0.22)
+clear = glass_thin('shower glass', (0.98, 0.995, 0.988), 0.045)
+towel_m = fabric('towel', (0.82, 0.79, 0.74), scale=120)
+door_m = mat('door off-white', (0.80, 0.785, 0.755), 0.4)
 
 # ---------------------------------------------------------------- shell
 extra = [
     dict(x0=11.97, y0=17.82, x1=12.35, y1=17.95), dict(x0=13.35, y0=17.82, x1=13.82, y1=17.95),   # entrance wall, door 12.35-13.35
-    dict(x0=5.54, y0=20.46, x1=5.64, y1=20.66), dict(x0=5.54, y0=21.55, x1=5.64, y1=21.69),       # bedroom 1 door frame onto the corridor
+    dict(x0=5.505, y0=20.4, x1=5.72, y1=20.66), dict(x0=5.505, y0=21.52, x1=5.72, y1=21.75),       # bedroom 1 door frame onto the corridor
 ]
 build_shell(walls, floor_oak, extra)
+trim_slabs([(0.0, BOX[1], BOX[2], 25.77)], floor_oak)
+CUR[0] = C_ARCH
+# thin skins over joints that showed as black lines, and a back to the entrance door
+for r_ in ((6.868, 21.94, 6.885, 25.43), (13.81, 17.96, 13.83, 25.47), (5.5, 19.63, 5.545, 20.42), (2.015, 24.86, 2.025, 25.47), (2.015, 21.94, 2.025, 22.53), (2.015, 20.95, 2.025, 21.08)):
+    box('wall skin', r_[0], r_[1], r_[2], r_[3], 0, H - 0.004, walls)
+box('behind the entrance door', 12.2, 17.78, 13.83, 17.84, 0, H - 0.004, walls)
+box('wall over the door', 12.3, 17.84, 13.4, 17.95, 2.15, H - 0.004, walls)
 floor_area('bath 1 floor', 9.54, 17.89, 11.29, 20.22, trav_floor)
 floor_area('bath 2 floor', 7.15, 17.89, 8.82, 20.18, trav_floor)
 
@@ -92,23 +103,23 @@ book_stack(KX + 0.3, 25.2, 0.9, 2)
 # dining: round walnut pedestal table, rattan chairs
 CUR[0] = C_FURN
 TX_, TY_ = 9.45, 23.55
-cyl('dining top', TX_, TY_, 0.72, 0.04, 0.58, walnut_h, verts=96)
+cyl('dining top', TX_, TY_, 0.72, 0.035, 0.52, walnut_h, verts=96)
 cyl('dining pedestal', TX_, TY_, 0.0, 0.72, 0.1, walnut, verts=48)
 cyl('dining foot', TX_, TY_, 0.0, 0.04, 0.32, walnut_h, verts=64)
 for k in range(4):
     a = math.radians(45 + 90 * k)
-    cx_, cy_ = TX_ + 0.82 * math.cos(a), TY_ + 0.82 * math.sin(a)
+    cx_, cy_ = TX_ + 0.67 * math.cos(a), TY_ + 0.67 * math.sin(a)
     dining_chair(cx_, cy_, math.degrees(a) + 180, walnut, seat_linen, rattan_m)
 CUR[0] = C_DECOR
-vase(TX_, TY_, 0.76, 0.3, 0.1, ceramic['terracotta'])
-branches(TX_, TY_, 1.03, 7, 0.7)
+vase(TX_, TY_, 0.755, 0.22, 0.08, ceramic['terracotta'])
+branches(TX_, TY_, 0.95, 5, 0.45)
 CUR[0] = C_CEIL
-cyl('paper pendant', TX_, TY_, 1.45, 0.38, 0.27, sheer_mat('pendant paper', (0.97, 0.93, 0.85), 0.92), verts=64)
-box('pendant cord', TX_ - 0.002, TY_ - 0.002, TX_ + 0.002, TY_ + 0.002, 1.83, H, black_m)
+cyl('paper pendant', TX_, TY_, 1.62, 0.28, 0.24, sheer_mat('pendant paper', (0.97, 0.93, 0.85), 0.92), verts=64)
+box('pendant cord', TX_ - 0.002, TY_ - 0.002, TX_ + 0.002, TY_ + 0.002, 1.9, H, black_m)
 CUR[0] = C_LIGHT
-bpy.ops.object.light_add(type='POINT', location=(*P(TX_, TY_), 1.65))
+bpy.ops.object.light_add(type='POINT', location=(*P(TX_, TY_), 1.76))
 l = bpy.context.object; link(l); l.data.energy = 45; l.data.color = WARM; l.data.shadow_soft_size = 0.2
-downlights([(7.9, 23.0), (7.9, 24.8)], 45)
+downlights([(8.2, 22.9), (8.2, 23.9), (8.2, 24.9), (7.4, 21.0), (8.9, 21.0), (9.9, 21.6)], 45)
 
 # ================================================================ LIVING (east): walnut fluted TV wall, boucle sofa
 CUR[0] = C_KIT
@@ -120,27 +131,25 @@ box('TV', EX - 0.09, 22.4, EX - 0.06, 23.6, 0.95, 1.63, black_glass, bevel=0.003
 CUR[0] = C_DECOR
 book_stack(EX - 0.25, 21.95, 0.5, 3)
 vase(EX - 0.25, 24.0, 0.5, 0.22, 0.07, ceramic['sand'])
-plant('small', EX - 0.25, 22.15, 0.6, 0, 1.0)
-sofa(10.75, 22.0, 11.72, 24.6, 'x+', boucle, walnut)
-cushion(10.95, 22.35, 0.45, 0.44, terracotta, -90)
-cushion(10.95, 24.25, 0.45, 0.44, mat('oat cushion', (0.7, 0.63, 0.52), 0.9), -90)
+plant('small', EX - 0.25, 22.3, 0.5, 0, 0.9)
+sofa(10.75, 22.1, 11.63, 24.4, 'x+', boucle, walnut)
+cushion(11.02, 22.45, 0.45, 0.44, terracotta, -90)
+cushion(11.02, 24.05, 0.45, 0.44, fabric('oat cushion', (0.62, 0.56, 0.47)), -90)
 CUR[0] = C_FURN
-box('coffee table', 12.05, 22.85, 12.95, 23.75, 0.0, 0.36, travertine, bevel=0.03)
+cyl('coffee table', 12.45, 23.2, 0.3, 0.05, 0.36, travertine, verts=96)
+cyl('coffee table foot', 12.45, 23.2, 0.0, 0.3, 0.2, travertine, verts=64)
 CUR[0] = C_DECOR
-book_stack(12.3, 23.1, 0.36, 2)
-cyl('tray', 12.65, 23.5, 0.36, 0.02, 0.15, walnut_h)
-vase(12.65, 23.5, 0.38, 0.14, 0.06, ceramic['dark'])
-lounge_chair(12.95, 24.85, -145, terracotta, 0.82)
+book_stack(12.36, 23.1, 0.35, 2)
+vase(12.58, 23.34, 0.35, 0.13, 0.055, ceramic['dark'])
+lounge_chair(12.85, 24.72, -135, terracotta, 0.76)
 rug('living rug', 10.4, 21.7, 13.55, 24.95, (0.74, 0.69, 0.6), (0.82, 0.78, 0.7))
-paper_floor_lamp(11.15, 25.15, 1.55)
-plant('tall', 9.75, 25.1, 0.0, 60, 1.6)
 CUR[0] = C_DECOR
-curtain_rod(9.15, 13.3, 25.32, 'x', brass)
-curtain('linen W', 9.15, 10.05, 25.32, linen_curtain, axis='x', z1=H - 0.13)
-curtain('linen E', 12.4, 13.3, 25.32, linen_curtain, axis='x', z1=H - 0.13)
+curtain_rod(9.15, 13.3, 25.36, 'x', brass)
+curtain('linen W', 9.15, 9.95, 25.36, linen_curtain, axis='x', z1=H - 0.13)
+curtain('linen E', 12.5, 13.3, 25.36, linen_curtain, axis='x', z1=H - 0.13)
 art('living art', 10.5, 20.46, 11.9, 20.49, 1.2, 2.2, [(0.86, 0.80, 0.70), (0.52, 0.24, 0.13), (0.30, 0.22, 0.16)], frame=walnut_h, seed=3)
 cove_z = cove_island(10.3, 21.3, 13.4, 24.9)
-downlights([(10.7, 21.7), (13.0, 21.7), (10.7, 24.5), (13.0, 24.5)], 45, zc=cove_z)
+downlights([(10.7, 21.7), (13.0, 21.7), (10.7, 24.5), (13.0, 24.5), (11.85, 23.1)], 48, zc=cove_z)
 
 # ================================================================ HALL
 CUR[0] = C_KIT
@@ -151,7 +160,7 @@ box('door handle', 13.15, 17.91, 13.17, 17.95, 0.95, 1.2, brass)
 round_mirror(13.8, 19.0, 1.55, 0.35, 'E')
 box('hall bench', 13.4, 18.6, 13.82, 19.6, 0.0, 0.45, walnut_h, bevel=0.006)
 plant('small', 13.6, 19.45, 0.45, 0, 0.9)
-downlights([(12.9, 18.6), (12.9, 19.8)], 45)
+downlights([(12.9, 18.4), (12.9, 19.3), (12.9, 20.3), (11.6, 20.9), (10.2, 20.9)], 45)
 
 # ================================================================ BEDROOM 1 (B5): rust headboard on the north wall
 CUR[0] = C_KIT
@@ -163,19 +172,20 @@ for nx in (3.0, 5.35):
     table_lamp(nx, 18.12, 0.5, ceramic['terracotta'])
 fronts('wardrobe B5', 2.04, 21.08, 5.5, 21.68, 0, 2.45, 'x', cream, width=0.5, face='y-', carcass=cream)
 box('wardrobe B5 top', 2.04, 21.08, 5.5, 21.68, 2.45, H, ceiling_m, c=C_CEIL)
-lounge_chair(2.7, 18.45, 30, boucle, 0.8)
+art('bedroom 1 art', 3.95, 17.89, 4.65, 17.92, 1.5, 2.2, [(0.87, 0.84, 0.78), (0.58, 0.32, 0.21), (0.34, 0.28, 0.22)], frame=walnut_h, seed=4)
 rug('bedroom 1 rug', 2.9, 18.6, 5.7, 20.75, (0.72, 0.66, 0.56), (0.8, 0.74, 0.64))
-curtain_rod(18.5, 20.85, 2.12, 'y', brass)
-curtain('bedroom 1 linen N', 18.5, 19.1, 2.12, linen_curtain, z1=H - 0.13)
-curtain('bedroom 1 linen S', 20.25, 20.85, 2.12, linen_curtain, z1=H - 0.13)
+curtain_rod(18.5, 20.85, 2.07, 'y', brass)
+curtain('bedroom 1 linen N', 18.5, 19.05, 2.07, linen_curtain, z1=H - 0.13)
+curtain('bedroom 1 linen S', 20.3, 20.85, 2.07, linen_curtain, z1=H - 0.13)
 art('bedroom 1 art', 6.85, 18.9, 6.88, 19.0, 1.0, 1.0, [(0, 0, 0)] * 3) if False else None
-plant('tall', 6.55, 20.8, 0.0, 10, 1.3)
-downlights([(4.3, 20.5), (2.9, 19.6)], 40)
+for hx in (2.985, 3.005, 3.975, 3.995, 4.965, 4.985):
+    box('wardrobe handle', hx, 21.055, hx + 0.01, 21.08, 0.9, 1.5, brass, c=C_KIT)
+downlights([(2.9, 18.9), (2.9, 20.4), (4.3, 20.5), (5.3, 19.3), (6.3, 18.9)], 68)
 
 # ================================================================ BEDROOM 2 (B6): walnut slat wall behind the bed, desk
 slat_wall('walnut bed wall', 2.6, 25.43, 6.4, 25.48, walnut, along='x', slat=0.05, gap=0.015, wall_side='+')
 CUR[0] = C_KIT
-bed(3.7, 23.45, 5.3, 25.43, 'S', walnut_h, fabric('sand duvet', (0.74, 0.68, 0.58)), mat('cream throw', (0.85, 0.8, 0.72), 0.95))
+bed(3.7, 23.45, 5.3, 25.43, 'S', walnut_h, duvet_oat, fabric('clay throw', (0.56, 0.38, 0.28)), [fabric('clay pillow', (0.56, 0.38, 0.28)), linen])
 for nx in (3.3, 5.7):
     CUR[0] = C_FURN
     cyl('round nightstand', nx, 25.2, 0.0, 0.48, 0.2, walnut_h)
@@ -193,10 +203,13 @@ art('bedroom 2 art', 6.85, 22.2, 6.88, 23.6, 1.3, 2.2, [(0.84, 0.78, 0.68), (0.6
 fronts('wardrobe B6', 2.04, 21.94, 3.9, 22.52, 0, 2.45, 'x', cream, width=0.46, face='y+', carcass=cream)
 box('wardrobe B6 top', 2.04, 21.94, 3.9, 22.52, 2.45, H, ceiling_m, c=C_CEIL)
 rug('bedroom 2 rug', 3.0, 22.9, 6.0, 25.0, (0.62, 0.52, 0.42), (0.7, 0.6, 0.5))
-curtain_rod(22.45, 25.0, 2.12, 'y', brass)
-curtain('bedroom 2 linen N', 22.45, 23.05, 2.12, linen_curtain, z1=H - 0.13)
-curtain('bedroom 2 linen S', 24.4, 25.0, 2.12, linen_curtain, z1=H - 0.13)
-downlights([(4.5, 22.9), (4.5, 24.2)], 40)
+for hx in (2.95, 2.97):
+    box('wardrobe handle', hx, 22.52, hx + 0.01, 22.545, 0.9, 1.5, brass, c=C_KIT)
+art('bedroom 2 print', 4.3, 21.93, 5.3, 21.96, 1.15, 2.05, [(0.87, 0.84, 0.78), (0.40, 0.44, 0.36), (0.58, 0.40, 0.29)], frame=walnut_h, seed=6)
+curtain_rod(22.45, 25.0, 2.07, 'y', brass)
+curtain('bedroom 2 linen N', 22.55, 23.05, 2.07, linen_curtain, z1=H - 0.13)
+curtain('bedroom 2 linen S', 24.45, 25.0, 2.07, linen_curtain, z1=H - 0.13)
+downlights([(2.9, 23.2), (2.9, 24.6), (4.7, 22.7), (6.2, 22.6), (6.2, 24.4)], 68)
 
 # ================================================================ BATHROOMS: travertine tiles + microcement, brass, fluted glass, round mirrors
 # bath 1 (B2): x 9.54..11.29, y 17.89..20.22, door at the bottom-left
@@ -204,9 +217,11 @@ CUR[0] = C_KIT
 cladding('bath 1 tiles', 9.54, 17.89, 11.29, 20.22, trav_tile, 0, 1.2, gaps=[('S', 9.65, 10.37)])
 cladding('bath 1 paint', 9.54, 17.89, 11.29, 20.22, micro, 1.2, H, gaps=[('S', 9.65, 10.37)])
 box('bath 1 shower wall', 9.55, 17.9, 11.28, 17.92, 0, 2.3, trav_tile)
-shower_screen(10.2, 18.78, 11.28, 18.79, fluted, brass)
+shower_screen(10.2, 18.77, 11.28, 18.79, clear, brass)
 rain_shower(10.7, 18.3, 10.7, 17.9, brass)
-box('shower niche', 9.56, 18.05, 9.58, 18.6, 1.0, 1.4, niche_glow)
+box('shower shelf', 9.56, 18.1, 9.67, 18.38, 1.05, 1.065, brass)
+cyl('shampoo', 9.62, 18.17, 1.065, 0.19, 0.028, mat('shampoo white', (0.84, 0.83, 0.8), 0.3))
+cyl('body wash', 9.62, 18.26, 1.065, 0.16, 0.028, mat('body wash clay', (0.5, 0.3, 0.2), 0.3))
 toilet(9.55, 19.45, 0, flush_m=brass)
 box('vanity 1', 11.0, 18.95, 11.28, 19.95, 0.45, 0.82, walnut, bevel=0.004)
 box('vanity 1 top', 10.82, 18.93, 11.28, 19.97, 0.82, 0.85, travertine)
@@ -214,13 +229,17 @@ ball('basin 1', 11.0, 19.45, 0.92, 0.2, 0.2, 0.08, porcelain)
 basin_tap(11.24, 19.45, 0.85, brass, 'E', 0.17, 0.3)
 round_mirror(11.27, 19.45, 1.6, 0.32, 'E')
 box('mirror 1 glow', 11.27, 19.1, 11.28, 19.8, 1.95, 1.96, led_soft)
-towel_rail(9.56, 18.95, 19.25, 9.57, brass) if False else None
-downlights([(10.4, 19.6), (10.7, 18.3)], 60)
+towel_radiator(9.55, 19.76, 9.7, 20.14, 'x+', brass, towel_m)
+toiletries(11.02, 19.8, 0.85, 'y')
+downlights([(10.2, 19.2), (10.2, 19.95), (10.9, 19.45)], 105)
+downlights([(9.95, 18.35)], 90)
+interior_door(9.65, 10.37, 20.21, 20.47, 'x', door_m)
 
 # bath 2 (B4, ensuite): x 7.15..8.82, y 17.89..20.18, door from bedroom 1 on the west wall
 cladding('bath 2 tiles', 7.15, 17.89, 8.82, 20.18, trav_tile, 0, 1.2, gaps=[('W', 18.51, 19.22)])
 cladding('bath 2 paint', 7.15, 17.89, 8.82, 20.18, micro, 1.2, H, gaps=[('W', 18.51, 19.22)])
-shower_screen(7.75, 18.7, 8.81, 18.71, fluted, brass)
+shower_screen(7.75, 18.69, 8.81, 18.71, clear, brass)
+box('shower tile 2', 7.16, 17.9, 8.81, 17.92, 1.2, H - 0.004, trav_tile)
 rain_shower(8.3, 18.25, 8.3, 17.9, brass)
 toilet(8.81, 19.55, 180, flush_m=brass)
 box('vanity 2', 7.2, 19.7, 8.3, 20.17, 0.45, 0.8, walnut, bevel=0.004)
@@ -228,7 +247,11 @@ box('vanity 2 top', 7.18, 19.68, 8.32, 20.17, 0.8, 0.83, travertine)
 ball('basin 2', 7.75, 19.93, 0.9, 0.19, 0.19, 0.075, porcelain)
 basin_tap(7.75, 20.13, 0.83, brass, 'S', 0.16, 0.3)
 round_mirror(7.75, 20.16, 1.6, 0.3, 'S')
-downlights([(7.8, 19.2), (7.6, 19.9), (8.3, 18.25)], 80)
+towel_radiator(8.6, 18.82, 8.81, 19.22, 'x-', brass, towel_m)
+toiletries(8.12, 19.98, 0.83)
+downlights([(7.6, 19.0), (7.75, 19.75), (8.45, 19.3)], 105)
+downlights([(7.55, 18.35)], 90)
+interior_door(18.51, 19.22, 6.87, 7.16, 'y', door_m)
 
 # ================================================================ BALCONY (B7): rattan lounge chairs, plants
 for yy in (19.6, 23.8):
@@ -239,7 +262,7 @@ plant('trailing', 0.7, 18.4, 0.0, 0, 1.2)
 plant('tall', 1.2, 25.0, 0.0, 300, 1.3)
 
 # ================================================================ light, cameras, finish
-sky(30, 160, 0.5)              # south window: midday sun coming in
+daylight(sun_from=236, sun_elev=25, sun_power=3.0, sky_power=0.6)      # the south window gets the afternoon sun
 portals()
 PANOS = {'living': (12.35, 21.55), 'kitchen': (9.35, 21.95), 'bedroom1': (4.3, 20.55), 'bedroom2': (4.4, 22.75),
          'bath1': (10.35, 19.5), 'bath2': (7.75, 19.3), 'hall': (12.95, 19.2)}
@@ -247,4 +270,4 @@ for rid, (x, y) in PANOS.items():
     pano_camera(rid, x, y)
 plan_camera((-0.1, 17.6, 14.25, 26.0))
 photo = photo_camera(8.3, 21.4, 12.9, 24.8, 1.25, 17)
-finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.5)
+finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.15, warmth=6700)

@@ -61,8 +61,19 @@ function logoDisc() {
 
 export function TourPage({ tourId, sceneId, back }: { tourId: string; sceneId?: string; back: string }) {
   const tour = findTour(tourId)
-  if (!tour) return <div className="tour-missing">Tour not found</div>
+  if (!tour) return <TourMissing back={back} />
   return <TourViewer tour={tour} sceneId={sceneId} back={back} />
+}
+
+/** An old link to a tour that has been taken down. */
+function TourMissing({ back }: { back: string }) {
+  const mn = useStore((s) => s.lang) === 'mn'
+  return (
+    <div className="tour-missing">
+      <p>{mn ? 'Энэ аялал сайтад байхгүй болсон.' : 'This tour is no longer on the site.'}</p>
+      <a className="btn primary" href={back}>{mn ? 'Төсөл рүү буцах' : 'Back to the project'}</a>
+    </div>
+  )
 }
 
 function TourViewer({ tour, sceneId, back }: { tour: Tour; sceneId?: string; back: string }) {

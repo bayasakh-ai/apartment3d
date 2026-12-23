@@ -41,7 +41,7 @@ rad_m = mat('radiator black', (0.03, 0.03, 0.03), 0.35, 0.2)
 door_m = mat('door white', (0.80, 0.80, 0.785), 0.4)
 bath_floor = tiles('light stone tile', (0.68, 0.67, 0.65), (0.76, 0.75, 0.73), (0.5, 0.49, 0.47), 0.6, 0.6, rough=0.45, veins=False)
 light_stone = stone('vanity stone', (0.74, 0.73, 0.70), (0.80, 0.79, 0.76), (0.82, 0.8, 0.78), 0.4, 0.95)
-clear = glass_thin('shower glass', (0.93, 0.975, 0.96), 0.045)
+clear = glass_thin('shower glass', (0.97, 0.99, 0.982), 0.045)
 
 # ---------------------------------------------------------------- shell
 extra = [
@@ -49,11 +49,7 @@ extra = [
     dict(x0=4.96, y0=15.09, x1=5.13, y1=16.1),                                                # ensuite wall, door 16.1-16.93
 ]
 build_shell(walls, floor_tile, extra)
-for o in [o for o in bpy.data.objects if o.name in ('floor', 'ceiling')]:       # no slab sticking out below bedroom 1's window
-    bpy.data.objects.remove(o)
-for (xa, ya, xb, yb) in ((BOX[0], BOX[1], BOX[2], 13.35), (1.72, 13.35, BOX[2], BOX[3])):
-    box('floor', xa, ya, xb, yb, -0.2, 0, floor_tile)
-    box('ceiling', xa, ya, xb, yb, H, H + 0.25, ceiling_m, c=C_CEIL)
+trim_slabs([(0.0, BOX[1], BOX[2], 13.35), (1.72, 13.35, BOX[2], BOX[3])], floor_tile)
 for (ya, yb) in ((13.6, 14.35), (16.57, 17.74)):
     box('wall by the window', 1.72, ya, 2.021, yb, 0, H - 0.006, walls)  # closes a drawing gap that showed as a dark line
 floor_area('bedroom 2 floor', 2.02, 9.85, 6.88, 13.38, oak_floor)

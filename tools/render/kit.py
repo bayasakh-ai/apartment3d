@@ -1264,6 +1264,8 @@ def daylight(sun_from=250, sun_elev=26, sun_power=4.0, sky_power=0.6, view_power
     mx = wn.new('ShaderNodeMixShader')
     wl.new(co.outputs['Generated'], mp.inputs[0]); wl.new(mp.outputs[0], im.inputs[0]); wl.new(im.outputs[0], vb.inputs[0])
     wl.new(lp.outputs['Is Diffuse Ray'], mx.inputs[0]); wl.new(vb.outputs[0], mx.inputs[1]); wl.new(bg.outputs[0], mx.inputs[2])
+    hs = wn.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = 0.5
+    wl.new(st.outputs[0], hs.inputs['Color']); wl.new(hs.outputs[0], bg.inputs[0])
     wl.new(mx.outputs[0], next(n for n in wn if n.type == 'OUTPUT_WORLD').inputs[0])
     g = bpy.data.objects.get('courtyard')
     if g:
@@ -1352,6 +1354,29 @@ print('ALL DONE')
 """
 
 
+def trim_slabs(rects, floor_m):
+    """Replace the floor and ceiling by pieces that end at the facade, so none sticks out below a window."""
+    for o in [o for o in bpy.data.objects if o.name in ('floor', 'ceiling')]:
+        bpy.data.objects.remove(o)
+    for r_ in rects:
+        box('floor', *r_, -0.2, 0, floor_m, c=C_ARCH)
+        box('ceiling', *r_, H, H + 0.25, ceiling_m, c=C_CEIL)
+
+
+def plan_paper():
+    """A white sheet under the apartment that only the top-down plan camera sees."""
+    m = bpy.data.materials.new('plan paper'); m.use_nodes = True
+    n, L = m.node_tree.nodes, m.node_tree.links
+    n.remove(n['Principled BSDF'])
+    g = n.new('ShaderNodeNewGeometry'); sp = n.new('ShaderNodeSeparateXYZ'); gt = n.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.99999
+    t = n.new('ShaderNodeBsdfTransparent'); e = n.new('ShaderNodeEmission'); e.inputs[0].default_value = (0.86, 0.85, 0.83, 1); mx = n.new('ShaderNodeMixShader')
+    L.new(g.outputs['Incoming'], sp.inputs[0]); L.new(sp.outputs['Z'], gt.inputs[0]); L.new(gt.outputs[0], mx.inputs[0])
+    L.new(t.outputs[0], mx.inputs[1]); L.new(e.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], n['Material Output'].inputs[0])
+    o = box('plan paper', BOX[0] - 5, BOX[1] - 5, BOX[2] + 5, BOX[3] + 5, -0.32, -0.3, m, c=C_ARCH)
+    for a in ('visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'):
+        setattr(o, a, False)
+
+
 def finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.2, warmth=6500):
     if warmth != 6500:
         try:
@@ -1359,6 +1384,8 @@ def finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.2, warmth=6500):
             sc.view_settings.white_balance_temperature = warmth
         except Exception:
             pass
+    if bpy.data.images.get('view_ulaanbaatar.jpg'):
+        plan_paper()
     txt = bpy.data.texts.new('RENDER_ALL_360')
     txt.from_string(RENDER_ALL)
     bt = bpy.data.texts.new('BAKE_FOR_WEB')
@@ -1423,7 +1450,6 @@ def round_mirror(x, y, zc, r, wall, m=None, frame=None):
         o.name = nm
         o.rotation_euler = rot
         o.data.materials.append(mm)
-        bpy.ops.object.shade_smooth()
         out.append(link(o))
     return out
 
