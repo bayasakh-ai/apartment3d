@@ -117,6 +117,7 @@ TOURS.push({
   slots: ['E'],
   plan: '/tours/render-e/plan.jpg',
   planBounds: [21.15, 1.05, 30.55, 10.45],
+  model: modelOf('render-e', [26.35, 7.7]),
   cover: '/img/renders/e-living.jpg',
   note: t('Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.', 'Computer render. Furniture and decor are not included in the price.'),
   scenes: [
@@ -363,6 +364,7 @@ TOURS.push({
 /** Apartment types with a baked 3D model but no 360° tour yet. Once the tour is rendered, move the
  *  planBounds and model lines into its TOURS entry and delete the line here. */
 export const MODELS: { slot: string; project: string; planBounds: [number, number, number, number]; model: Model }[] = [
+  { slot: 'C', project: 'sample', planBounds: [13.75, 17.55, 19.3, 27.25], model: modelOf('render-c', [16.5, 22.4]) },
   { slot: 'D', project: 'sample', planBounds: [21.15, 9.5, 30.35, 18.1], model: modelOf('render-d', [25.4, 13.6]) },
 ]
 
