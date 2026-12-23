@@ -1,0 +1,7588 @@
+[
+ {
+  "tab": "Website",
+  "mn": "Демо төсөл",
+  "en": [
+   "Demo project"
+  ],
+  "where": [
+   "Menu and footer",
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:18",
+   "src/site/pages/HomePage.tsx:21"
+  ],
+  "id": "W1"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хэрхэн ажилладаг",
+  "en": [
+   "How it works"
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:19"
+  ],
+  "id": "W2"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бидний тухай",
+  "en": [
+   "About",
+   "About us"
+  ],
+  "where": [
+   "Menu and footer",
+   "About page"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:20",
+   "src/site/pages/AboutPage.tsx:8"
+  ],
+  "id": "W3"
+ },
+ {
+  "tab": "Website",
+  "mn": "Холбогдох",
+  "en": [
+   "Contact",
+   "Get in touch"
+  ],
+  "where": [
+   "Menu and footer",
+   "About page"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:21",
+   "src/site/pages/AboutPage.tsx:12"
+  ],
+  "id": "W4"
+ },
+ {
+  "tab": "Website",
+  "mn": "Айлууд",
+  "en": [
+   "Apartments"
+  ],
+  "where": [
+   "Menu and footer",
+   "Project page"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:22",
+   "src/site/pages/ProjectPage.tsx:28"
+  ],
+  "id": "W5"
+ },
+ {
+  "tab": "Website",
+  "mn": "360° аялал",
+  "en": [
+   "360° tours"
+  ],
+  "where": [
+   "Menu and footer",
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:23",
+   "src/site/pages/HomePage.tsx:35"
+  ],
+  "id": "W6"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тооцоолуур",
+  "en": [
+   "Calculator"
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:24"
+  ],
+  "id": "W7"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үзлэгт бүртгүүлэх",
+  "en": [
+   "Book a viewing"
+  ],
+  "where": [
+   "Menu and footer",
+   "Project page",
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:25",
+   "src/site/pages/ProjectPage.tsx:50",
+   "src/i18n.ts:18"
+  ],
+  "id": "W8"
+ },
+ {
+  "tab": "Website",
+  "mn": "Танилцуулга авах",
+  "en": [
+   "Book a demo"
+  ],
+  "where": [
+   "Menu and footer",
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:26",
+   "src/site/pages/HomePage.tsx:19"
+  ],
+  "id": "W9"
+ },
+ {
+  "tab": "Website",
+  "mn": "Төсөл",
+  "en": [
+   "Project"
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:27"
+  ],
+  "id": "W10"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D",
+  "en": [
+   "3D"
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:121"
+  ],
+  "id": "W11"
+ },
+ {
+  "tab": "Website",
+  "mn": "360°",
+  "en": [
+   "360°"
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/Nav.tsx:122"
+  ],
+  "id": "W12"
+ },
+ {
+  "tab": "Website",
+  "mn": "Худалдан авагчдад",
+  "en": [
+   "For buyers"
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/SideMenu.tsx:11"
+  ],
+  "id": "W13"
+ },
+ {
+  "tab": "Website",
+  "mn": "Барилгын компаниудад",
+  "en": [
+   "For developers"
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/SideMenu.tsx:12"
+  ],
+  "id": "W14"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байраа баригдахаас нь өмнө харуулна.",
+  "en": [
+   "Show the home before it is built."
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/Footer.tsx:9"
+  ],
+  "id": "W15"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D танхимыг Bayasakh3D бүтээв",
+  "en": [
+   "3D showroom by Bayasakh3D"
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/Footer.tsx:10"
+  ],
+  "id": "W16"
+ },
+ {
+  "tab": "Website",
+  "mn": "Жишээ төсөл: нэр, холбоо барих мэдээлэл нь жишээ.",
+  "en": [
+   "Demo project: its names and contacts are samples."
+  ],
+  "where": [
+   "Menu and footer"
+  ],
+  "refs": [
+   "src/site/Footer.tsx:11"
+  ],
+  "id": "W17"
+ },
+ {
+  "tab": "Website",
+  "mn": "Барихаасаа өмнө байраа харуулаарай",
+  "en": [
+   "Show the home before you build it"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:16"
+  ],
+  "id": "W18"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зураг төслийг тань утсаар үзэх 3D танхим, 360° аялал болгоно.",
+  "en": [
+   "Your plan sheets become a 3D showroom and 360° tours buyers open on a phone."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:17"
+  ],
+  "id": "W19"
+ },
+ {
+  "tab": "Website",
+  "mn": "Демо төсөл үзэх",
+  "en": [
+   "Open the demo project"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:18"
+  ],
+  "id": "W20"
+ },
+ {
+  "tab": "Website",
+  "mn": "A төрлийн айл үдшийн гэрэлд. 1-р байрны зураг төслөөс Blender-т рендерлэв.",
+  "en": [
+   "Type A apartment at dusk, rendered in Blender from building 1’s plan sheets."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:20"
+  ],
+  "id": "W21"
+ },
+ {
+  "tab": "Website",
+  "mn": "Орон сууцны байр",
+  "en": [
+   "Residential buildings"
+  ],
+  "where": [
+   "Home page (for developers)",
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:22",
+   "src/site/pages/ProjectPage.tsx:19"
+  ],
+  "id": "W22"
+ },
+ {
+  "tab": "Website",
+  "mn": "Айл",
+  "en": [
+   "Apartments",
+   "Apartment"
+  ],
+  "where": [
+   "Home page (for developers)",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:23",
+   "src/site/pages/ReservePage.tsx:15"
+  ],
+  "id": "W23"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бодит рендертэй төрөл",
+  "en": [
+   "Types rendered"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:24"
+  ],
+  "id": "W24"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} айл одоо сул",
+  "en": [
+   "{n} apartments available now"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:25"
+  ],
+  "id": "W25"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нэг холбоосонд бүх хотхон",
+  "en": [
+   "The whole complex in one link"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:26"
+  ],
+  "id": "W26"
+ },
+ {
+  "tab": "Website",
+  "mn": "Худалдан авагч хотхоноос байр, давхар, айл, өрөө рүү шууд орно.",
+  "en": [
+   "Buyers go from the complex to a building, a floor, an apartment and a room."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:27"
+  ],
+  "id": "W27"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хотхон эргэн тойрныхоо хамт, компьютерийн рендер",
+  "en": [
+   "The complex in its surroundings, computer render"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:28"
+  ],
+  "id": "W28"
+ },
+ {
+  "tab": "Website",
+  "mn": "Давхар: айл бүр төлөв, талбайтайгаа",
+  "en": [
+   "A floor: every apartment with its status and area"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:29"
+  ],
+  "id": "W29"
+ },
+ {
+  "tab": "Website",
+  "mn": "Айл: өрөө бүр нэр, талбайтайгаа",
+  "en": [
+   "An apartment: every room with its name and area"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:30"
+  ],
+  "id": "W30"
+ },
+ {
+  "tab": "Website",
+  "mn": "Танхимд юу байдаг вэ",
+  "en": [
+   "What the showroom holds"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:31"
+  ],
+  "id": "W31"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хотхон 3D-ээр",
+  "en": [
+   "The complex in 3D"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:33"
+  ],
+  "id": "W32"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бүх байр, давхар, айл нэг дор. Үнэ, төлөв нь админаас шууд шинэчлэгдэнэ.",
+  "en": [
+   "Every building, floor and apartment, with prices and statuses updated live from the admin page."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:33"
+  ],
+  "id": "W33"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D нээх",
+  "en": [
+   "Open 3D"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:33"
+  ],
+  "id": "W34"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бодит нарны гэрэл",
+  "en": [
+   "Real sunlight"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:34"
+  ],
+  "id": "W35"
+ },
+ {
+  "tab": "Website",
+  "mn": "Улаанбаатарын нарны байрлалаар өвөл, зунд өрөөнд гэрэл хэрхэн тусахыг харуулна.",
+  "en": [
+   "Winter and summer sun entering each room, from the real sun position over Ulaanbaatar."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:34"
+  ],
+  "id": "W36"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нарыг үзэх",
+  "en": [
+   "See the sun"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:34"
+  ],
+  "id": "W37"
+ },
+ {
+  "tab": "Website",
+  "mn": "Загвар байргүй айлыг ч тавилгатай нь рендерлэж, өрөө өрөөгөөр үзүүлнэ.",
+  "en": [
+   "Apartments with no model home are rendered furnished and shown room by room."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:35"
+  ],
+  "id": "W38"
+ },
+ {
+  "tab": "Website",
+  "mn": "Аялал эхлүүлэх",
+  "en": [
+   "Start a tour",
+   "Start the tour"
+  ],
+  "where": [
+   "Home page (for developers)",
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:35",
+   "src/site/pages/ProjectPage.tsx:41"
+  ],
+  "id": "W39"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тооцоолуур ба захиалга",
+  "en": [
+   "Payments and reservations"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:36"
+  ],
+  "id": "W40"
+ },
+ {
+  "tab": "Website",
+  "mn": "Сарын төлбөрөө тооцож, үзлэгт бүртгүүлж, айлаа онлайнаар захиална.",
+  "en": [
+   "Buyers work out the monthly payment, book a viewing and reserve online."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:36"
+  ],
+  "id": "W41"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тооцоолох",
+  "en": [
+   "Try it"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:36"
+  ],
+  "id": "W42"
+ },
+ {
+  "tab": "Website",
+  "mn": "зургийн хуудаснаас 3D болгосон",
+  "en": [
+   "plan sheets turned into 3D"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:39"
+  ],
+  "id": "W43"
+ },
+ {
+  "tab": "Website",
+  "mn": "айл демо хотхонд",
+  "en": [
+   "apartments in the demo complex"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:40"
+  ],
+  "id": "W44"
+ },
+ {
+  "tab": "Website",
+  "mn": "айлын төрөл бодит рендертэй",
+  "en": [
+   "apartment types rendered"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:41"
+  ],
+  "id": "W45"
+ },
+ {
+  "tab": "Website",
+  "mn": "Загвар байргүй ч бодитоор",
+  "en": [
+   "Real, without a model home"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:43"
+  ],
+  "id": "W46"
+ },
+ {
+  "tab": "Website",
+  "mn": "Айлын төрөл бүрийг таны зураг төслийн хэмжээгээр тавилга, гал тогоотой нь рендерлэнэ.",
+  "en": [
+   "Each apartment type is rendered at your plan’s real size, furnished, kitchen and all."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:44"
+  ],
+  "id": "W47"
+ },
+ {
+  "tab": "Website",
+  "mn": "Төрөл бүрт 4–7 өрөөний 360° зураг",
+  "en": [
+   "4 to 7 rooms in 360° per type"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:46"
+  ],
+  "id": "W48"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өрөө хооронд сумаар шилжинэ",
+  "en": [
+   "Arrows walk from room to room"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:47"
+  ],
+  "id": "W49"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хана, шал, тавилгыг таны сонгосноор",
+  "en": [
+   "Walls, floors and furniture to your choice"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:48"
+  ],
+  "id": "W50"
+ },
+ {
+  "tab": "Website",
+  "mn": "A төрлийн аялал үзэх",
+  "en": [
+   "Tour type A"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:50"
+  ],
+  "id": "W51"
+ },
+ {
+  "tab": "Website",
+  "mn": "A төрлийн айлын гал тогоо",
+  "en": [
+   "Type A kitchen"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:51"
+  ],
+  "id": "W52"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хэрхэн эхлэх вэ",
+  "en": [
+   "How to start"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:52"
+  ],
+  "id": "W53"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зургаа илгээнэ",
+  "en": [
+   "Send the plans"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:54"
+  ],
+  "id": "W54"
+ },
+ {
+  "tab": "Website",
+  "mn": "Давхрын зураг, фасадын зургаа PDF эсвэл зургаар илгээнэ.",
+  "en": [
+   "Send floor plans and facades as PDFs or images."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:54"
+  ],
+  "id": "W55"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бид танхимыг бэлтгэнэ",
+  "en": [
+   "We build the showroom"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:55"
+  ],
+  "id": "W56"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хотхоны 3D, айлын төрлүүдийн 360° аялал, үнэ, төлвийг тохируулна.",
+  "en": [
+   "The 3D complex, 360° tours of each type, prices and statuses."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:55"
+  ],
+  "id": "W57"
+ },
+ {
+  "tab": "Website",
+  "mn": "Холбоосоо хуваалцана",
+  "en": [
+   "Share the link"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:56"
+  ],
+  "id": "W58"
+ },
+ {
+  "tab": "Website",
+  "mn": "Брошюрт QR код хэвлэж, хүсэлтүүдийг Telegram болон админаас авна.",
+  "en": [
+   "Print QR codes on brochures; requests arrive on Telegram and in the admin page."
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:56"
+  ],
+  "id": "W59"
+ },
+ {
+  "tab": "Website",
+  "mn": "Төслөө эхлүүлэх",
+  "en": [
+   "Start your project"
+  ],
+  "where": [
+   "Home page (for developers)"
+  ],
+  "refs": [
+   "src/site/pages/HomePage.tsx:58"
+  ],
+  "id": "W60"
+ },
+ {
+  "tab": "Website",
+  "mn": "Айл сонгох",
+  "en": [
+   "Choose an apartment"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:16"
+  ],
+  "id": "W61"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байршил",
+  "en": [
+   "Location"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:17"
+  ],
+  "id": "W62"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ашиглалтад орох",
+  "en": [
+   "Ready"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:18"
+  ],
+  "id": "W63"
+ },
+ {
+  "tab": "Website",
+  "mn": "Давхар",
+  "en": [
+   "Floors",
+   "Floor"
+  ],
+  "where": [
+   "Project page",
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:20",
+   "src/i18n.ts:38",
+   "src/site/pages/ReservePage.tsx:22"
+  ],
+  "id": "W64"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нийт айл",
+  "en": [
+   "Apartments"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:21"
+  ],
+  "id": "W65"
+ },
+ {
+  "tab": "Website",
+  "mn": "Одоо сул",
+  "en": [
+   "Available now"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:22"
+  ],
+  "id": "W66"
+ },
+ {
+  "tab": "Website",
+  "mn": "A төрлийн айл үдшийн гэрэлд, компьютерийн рендер",
+  "en": [
+   "Type A apartment at dusk, computer render"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:23"
+  ],
+  "id": "W67"
+ },
+ {
+  "tab": "Website",
+  "mn": "Шууд мэдээлэл",
+  "en": [
+   "Live"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:24"
+  ],
+  "id": "W68"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} сул",
+  "en": [
+   "{n} free",
+   "{n} available"
+  ],
+  "where": [
+   "Project page",
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:25",
+   "src/i18n.ts:9"
+  ],
+  "id": "W69"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нийт {n} айл сул",
+  "en": [
+   "{n} apartments available"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:26"
+  ],
+  "id": "W70"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бүх айл",
+  "en": [
+   "All apartments"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:27"
+  ],
+  "id": "W71"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үнэ, сул айлын тоо борлуулалтын албанаас шууд шинэчлэгдэнэ.",
+  "en": [
+   "Prices and availability come live from the sales office."
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:29"
+  ],
+  "id": "W72"
+ },
+ {
+  "tab": "Website",
+  "mn": "Төрөл",
+  "en": [
+   "Type"
+  ],
+  "where": [
+   "Project page",
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:30",
+   "src/i18n.ts:203"
+  ],
+  "id": "W73"
+ },
+ {
+  "tab": "Website",
+  "mn": "Талбай",
+  "en": [
+   "Area"
+  ],
+  "where": [
+   "Project page",
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:31",
+   "src/i18n.ts:14",
+   "src/site/pages/ReservePage.tsx:24"
+  ],
+  "id": "W74"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үнэ",
+  "en": [
+   "Price"
+  ],
+  "where": [
+   "Project page",
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:32",
+   "src/i18n.ts:15",
+   "src/site/pages/ReservePage.tsx:25"
+  ],
+  "id": "W75"
+ },
+ {
+  "tab": "Website",
+  "mn": "Сул",
+  "en": [
+   "Available"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:33"
+  ],
+  "id": "W76"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} өрөө",
+  "en": [
+   "{n} rooms",
+   "{n}-room"
+  ],
+  "where": [
+   "Project page",
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:34",
+   "src/site/pages/ProjectPage.tsx:42",
+   "src/i18n.ts:12"
+  ],
+  "id": "W77"
+ },
+ {
+  "tab": "Website",
+  "mn": "{p}-өөс",
+  "en": [
+   "from {p}"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:35"
+  ],
+  "id": "W78"
+ },
+ {
+  "tab": "Website",
+  "mn": "Дууссан",
+  "en": [
+   "Sold out"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:36"
+  ],
+  "id": "W79"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D-ээр сонгох",
+  "en": [
+   "Choose in 3D"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:37"
+  ],
+  "id": "W80"
+ },
+ {
+  "tab": "Website",
+  "mn": "Айлаа 3D дээр сонгоод «Онлайн захиалах» товчоор захиалж болно. Энэ нь туршилтын хувилбар, төлбөр авахгүй.",
+  "en": [
+   "Pick an apartment in 3D and press \"Reserve online\". This is a test version; no payment is taken."
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:38"
+  ],
+  "id": "W81"
+ },
+ {
+  "tab": "Website",
+  "mn": "Айлын дотор",
+  "en": [
+   "Inside the apartments"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:39"
+  ],
+  "id": "W82"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өрөө бүрт эргэн тойрноо харж, сумаар нөгөө өрөө рүү шилжинэ.",
+  "en": [
+   "Look around every room and follow the arrows to the next."
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:40"
+  ],
+  "id": "W83"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байр сонгох",
+  "en": [
+   "Choose a building"
+  ],
+  "where": [
+   "Project page",
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:43",
+   "src/i18n.ts:109"
+  ],
+  "id": "W84"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хотхоныг эргүүлж хараад, байр дээр дарж давхар, айлаа 3D-ээр сонгоно.",
+  "en": [
+   "Turn the complex around, then tap a building to pick a floor and apartment in 3D."
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:44"
+  ],
+  "id": "W85"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хэрхэн худалдан авах вэ",
+  "en": [
+   "How to buy"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:45"
+  ],
+  "id": "W86"
+ },
+ {
+  "tab": "Website",
+  "mn": "Сард хэд төлөх вэ",
+  "en": [
+   "What you would pay each month"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:46"
+  ],
+  "id": "W87"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үнэ, урьдчилгаа, хугацаагаа оруулахад сарын төлбөр гарна. Айл бүрийн 3D хуудсанд ч бий.",
+  "en": [
+   "Enter the price, down payment and term to see the monthly payment. Every apartment in 3D has it too."
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:47"
+  ],
+  "id": "W88"
+ },
+ {
+  "tab": "Website",
+  "mn": "Барилгын компани",
+  "en": [
+   "The developer"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:48"
+  ],
+  "id": "W89"
+ },
+ {
+  "tab": "Website",
+  "mn": "Түгээмэл асуулт",
+  "en": [
+   "Questions"
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:49"
+  ],
+  "id": "W90"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нэр, утсаа үлдээвэл борлуулалтын ажилтан залгаж цаг товлоно.",
+  "en": [
+   "Leave your name and phone; the sales team will call to set a time."
+  ],
+  "where": [
+   "Project page"
+  ],
+  "refs": [
+   "src/site/pages/ProjectPage.tsx:51"
+  ],
+  "id": "W91"
+ },
+ {
+  "tab": "Website",
+  "mn": "Чирж эргүүлэх",
+  "en": [
+   "Drag to rotate"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:13"
+  ],
+  "id": "W92"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зүүн тийш эргүүлэх",
+  "en": [
+   "Rotate left"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:14"
+  ],
+  "id": "W93"
+ },
+ {
+  "tab": "Website",
+  "mn": "Баруун тийш эргүүлэх",
+  "en": [
+   "Rotate right"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:15"
+  ],
+  "id": "W94"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хотхоны бодит харагдац, чирж эргүүлнэ",
+  "en": [
+   "Realistic view of the complex; drag to rotate"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:16"
+  ],
+  "id": "W95"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} сул айл",
+  "en": [
+   "{n} available"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:17"
+  ],
+  "id": "W96"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үйлчилгээ",
+  "en": [
+   "Shops"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:18"
+  ],
+  "id": "W97"
+ },
+ {
+  "tab": "Website",
+  "mn": "Цэцэрлэг",
+  "en": [
+   "Daycare"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:19"
+  ],
+  "id": "W98"
+ },
+ {
+  "tab": "Website",
+  "mn": "Компьютерийн рендер. Эргэн тойрны хороолол жишээ бөгөөд бодит зураглал биш.",
+  "en": [
+   "Computer render. The surrounding neighbourhood is illustrative, not a survey."
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:20"
+  ],
+  "id": "W99"
+ },
+ {
+  "tab": "Website",
+  "mn": "Урдаас",
+  "en": [
+   "From the south"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:22"
+  ],
+  "id": "W100"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зүүнээс",
+  "en": [
+   "From the east"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:22"
+  ],
+  "id": "W101"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хойноос",
+  "en": [
+   "From the north"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:22"
+  ],
+  "id": "W102"
+ },
+ {
+  "tab": "Website",
+  "mn": "Баруунаас",
+  "en": [
+   "From the west"
+  ],
+  "where": [
+   "Project page: rotating view"
+  ],
+  "refs": [
+   "src/site/SiteSpin.tsx:22"
+  ],
+  "id": "W103"
+ },
+ {
+  "tab": "Website",
+  "mn": "6%-ийн ипотек",
+  "en": [
+   "6% mortgage"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:37"
+  ],
+  "id": "W104"
+ },
+ {
+  "tab": "Website",
+  "mn": "Засгийн газар, Монголбанкны хөтөлбөр. Дээд хэмжээ 150 сая ₮, банк бүрт өөр байж болно.",
+  "en": [
+   "Government and Bank of Mongolia programme. Up to MNT 150 million; banks may differ."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:42"
+  ],
+  "id": "W105"
+ },
+ {
+  "tab": "Website",
+  "mn": "Банкны зээл",
+  "en": [
+   "Bank loan"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:45"
+  ],
+  "id": "W106"
+ },
+ {
+  "tab": "Website",
+  "mn": "Арилжааны банкны орон сууцны зээлийн ойролцоо хүү.",
+  "en": [
+   "Typical commercial bank housing loan rate."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:49"
+  ],
+  "id": "W107"
+ },
+ {
+  "tab": "Website",
+  "mn": "Барилгын компаниудад туршилтын хөтөлбөр нээлттэй байна. Нэг төсөл дээр үнэ төлбөргүй туршиж, худалдан авагчдын хүсэлт хэрхэн өсөхийг өөрөө хараарай.",
+  "en": [
+   "Pilot program open for developers: try it free on one project and see how buyer requests grow."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:75"
+  ],
+  "id": "W108"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бид Улаанбаатарт байрлах программ хангамжийн жижиг баг. Шинэ байр худалдан авах нь амьдралын хамгийн том шийдвэрүүдийн нэг боловч ихэнх хүмүүс зөвхөн хавтгай зураг, тоглоомын загвар байшингаар шийдвэр гаргадаг. Бид үүнийг өөрчлөхийг зорьж байна.",
+  "en": [
+   "We are a small software team in Ulaanbaatar. Buying a new apartment is one of the biggest decisions in life, yet most people decide from flat drawings and a scale model. We want to change that."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:80"
+  ],
+  "id": "W109"
+ },
+ {
+  "tab": "Website",
+  "mn": "Худалдан авагч бүр шийдвэрээ гаргахаасаа өмнө байраа бодитоор харах ёстой.",
+  "en": [
+   "Every buyer should see their home for real before they decide."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:84"
+  ],
+  "id": "W110"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ил тод",
+  "en": [
+   "Transparent"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:86"
+  ],
+  "id": "W111"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бодит хэмжээ, бодит нарны гэрэл, бодит үнэ.",
+  "en": [
+   "Real sizes, real sunlight, real prices."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:86"
+  ],
+  "id": "W112"
+ },
+ {
+  "tab": "Website",
+  "mn": "Энгийн",
+  "en": [
+   "Simple"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:87"
+  ],
+  "id": "W113"
+ },
+ {
+  "tab": "Website",
+  "mn": "Утсаараа нэг товшоод л үзнэ.",
+  "en": [
+   "One tap on a phone, nothing to install."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:87"
+  ],
+  "id": "W114"
+ },
+ {
+  "tab": "Website",
+  "mn": "Орон нутгийн",
+  "en": [
+   "Local"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:88"
+  ],
+  "id": "W115"
+ },
+ {
+  "tab": "Website",
+  "mn": "Монгол хэл, монгол хотхонд зориулсан.",
+  "en": [
+   "Built in Mongolian, for Mongolian housing."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:88"
+  ],
+  "id": "W116"
+ },
+ {
+  "tab": "Website",
+  "mn": "Улаанбаатар хот, Сүхбаатар дүүрэг",
+  "en": [
+   "Sükhbaatar District, Ulaanbaatar"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:99"
+  ],
+  "id": "W117"
+ },
+ {
+  "tab": "Website",
+  "mn": "Даваа–Баасан 09:00–18:00",
+  "en": [
+   "Mon–Fri 09:00–18:00"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:100"
+  ],
+  "id": "W118"
+ },
+ {
+  "tab": "Website",
+  "mn": "Жишээ хотхон",
+  "en": [
+   "Sample Residence",
+   "Sample complex (placeholder project name)"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:113",
+   "src/data/real.ts:78"
+  ],
+  "id": "W119"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ногоон хашаа, өдөр өнжүүлэх төв, үйлчилгээний төвтэй 4 байрны хотхон",
+  "en": [
+   "Four towers around a green courtyard, with a daycare and a service building"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:114"
+  ],
+  "id": "W120"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хан-Уул дүүрэг, Улаанбаатар",
+  "en": [
+   "Khan-Uul District, Ulaanbaatar"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:115"
+  ],
+  "id": "W121"
+ },
+ {
+  "tab": "Website",
+  "mn": "2028 оны 3-р улиралд ашиглалтад орно",
+  "en": [
+   "Ready in Q3 2028"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:116"
+  ],
+  "id": "W122"
+ },
+ {
+  "tab": "Website",
+  "mn": "Жишээ Констракшн ХХК",
+  "en": [
+   "Sample Construction LLC (placeholder company)"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:125"
+  ],
+  "id": "W123"
+ },
+ {
+  "tab": "Website",
+  "mn": "2010 оноос хойш Улаанбаатарт орон сууцны барилга барьж буй компани. Бид чанартай материал, цагтаа хүлээлгэн өгөх зарчимд тулгуурладаг.",
+  "en": [
+   "Building residential housing in Ulaanbaatar since 2010, with quality materials and on-time delivery."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:126"
+  ],
+  "id": "W124"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хан-Уул дүүрэг, 15-р хороо, борлуулалтын төв",
+  "en": [
+   "Sales office, 15th khoroo, Khan-Uul District"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:137"
+  ],
+  "id": "W125"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өдөр бүр 10:00–19:00",
+  "en": [
+   "Every day 10:00–19:00"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:138"
+  ],
+  "id": "W126"
+ },
+ {
+  "tab": "Website",
+  "mn": "Урьдчилгаа",
+  "en": [
+   "Down payment"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About",
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/content/site.ts:147",
+   "src/i18n.ts:88"
+  ],
+  "id": "W127"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гэрээ байгуулахад үнийн дүнгийн 30%. Үлдэгдлийг барилгын явцаар хуваан төлнө.",
+  "en": [
+   "30% of the price when signing; the rest in instalments during construction."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:147"
+  ],
+  "id": "W128"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ипотекийн зээл",
+  "en": [
+   "Mortgage"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:148"
+  ],
+  "id": "W129"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хамтрагч банкуудаар дамжуулан ипотекийн зээл авах боломжтой. Борлуулалтын ажилтан бичиг баримтад тусална.",
+  "en": [
+   "Mortgages available through partner banks; our sales team helps with the paperwork."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:148"
+  ],
+  "id": "W130"
+ },
+ {
+  "tab": "Website",
+  "mn": "Шаардлагатай бичиг баримт",
+  "en": [
+   "Documents needed"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:149"
+  ],
+  "id": "W131"
+ },
+ {
+  "tab": "Website",
+  "mn": "Иргэний үнэмлэх, орлогын тодорхойлолт (зээлээр авах бол), гэрлэлтийн гэрчилгээ (хамтран өмчлөх бол).",
+  "en": [
+   "ID card, proof of income (for a mortgage), marriage certificate (for joint ownership)."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:149"
+  ],
+  "id": "W132"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалга",
+  "en": [
+   "Reservation"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:150"
+  ],
+  "id": "W133"
+ },
+ {
+  "tab": "Website",
+  "mn": "Сонгосон айлаа 7 хоног хүртэл захиалж барих боломжтой.",
+  "en": [
+   "You can reserve the apartment you choose for up to 7 days."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:150"
+  ],
+  "id": "W134"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байр хэзээ ашиглалтад орох вэ?",
+  "en": [
+   "When will the apartments be ready?"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:153"
+  ],
+  "id": "W135"
+ },
+ {
+  "tab": "Website",
+  "mn": "2028 оны 3-р улиралд ашиглалтад орж, түлхүүр хүлээлгэн өгнө.",
+  "en": [
+   "Handover is planned for Q3 2028."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:153"
+  ],
+  "id": "W136"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D дээр харагдаж буй хэмжээ бодит уу?",
+  "en": [
+   "Are the sizes in 3D real?"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:154"
+  ],
+  "id": "W137"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тийм, 3D загварыг зураг төслийн бодит хэмжээгээр бүтээсэн. Тавилга нь зөвхөн жишээ.",
+  "en": [
+   "Yes, the 3D model is built from the real plan dimensions. Furniture is only an example."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:154"
+  ],
+  "id": "W138"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үнэ өөрчлөгдөх үү?",
+  "en": [
+   "Can prices change?"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:155"
+  ],
+  "id": "W139"
+ },
+ {
+  "tab": "Website",
+  "mn": "Сайт дээрх үнэ одоогийн үнэ. Гэрээ байгуулсны дараа таны үнэ өөрчлөгдөхгүй.",
+  "en": [
+   "Prices on the site are current. Once you sign, your price is fixed."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:155"
+  ],
+  "id": "W140"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байраа биечлэн үзэж болох уу?",
+  "en": [
+   "Can I visit in person?"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:156"
+  ],
+  "id": "W141"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тийм, «Үзлэгт бүртгүүлэх» товч дарж цаг товлоорой. Загвар байр борлуулалтын төвд бий.",
+  "en": [
+   "Yes, tap \"Book a viewing\" to schedule. A model apartment is at the sales office."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:156"
+  ],
+  "id": "W142"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зогсоол үнэд орсон уу?",
+  "en": [
+   "Is parking included?"
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:157"
+  ],
+  "id": "W143"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үгүй, зогсоолыг тусад нь худалдаж авна.",
+  "en": [
+   "No, parking spaces are sold separately."
+  ],
+  "where": [
+   "Project facts, FAQ, loans, About"
+  ],
+  "refs": [
+   "src/content/site.ts:157"
+  ],
+  "id": "W144"
+ },
+ {
+  "tab": "Website",
+  "mn": "Энэ төслийн 3D загварт айл байхгүй байна. Админ дээр айлуудтай загвар оруулна уу.",
+  "en": [
+   "This project's 3D model has no apartments yet. Add a model with apartments in admin."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:6"
+  ],
+  "id": "W145"
+ },
+ {
+  "tab": "Website",
+  "mn": "Давхар сонгох",
+  "en": [
+   "Choose a floor"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:7"
+  ],
+  "id": "W146"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} давхар",
+  "en": [
+   "Floor {n}",
+   "floor {n}",
+   "{n} floors"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:8",
+   "src/i18n.ts:37",
+   "src/i18n.ts:57"
+  ],
+  "id": "W147"
+ },
+ {
+  "tab": "Website",
+  "mn": "Сул байр алга",
+  "en": [
+   "none available"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:10"
+  ],
+  "id": "W148"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бүгд",
+  "en": [
+   "All"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:11"
+  ],
+  "id": "W149"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} тоот",
+  "en": [
+   "Unit {n}"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:13"
+  ],
+  "id": "W150"
+ },
+ {
+  "tab": "Website",
+  "mn": "1 м² үнэ",
+  "en": [
+   "Per м²"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:16"
+  ],
+  "id": "W151"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өрөөнүүд · дарж дотор нь орно",
+  "en": [
+   "Rooms · tap to step inside"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:17"
+  ],
+  "id": "W152"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нэр",
+  "en": [
+   "Name"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:19"
+  ],
+  "id": "W153"
+ },
+ {
+  "tab": "Website",
+  "mn": "Утасны дугаар",
+  "en": [
+   "Phone"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:20"
+  ],
+  "id": "W154"
+ },
+ {
+  "tab": "Website",
+  "mn": "Илгээх",
+  "en": [
+   "Send request",
+   "Send"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:21",
+   "src/i18n.ts:156"
+  ],
+  "id": "W155"
+ },
+ {
+  "tab": "Website",
+  "mn": "Баярлалаа! {n} тоотын хүсэлтийг хүлээн авлаа. Борлуулалтын ажилтан удахгүй холбогдоно.",
+  "en": [
+   "Thank you! Your request for unit {n} was received. The sales team will call you soon."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:22"
+  ],
+  "id": "W156"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тайлбар, тохиромжтой цаг (заавал биш)",
+  "en": [
+   "Message or a good time to call (optional)"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:23"
+  ],
+  "id": "W157"
+ },
+ {
+  "tab": "Website",
+  "mn": "Илгээж байна…",
+  "en": [
+   "Sending…"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/i18n.ts:24",
+   "src/site/pages/ReservePage.tsx:49"
+  ],
+  "id": "W158"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нэр болон утасны дугаараа шалгана уу.",
+  "en": [
+   "Please check your name and phone number."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:25"
+  ],
+  "id": "W159"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хэт олон хүсэлт илгээлээ. Түр хүлээгээд дахин оролдоно уу.",
+  "en": [
+   "Too many requests. Please wait a few minutes and try again."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:26"
+  ],
+  "id": "W160"
+ },
+ {
+  "tab": "Website",
+  "mn": "Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.",
+  "en": [
+   "Could not send. Check your connection and try again."
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/i18n.ts:27",
+   "src/site/pages/ReservePage.tsx:57"
+  ],
+  "id": "W161"
+ },
+ {
+  "tab": "Website",
+  "mn": "Энэ байр зарагдсан.",
+  "en": [
+   "This unit is sold."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:28"
+  ],
+  "id": "W162"
+ },
+ {
+  "tab": "Website",
+  "mn": "Чирж эргэн тойрноо харна уу. Цаг, улирлыг сольж нарны гэрлийг харна уу.",
+  "en": [
+   "Drag to look around. Change the time and season to see the sunlight."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:29"
+  ],
+  "id": "W163"
+ },
+ {
+  "tab": "Website",
+  "mn": "Барилга",
+  "en": [
+   "Building"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:33"
+  ],
+  "id": "W164"
+ },
+ {
+  "tab": "Website",
+  "mn": "Жишээ",
+  "en": [
+   "Sample"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:34"
+  ],
+  "id": "W165"
+ },
+ {
+  "tab": "Website",
+  "mn": "Миний оруулсан",
+  "en": [
+   "My import"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:35"
+  ],
+  "id": "W166"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зураг оруулах →",
+  "en": [
+   "Import a floor plan →"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:36"
+  ],
+  "id": "W167"
+ },
+ {
+  "tab": "Website",
+  "mn": "Боломжтой",
+  "en": [
+   "Available"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:39"
+  ],
+  "id": "W168"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалагдсан",
+  "en": [
+   "Reserved"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:40"
+  ],
+  "id": "W169"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зарагдсан",
+  "en": [
+   "Sold"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:41"
+  ],
+  "id": "W170"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өнөөдөр",
+  "en": [
+   "Today"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:42"
+  ],
+  "id": "W171"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өвөл",
+  "en": [
+   "Winter"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:43"
+  ],
+  "id": "W172"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хавар",
+  "en": [
+   "Spring"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:44"
+  ],
+  "id": "W173"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зун",
+  "en": [
+   "Summer"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:45"
+  ],
+  "id": "W174"
+ },
+ {
+  "tab": "Website",
+  "mn": "Намар",
+  "en": [
+   "Autumn"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:46"
+  ],
+  "id": "W175"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нар мандах {r} · жаргах {s}",
+  "en": [
+   "Sunrise {r} · sunset {s}"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:47"
+  ],
+  "id": "W176"
+ },
+ {
+  "tab": "Website",
+  "mn": "Буцах",
+  "en": [
+   "Back"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/i18n.ts:48",
+   "src/site/pages/ReservePage.tsx:31"
+  ],
+  "id": "W177"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өдрийн цаг",
+  "en": [
+   "Time of day"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:49"
+  ],
+  "id": "W178"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гадна өнгөлгөө",
+  "en": [
+   "Facade"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:50"
+  ],
+  "id": "W179"
+ },
+ {
+  "tab": "Website",
+  "mn": "Шил",
+  "en": [
+   "Glass"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:51"
+  ],
+  "id": "W180"
+ },
+ {
+  "tab": "Website",
+  "mn": "Металл",
+  "en": [
+   "Metal"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:52"
+  ],
+  "id": "W181"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тоосго",
+  "en": [
+   "Brick"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:53"
+  ],
+  "id": "W182"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бетон",
+  "en": [
+   "Concrete"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:54"
+  ],
+  "id": "W183"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тагт",
+  "en": [
+   "Balconies"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:55",
+   "src/i18n.ts:194"
+  ],
+  "id": "W184"
+ },
+ {
+  "tab": "Website",
+  "mn": "Брошюрт QR код →",
+  "en": [
+   "QR codes for brochures →"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:56"
+  ],
+  "id": "W185"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n}-р байр",
+  "en": [
+   "Building {n}"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:58"
+  ],
+  "id": "W186"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D харагдац алдаа гаргалаа.",
+  "en": [
+   "The 3D view hit an error."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:59"
+  ],
+  "id": "W187"
+ },
+ {
+  "tab": "Website",
+  "mn": "Дахин ачаалах",
+  "en": [
+   "Try again"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:60"
+  ],
+  "id": "W188"
+ },
+ {
+  "tab": "Website",
+  "mn": "360° фото аялал",
+  "en": [
+   "360° photo tour"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:61"
+  ],
+  "id": "W189"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нэрсийг харуулах",
+  "en": [
+   "Show labels"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:62"
+  ],
+  "id": "W190"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нэрсийг нуух",
+  "en": [
+   "Hide labels"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:63"
+  ],
+  "id": "W191"
+ },
+ {
+  "tab": "Website",
+  "mn": "Төлөвлөлт дээрх цэгийг дарж тухайн өрөөнөөс 360° аялал эхлүүлнэ",
+  "en": [
+   "Tap a dot on the plan to start the 360° tour in that room"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:64"
+  ],
+  "id": "W192"
+ },
+ {
+  "tab": "Website",
+  "mn": "Чирж эргэн тойрноо харж, сум дээр дарж өрөө шилжинэ",
+  "en": [
+   "Drag to look around, tap an arrow to walk to the next room"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:65"
+  ],
+  "id": "W193"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байрны зураг",
+  "en": [
+   "Floor plan"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:66"
+  ],
+  "id": "W194"
+ },
+ {
+  "tab": "Website",
+  "mn": "Дотор засал",
+  "en": [
+   "Interior finishes"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:70"
+  ],
+  "id": "W195"
+ },
+ {
+  "tab": "Website",
+  "mn": "Шал, ханын өнгө сонгоод 3D дээр шууд хараарай.",
+  "en": [
+   "Pick a floor and walls and see them in 3D."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:71"
+  ],
+  "id": "W196"
+ },
+ {
+  "tab": "Website",
+  "mn": "Шал",
+  "en": [
+   "Floor"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:72"
+  ],
+  "id": "W197"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хана",
+  "en": [
+   "Walls"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:73"
+  ],
+  "id": "W198"
+ },
+ {
+  "tab": "Website",
+  "mn": "Цайвар царс",
+  "en": [
+   "Light oak"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:74"
+  ],
+  "id": "W199"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хушга",
+  "en": [
+   "Walnut"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:75"
+  ],
+  "id": "W200"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ёлка паркет",
+  "en": [
+   "Herringbone"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:76"
+  ],
+  "id": "W201"
+ },
+ {
+  "tab": "Website",
+  "mn": "Саарал царс",
+  "en": [
+   "Grey oak"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:77"
+  ],
+  "id": "W202"
+ },
+ {
+  "tab": "Website",
+  "mn": "Плитка",
+  "en": [
+   "Porcelain tile"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:78"
+  ],
+  "id": "W203"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гантиг",
+  "en": [
+   "Marble"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:79"
+  ],
+  "id": "W204"
+ },
+ {
+  "tab": "Website",
+  "mn": "Цагаан будаг",
+  "en": [
+   "White paint"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:80"
+  ],
+  "id": "W205"
+ },
+ {
+  "tab": "Website",
+  "mn": "Шаргал будаг",
+  "en": [
+   "Warm beige"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:81"
+  ],
+  "id": "W206"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ногоовтор будаг",
+  "en": [
+   "Sage green"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:82"
+  ],
+  "id": "W207"
+ },
+ {
+  "tab": "Website",
+  "mn": "Судалтай обой",
+  "en": [
+   "Striped wallpaper"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:83"
+  ],
+  "id": "W208"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хээтэй обой",
+  "en": [
+   "Art-deco wallpaper"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:84"
+  ],
+  "id": "W209"
+ },
+ {
+  "tab": "Website",
+  "mn": "Навчтай обой",
+  "en": [
+   "Leaf wallpaper"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:85"
+  ],
+  "id": "W210"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зээлийн тооцоолуур",
+  "en": [
+   "Mortgage calculator"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:86"
+  ],
+  "id": "W211"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байрны үнэ (₮)",
+  "en": [
+   "Price (₮)"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:87"
+  ],
+  "id": "W212"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хугацаа",
+  "en": [
+   "Term"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:89"
+  ],
+  "id": "W213"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} жил",
+  "en": [
+   "{n} years"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:90"
+  ],
+  "id": "W214"
+ },
+ {
+  "tab": "Website",
+  "mn": "Жилийн хүү (%)",
+  "en": [
+   "Interest per year (%)"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:91"
+  ],
+  "id": "W215"
+ },
+ {
+  "tab": "Website",
+  "mn": "Сарын төлбөр",
+  "en": [
+   "Monthly payment"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:92"
+  ],
+  "id": "W216"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зээл",
+  "en": [
+   "Loan"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:93"
+  ],
+  "id": "W217"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нийт хүү",
+  "en": [
+   "Total interest"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:94"
+  ],
+  "id": "W218"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зээл хөтөлбөрийн дээд хэмжээ {n}-с давж байна: урьдчилгаагаа нэмэх эсвэл илүү хэсгийг банкны зээлээр.",
+  "en": [
+   "The loan is above the programme limit of {n}: raise the down payment or cover the rest with a bank loan."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:95"
+  ],
+  "id": "W219"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ойролцоо тооцоо. Эцсийн нөхцөлийг банк тогтооно.",
+  "en": [
+   "An estimate; the bank sets the final terms."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:96"
+  ],
+  "id": "W220"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үйлчилгээний төв",
+  "en": [
+   "Service building"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:97"
+  ],
+  "id": "W221"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өдөр өнжүүлэх төв",
+  "en": [
+   "Daycare centre"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:98"
+  ],
+  "id": "W222"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хотхоны хүүхдүүдэд зориулсан өдөр өнжүүлэх төв: 3 бүлгийн өрөө, гал тогоо, эмчийн өрөө, ариун цэврийн өрөөнүүд.",
+  "en": [
+   "A daycare for the residents’ children: 3 group rooms, a kitchen, a medical room and toilets."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:99"
+  ],
+  "id": "W223"
+ },
+ {
+  "tab": "Website",
+  "mn": "Түрээсийн талбай {n}",
+  "en": [
+   "Rental unit {n}"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:100"
+  ],
+  "id": "W224"
+ },
+ {
+  "tab": "Website",
+  "mn": "Түрээслэх боломжтой",
+  "en": [
+   "For lease"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:101"
+  ],
+  "id": "W225"
+ },
+ {
+  "tab": "Website",
+  "mn": "Түрээслэгдсэн",
+  "en": [
+   "Leased"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:102"
+  ],
+  "id": "W226"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} түрээсийн талбай сул",
+  "en": [
+   "{n} units for lease"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:103"
+  ],
+  "id": "W227"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тохиролцоно",
+  "en": [
+   "On request"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:104"
+  ],
+  "id": "W228"
+ },
+ {
+  "tab": "Website",
+  "mn": "Түрээсийн үнэ",
+  "en": [
+   "Rent"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:105"
+  ],
+  "id": "W229"
+ },
+ {
+  "tab": "Website",
+  "mn": "Түрээсийн хүсэлт илгээх",
+  "en": [
+   "Send a lease enquiry"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:106"
+  ],
+  "id": "W230"
+ },
+ {
+  "tab": "Website",
+  "mn": "Дэлгүүр, оффис, үйлчилгээнд тохиромжтой. Хотхоны оршин суугчид болон гудамжнаас орох хаалгатай.",
+  "en": [
+   "Suits a shop, office or service. Doors to the courtyard and the street."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:107"
+  ],
+  "id": "W231"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өрөөнүүд",
+  "en": [
+   "Rooms"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:108"
+  ],
+  "id": "W232"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хотхон",
+  "en": [
+   "Complex"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:110"
+  ],
+  "id": "W233"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} айл",
+  "en": [
+   "{n} apartments"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:111"
+  ],
+  "id": "W234"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хүүхдийн тоглоомын талбай, ногоон байгууламж (удахгүй)",
+  "en": [
+   "Courtyard: playground and landscaping (coming soon)"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:112"
+  ],
+  "id": "W235"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тохиргоо",
+  "en": [
+   "Settings"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:117",
+   "src/i18n.ts:136"
+  ],
+  "id": "W236"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хадгалсан",
+  "en": [
+   "Saved"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:119"
+  ],
+  "id": "W237"
+ },
+ {
+  "tab": "Website",
+  "mn": "Цэс",
+  "en": [
+   "Menu"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:121"
+  ],
+  "id": "W238"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хадгалсан байрнууд",
+  "en": [
+   "Saved apartments"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:122"
+  ],
+  "id": "W239"
+ },
+ {
+  "tab": "Website",
+  "mn": "Одоогоор хадгалсан байр алга.",
+  "en": [
+   "No saved apartments yet."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:123"
+  ],
+  "id": "W240"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D дотор таалагдсан байрныхаа ♥ товчийг дарж хадгална. Энэ төхөөрөмж дээр хадгалагдана.",
+  "en": [
+   "Tap ♥ on an apartment in the 3D view to save it. Saved on this device."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:124"
+  ],
+  "id": "W241"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хадгалах",
+  "en": [
+   "Save"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:125"
+  ],
+  "id": "W242"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хадгалснаас хасах",
+  "en": [
+   "Remove from saved"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:126"
+  ],
+  "id": "W243"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D-ээр нээх",
+  "en": [
+   "Open in 3D"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:135"
+  ],
+  "id": "W244"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хэл",
+  "en": [
+   "Language"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:137"
+  ],
+  "id": "W245"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D чанар",
+  "en": [
+   "3D quality"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:138"
+  ],
+  "id": "W246"
+ },
+ {
+  "tab": "Website",
+  "mn": "Автомат",
+  "en": [
+   "Auto"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:139"
+  ],
+  "id": "W247"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өндөр",
+  "en": [
+   "High"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:140"
+  ],
+  "id": "W248"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хэмнэлттэй",
+  "en": [
+   "Battery saver"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:141"
+  ],
+  "id": "W249"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хуучин утсанд «Хэмнэлттэй»-г сонговол илүү жигд ажиллана.",
+  "en": [
+   "On older phones, \"Battery saver\" runs smoother."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:142"
+  ],
+  "id": "W250"
+ },
+ {
+  "tab": "Website",
+  "mn": "Сүүдэр",
+  "en": [
+   "Shadows"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:143"
+  ],
+  "id": "W251"
+ },
+ {
+  "tab": "Website",
+  "mn": "Камерын зөөлөн хөдөлгөөн",
+  "en": [
+   "Smooth camera moves"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:144"
+  ],
+  "id": "W252"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үнийн харагдац",
+  "en": [
+   "Price display"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:145"
+  ],
+  "id": "W253"
+ },
+ {
+  "tab": "Website",
+  "mn": "249.6 сая ₮",
+  "en": [
+   "249.6 сая ₮"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:146"
+  ],
+  "id": "W254"
+ },
+ {
+  "tab": "Website",
+  "mn": "249,600,000 ₮",
+  "en": [
+   "249,600,000 ₮"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:147"
+  ],
+  "id": "W255"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хаах",
+  "en": [
+   "Close"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:148"
+  ],
+  "id": "W256"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ажилтан нэвтрэх",
+  "en": [
+   "Staff login"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:149"
+  ],
+  "id": "W257"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бүх эрх хуулиар хамгаалагдсан.",
+  "en": [
+   "All rights reserved."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:150"
+  ],
+  "id": "W258"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D-ээр үзэх",
+  "en": [
+   "Explore in 3D"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:152"
+  ],
+  "id": "W259"
+ },
+ {
+  "tab": "Website",
+  "mn": "Компанийн нэр",
+  "en": [
+   "Company"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:154"
+  ],
+  "id": "W260"
+ },
+ {
+  "tab": "Website",
+  "mn": "Мессеж",
+  "en": [
+   "Message"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:155"
+  ],
+  "id": "W261"
+ },
+ {
+  "tab": "Website",
+  "mn": "Баярлалаа! Бид удахгүй тантай холбогдоно.",
+  "en": [
+   "Thank you! We will get back to you soon."
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:157"
+  ],
+  "id": "W262"
+ },
+ {
+  "tab": "Website",
+  "mn": "Утас",
+  "en": [
+   "Phone"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/i18n.ts:158",
+   "src/site/pages/ReservePage.tsx:33"
+  ],
+  "id": "W263"
+ },
+ {
+  "tab": "Website",
+  "mn": "И-мэйл",
+  "en": [
+   "Email"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/i18n.ts:159",
+   "src/site/pages/ReservePage.tsx:34"
+  ],
+  "id": "W264"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хаяг",
+  "en": [
+   "Address"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:160"
+  ],
+  "id": "W265"
+ },
+ {
+  "tab": "Website",
+  "mn": "Цагийн хуваарь",
+  "en": [
+   "Opening hours"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:161"
+  ],
+  "id": "W266"
+ },
+ {
+  "tab": "Website",
+  "mn": "Газрын зураг дээр харах",
+  "en": [
+   "Show on map"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:162"
+  ],
+  "id": "W267"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D загварыг ачаалж байна…",
+  "en": [
+   "Loading the 3D model…"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:163"
+  ],
+  "id": "W268"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зочны өрөө, гал тогоо",
+  "en": [
+   "Living + kitchen"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:181"
+  ],
+  "id": "W269"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үүдний өрөө",
+  "en": [
+   "Entrance hall"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "360° tours"
+  ],
+  "refs": [
+   "src/i18n.ts:182",
+   "src/content/tours.ts:158",
+   "src/content/tours.ts:292",
+   "src/content/tours.ts:355"
+  ],
+  "id": "W270"
+ },
+ {
+  "tab": "Website",
+  "mn": "Багш нарын өрөө",
+  "en": [
+   "Teachers’ room"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:183"
+  ],
+  "id": "W271"
+ },
+ {
+  "tab": "Website",
+  "mn": "Эмчийн өрөө",
+  "en": [
+   "Medical room"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:184"
+  ],
+  "id": "W272"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хүүхдийн ариун цэврийн өрөө",
+  "en": [
+   "Children’s toilets"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:185"
+  ],
+  "id": "W273"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ариун цэврийн өрөө",
+  "en": [
+   "Toilet",
+   "Bathroom"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "360° tours"
+  ],
+  "refs": [
+   "src/i18n.ts:186",
+   "src/i18n.ts:198",
+   "src/content/tours.ts:83",
+   "src/content/tours.ts:150",
+   "src/content/tours.ts:213",
+   "src/content/tours.ts:276",
+   "src/content/tours.ts:347"
+  ],
+  "id": "W274"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бүлгийн өрөө",
+  "en": [
+   "Group room"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:187"
+  ],
+  "id": "W275"
+ },
+ {
+  "tab": "Website",
+  "mn": "Агуулах",
+  "en": [
+   "Storage"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:188"
+  ],
+  "id": "W276"
+ },
+ {
+  "tab": "Website",
+  "mn": "Түрээсийн талбай",
+  "en": [
+   "Rental unit"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:189"
+  ],
+  "id": "W277"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тамбур",
+  "en": [
+   "Vestibule"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:190"
+  ],
+  "id": "W278"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үүдний танхим",
+  "en": [
+   "Lobby"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:191"
+  ],
+  "id": "W279"
+ },
+ {
+  "tab": "Website",
+  "mn": "Шатны хонгил",
+  "en": [
+   "Stair hall"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:192"
+  ],
+  "id": "W280"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хувцасны өрөө",
+  "en": [
+   "Dressing room"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:193"
+  ],
+  "id": "W281"
+ },
+ {
+  "tab": "Website",
+  "mn": "Зочны өрөө",
+  "en": [
+   "Living room"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "360° tours"
+  ],
+  "refs": [
+   "src/i18n.ts:195",
+   "src/content/tours.ts:70",
+   "src/content/tours.ts:126",
+   "src/content/tours.ts:181",
+   "src/content/tours.ts:244",
+   "src/content/tours.ts:315"
+  ],
+  "id": "W282"
+ },
+ {
+  "tab": "Website",
+  "mn": "Унтлагын өрөө",
+  "en": [
+   "Bedroom"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "360° tours"
+  ],
+  "refs": [
+   "src/i18n.ts:196",
+   "src/content/tours.ts:142",
+   "src/content/tours.ts:205",
+   "src/content/tours.ts:268"
+  ],
+  "id": "W283"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гал тогоо",
+  "en": [
+   "Kitchen"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:197"
+  ],
+  "id": "W284"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үүдний хэсэг",
+  "en": [
+   "Hall"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:199"
+  ],
+  "id": "W285"
+ },
+ {
+  "tab": "Website",
+  "mn": "Коридор",
+  "en": [
+   "Corridor"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:200"
+  ],
+  "id": "W286"
+ },
+ {
+  "tab": "Website",
+  "mn": "Өрөө",
+  "en": [
+   "Room",
+   "Rooms"
+  ],
+  "where": [
+   "3D viewer and shared words",
+   "Online reservation"
+  ],
+  "refs": [
+   "src/i18n.ts:201",
+   "src/site/pages/ReservePage.tsx:23"
+  ],
+  "id": "W287"
+ },
+ {
+  "tab": "Website",
+  "mn": "Орон сууц",
+  "en": [
+   "Apartment"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/i18n.ts:202"
+  ],
+  "id": "W288"
+ },
+ {
+  "tab": "Website",
+  "mn": "Онлайн захиалах",
+  "en": [
+   "Reserve online"
+  ],
+  "where": [
+   "3D viewer: apartment panel"
+  ],
+  "refs": [
+   "src/ui/Panel.tsx:388"
+  ],
+  "id": "W289"
+ },
+ {
+  "tab": "Website",
+  "mn": "Туршилт: төлбөр авахгүй",
+  "en": [
+   "Test version: no payment"
+  ],
+  "where": [
+   "3D viewer: apartment panel"
+  ],
+  "refs": [
+   "src/ui/Panel.tsx:389"
+  ],
+  "id": "W290"
+ },
+ {
+  "tab": "Website",
+  "mn": "өрөө",
+  "en": [
+   "room"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/ui/PlanSvg.tsx:71"
+  ],
+  "id": "W291"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} тэрбум ₮",
+  "en": [
+   "{n} billion ₮"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/data/building.ts:248 (template)"
+  ],
+  "id": "W292"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n} сая ₮",
+  "en": [
+   "{n} million ₮"
+  ],
+  "where": [
+   "3D viewer and shared words"
+  ],
+  "refs": [
+   "src/data/building.ts:249 (template)"
+  ],
+  "id": "W293"
+ },
+ {
+  "tab": "Website",
+  "mn": "Загвар байр: 2 унтлагын өрөөтэй",
+  "en": [
+   "Model house: 2 bedrooms"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:49"
+  ],
+  "id": "W294"
+ },
+ {
+  "tab": "Website",
+  "mn": "Загвар байрны тавилга, чимэглэл үнэд ороогүй.",
+  "en": [
+   "Model house furniture and decor are not included in the price."
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:53"
+  ],
+  "id": "W295"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үүдний өрөө, гал тогоо",
+  "en": [
+   "Hall and kitchen"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:57"
+  ],
+  "id": "W296"
+ },
+ {
+  "tab": "Website",
+  "mn": "Унтлагын өрөө 1",
+  "en": [
+   "Bedroom 1"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:92"
+  ],
+  "id": "W297"
+ },
+ {
+  "tab": "Website",
+  "mn": "Унтлагын өрөө 2",
+  "en": [
+   "Bedroom 2"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:101"
+  ],
+  "id": "W298"
+ },
+ {
+  "tab": "Website",
+  "mn": "E төрлийн байр (3D рендер)",
+  "en": [
+   "Type E apartment (3D render)"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:116"
+  ],
+  "id": "W299"
+ },
+ {
+  "tab": "Website",
+  "mn": "Компьютерийн рендер. Тавилга, чимэглэл үнэд ороогүй.",
+  "en": [
+   "Computer render. Furniture and decor are not included in the price."
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:122",
+   "src/content/tours.ts:177",
+   "src/content/tours.ts:240",
+   "src/content/tours.ts:311"
+  ],
+  "id": "W300"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гал тогоо, хоолны хэсэг",
+  "en": [
+   "Kitchen & dining"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:134",
+   "src/content/tours.ts:189",
+   "src/content/tours.ts:252",
+   "src/content/tours.ts:323"
+  ],
+  "id": "W301"
+ },
+ {
+  "tab": "Website",
+  "mn": "A төрлийн байр (3D рендер)",
+  "en": [
+   "Type A apartment (3D render)"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:171"
+  ],
+  "id": "W302"
+ },
+ {
+  "tab": "Website",
+  "mn": "Том унтлагын өрөө",
+  "en": [
+   "Main bedroom"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:197",
+   "src/content/tours.ts:260"
+  ],
+  "id": "W303"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ариун цэврийн өрөө 2",
+  "en": [
+   "Ensuite bathroom"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:221",
+   "src/content/tours.ts:284",
+   "src/content/tours.ts:339"
+  ],
+  "id": "W304"
+ },
+ {
+  "tab": "Website",
+  "mn": "B төрлийн байр (3D рендер)",
+  "en": [
+   "Type B apartment (3D render)"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:234"
+  ],
+  "id": "W305"
+ },
+ {
+  "tab": "Website",
+  "mn": "F төрлийн байр (3D рендер)",
+  "en": [
+   "Type F apartment (3D render)"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:305"
+  ],
+  "id": "W306"
+ },
+ {
+  "tab": "Website",
+  "mn": "Унтлагын өрөө, хувцасны хэсэг",
+  "en": [
+   "Bedroom & dressing area"
+  ],
+  "where": [
+   "360° tours"
+  ],
+  "refs": [
+   "src/content/tours.ts:331"
+  ],
+  "id": "W307"
+ },
+ {
+  "tab": "Website",
+  "mn": "Онлайн захиалга",
+  "en": [
+   "Reserve online"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:13"
+  ],
+  "id": "W308"
+ },
+ {
+  "tab": "Website",
+  "mn": "Туршилтын хувилбар. Төлбөр авахгүй, иргэний үнэмлэхний дугаар асуухгүй. Захиалгыг борлуулалтын ажилтан утсаар баталгаажуулна.",
+  "en": [
+   "Test version. No payment is taken and no ID number is asked. The sales team confirms each reservation by phone."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:14"
+  ],
+  "id": "W309"
+ },
+ {
+  "tab": "Website",
+  "mn": "Таны мэдээлэл",
+  "en": [
+   "Your details"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:15"
+  ],
+  "id": "W310"
+ },
+ {
+  "tab": "Website",
+  "mn": "Баталгаажуулалт",
+  "en": [
+   "Identity check"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:15"
+  ],
+  "id": "W311"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гэрээ",
+  "en": [
+   "Agreement"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:15"
+  ],
+  "id": "W312"
+ },
+ {
+  "tab": "Website",
+  "mn": "{n}-р алхам, нийт 4",
+  "en": [
+   "Step {n} of 4"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:16"
+  ],
+  "id": "W313"
+ },
+ {
+  "tab": "Website",
+  "mn": "Ийм айл олдсонгүй. 3D дээрээс айлаа дахин сонгоно уу.",
+  "en": [
+   "This apartment was not found. Choose it again in 3D."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:17"
+  ],
+  "id": "W314"
+ },
+ {
+  "tab": "Website",
+  "mn": "Энэ айл одоо сул биш байна.",
+  "en": [
+   "This apartment is not available now."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:18"
+  ],
+  "id": "W315"
+ },
+ {
+  "tab": "Website",
+  "mn": "3D руу буцах",
+  "en": [
+   "Back to 3D"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:19"
+  ],
+  "id": "W316"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байр",
+  "en": [
+   "Building"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:20"
+  ],
+  "id": "W317"
+ },
+ {
+  "tab": "Website",
+  "mn": "Тоот",
+  "en": [
+   "Apartment"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:21"
+  ],
+  "id": "W318"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалгын хугацаа",
+  "en": [
+   "Held for"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:26"
+  ],
+  "id": "W319"
+ },
+ {
+  "tab": "Website",
+  "mn": "7 хоног",
+  "en": [
+   "7 days"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:27"
+  ],
+  "id": "W320"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалгын төлбөр",
+  "en": [
+   "Reservation fee"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:28"
+  ],
+  "id": "W321"
+ },
+ {
+  "tab": "Website",
+  "mn": "Туршилтад 0 ₮",
+  "en": [
+   "MNT 0 while testing"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:29"
+  ],
+  "id": "W322"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үргэлжлүүлэх",
+  "en": [
+   "Continue"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:30"
+  ],
+  "id": "W323"
+ },
+ {
+  "tab": "Website",
+  "mn": "Овог нэр",
+  "en": [
+   "Full name"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:32"
+  ],
+  "id": "W324"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хаана амьдардаг вэ",
+  "en": [
+   "Where you live"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:35"
+  ],
+  "id": "W325"
+ },
+ {
+  "tab": "Website",
+  "mn": "Монголд",
+  "en": [
+   "In Mongolia"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:36"
+  ],
+  "id": "W326"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гадаадад",
+  "en": [
+   "Abroad"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:37"
+  ],
+  "id": "W327"
+ },
+ {
+  "tab": "Website",
+  "mn": "Улс",
+  "en": [
+   "Country"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:38"
+  ],
+  "id": "W328"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нэмэлт тайлбар",
+  "en": [
+   "Anything to add"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:39"
+  ],
+  "id": "W329"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гадаадаас бол улсын кодтой нь, жишээ нь +82…",
+  "en": [
+   "From abroad, include the country code, e.g. +82…"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:40"
+  ],
+  "id": "W330"
+ },
+ {
+  "tab": "Website",
+  "mn": "ДАН системээр баталгаажуулах",
+  "en": [
+   "Verify with the DAN system"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:41"
+  ],
+  "id": "W331"
+ },
+ {
+  "tab": "Website",
+  "mn": "Удахгүй та ДАН-аар нэвтэрч, утасныхаа камераар царайгаа баталгаажуулан захиалгаа гадаадаас ч хийх боломжтой болно. Одоогоор энэ алхмыг борлуулалтын ажилтан утсаар хийнэ.",
+  "en": [
+   "Soon you will sign in with DAN and confirm your face with your phone camera, so you can reserve from abroad. For now the sales team does this step by phone."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:42"
+  ],
+  "id": "W332"
+ },
+ {
+  "tab": "Website",
+  "mn": "Удахгүй нэмэгдэнэ",
+  "en": [
+   "Coming soon"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:43"
+  ],
+  "id": "W333"
+ },
+ {
+  "tab": "Website",
+  "mn": "Утсаар баталгаажуулна",
+  "en": [
+   "Verify by phone instead"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:44"
+  ],
+  "id": "W334"
+ },
+ {
+  "tab": "Website",
+  "mn": "Урьдчилсан захиалгын гэрээ",
+  "en": [
+   "Reservation agreement"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:45"
+  ],
+  "id": "W335"
+ },
+ {
+  "tab": "Website",
+  "mn": "Жишээ гэрээ. Хууль зүйн хүчингүй, жинхэнэ гэрээг борлуулалтын албанд байгуулна.",
+  "en": [
+   "Sample agreement, not legally binding. The real agreement is signed at the sales office."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:46"
+  ],
+  "id": "W336"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гэрээтэй танилцсан бөгөөд мэдээллээ борлуулалтын албанд дамжуулахыг зөвшөөрч байна.",
+  "en": [
+   "I have read the agreement and agree to my details being sent to the sales office."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:47"
+  ],
+  "id": "W337"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалга илгээх",
+  "en": [
+   "Send reservation"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:48"
+  ],
+  "id": "W338"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалга хүлээн авлаа",
+  "en": [
+   "Reservation received"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:50"
+  ],
+  "id": "W339"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалгын дугаар",
+  "en": [
+   "Reference"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:51"
+  ],
+  "id": "W340"
+ },
+ {
+  "tab": "Website",
+  "mn": "Борлуулалтын ажилтан тантай холбогдож, захиалгыг баталгаажуулна. Тэр хүртэл айл бусдад захиалагдаж болно.",
+  "en": [
+   "The sales team will contact you to confirm. Until then the apartment can still be reserved by someone else."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:52"
+  ],
+  "id": "W341"
+ },
+ {
+  "tab": "Website",
+  "mn": "Төсөл рүү буцах",
+  "en": [
+   "Back to the project"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:53"
+  ],
+  "id": "W342"
+ },
+ {
+  "tab": "Website",
+  "mn": "Нэр, утсаа шалгана уу.",
+  "en": [
+   "Check your name and phone."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:54"
+  ],
+  "id": "W343"
+ },
+ {
+  "tab": "Website",
+  "mn": "Энэ айлыг саяхан өөр хүн захиалсан байна.",
+  "en": [
+   "Someone has just reserved this apartment."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:55"
+  ],
+  "id": "W344"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хэт олон удаа илгээлээ. Түр хүлээгээд дахин оролдоно уу.",
+  "en": [
+   "Too many attempts. Please wait and try again."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:56"
+  ],
+  "id": "W345"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалгын зүйл:",
+  "en": [
+   "Subject:"
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:74"
+  ],
+  "id": "W346"
+ },
+ {
+  "tab": "Website",
+  "mn": "Гүйцэтгэгч энэ айлыг захиалга баталгаажсанаас хойш 7 хоног бусдад худалдахгүй.",
+  "en": [
+   "The Developer holds the apartment for 7 days from confirmation."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:77"
+  ],
+  "id": "W347"
+ },
+ {
+  "tab": "Website",
+  "mn": "Захиалагч 7 хоногийн дотор борлуулалтын албанд худалдах-худалдан авах гэрээ байгуулж, урьдчилгаа төлбөрөө төлнө.",
+  "en": [
+   "Within 7 days the Buyer signs the sale agreement at the sales office and pays the down payment."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:78"
+  ],
+  "id": "W348"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хугацаандаа гэрээ байгуулаагүй бол захиалга цуцлагдана.",
+  "en": [
+   "If no agreement is signed in time, the reservation lapses."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:79"
+  ],
+  "id": "W349"
+ },
+ {
+  "tab": "Website",
+  "mn": "Үнэ гэрээ байгуулах өдрийн үнээр тогтоогдож, дараа нь өөрчлөгдөхгүй.",
+  "en": [
+   "The price is fixed on the day the agreement is signed."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:80"
+  ],
+  "id": "W350"
+ },
+ {
+  "tab": "Website",
+  "mn": "Талууд: «{компани}» (цаашид «Гүйцэтгэгч») болон {нэр} (цаашид «Захиалагч»).",
+  "en": [
+   "Parties: \"{company}\" (the Developer) and {name} (the Buyer)."
+  ],
+  "where": [
+   "Online reservation"
+  ],
+  "refs": [
+   "src/site/pages/ReservePage.tsx:72 (template)"
+  ],
+  "id": "W351"
+ },
+ {
+  "tab": "Website",
+  "mn": "Төслөө эхлүүлье",
+  "en": [
+   "Let’s start your project"
+  ],
+  "where": [
+   "Contact page"
+  ],
+  "refs": [
+   "src/site/pages/ContactPage.tsx:10"
+  ],
+  "id": "W352"
+ },
+ {
+  "tab": "Website",
+  "mn": "Компанийн нэр, утсаа үлдээвэл бид залгаж, демог тань дээр очиж үзүүлнэ.",
+  "en": [
+   "Leave your company name and phone; we will call and show you the demo in person."
+  ],
+  "where": [
+   "Contact page"
+  ],
+  "refs": [
+   "src/site/pages/ContactPage.tsx:11"
+  ],
+  "id": "W353"
+ },
+ {
+  "tab": "Website",
+  "mn": "Байр худалдан авах гэж байна уу?",
+  "en": [
+   "Buying an apartment?"
+  ],
+  "where": [
+   "Contact page"
+  ],
+  "refs": [
+   "src/site/pages/ContactPage.tsx:12"
+  ],
+  "id": "W354"
+ },
+ {
+  "tab": "Website",
+  "mn": "Төслийн борлуулалтын албатай шууд холбогдоно уу.",
+  "en": [
+   "Contact the project’s sales office directly."
+  ],
+  "where": [
+   "Contact page"
+  ],
+  "refs": [
+   "src/site/pages/ContactPage.tsx:13"
+  ],
+  "id": "W355"
+ },
+ {
+  "tab": "Website",
+  "mn": "{p}, борлуулалт",
+  "en": [
+   "{p} sales"
+  ],
+  "where": [
+   "Contact page"
+  ],
+  "refs": [
+   "src/site/pages/ContactPage.tsx:14"
+  ],
+  "id": "W356"
+ },
+ {
+  "tab": "Website",
+  "mn": "Бидний баримталдаг зүйл",
+  "en": [
+   "What we hold to"
+  ],
+  "where": [
+   "About page"
+  ],
+  "refs": [
+   "src/site/pages/AboutPage.tsx:9"
+  ],
+  "id": "W357"
+ },
+ {
+  "tab": "Website",
+  "mn": "Баг",
+  "en": [
+   "Team"
+  ],
+  "where": [
+   "About page"
+  ],
+  "refs": [
+   "src/site/pages/AboutPage.tsx:10"
+  ],
+  "id": "W358"
+ },
+ {
+  "tab": "Website",
+  "mn": "Хамтран ажиллах уу?",
+  "en": [
+   "Want to work together?"
+  ],
+  "where": [
+   "About page"
+  ],
+  "refs": [
+   "src/site/pages/AboutPage.tsx:11"
+  ],
+  "id": "W359"
+ },
+ {
+  "tab": "Website",
+  "mn": "Bayasakh3D — 3D орон сууц",
+  "en": [
+   "Bayasakh3D — 3D apartments"
+  ],
+  "where": [
+   "Browser tab title"
+  ],
+  "refs": [
+   "index.html:7"
+  ],
+  "id": "W360"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Удирдлага",
+  "en": [
+   "Admin"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:14"
+  ],
+  "id": "S1"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "← Сайт руу",
+  "en": [
+   "← Site"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:15"
+  ],
+  "id": "S2"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нууц үг",
+  "en": [
+   "Password"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:16"
+  ],
+  "id": "S3"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нэвтрэх",
+  "en": [
+   "Sign in"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:17"
+  ],
+  "id": "S4"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нууц үг буруу байна.",
+  "en": [
+   "Wrong password."
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:18"
+  ],
+  "id": "S5"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Сервер дээр админ нууц үг тохируулаагүй байна. «Тохиргоо» хэсгийг үзнэ үү.",
+  "en": [
+   "No admin password is set on the server yet. See Setup below."
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:19"
+  ],
+  "id": "S6"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Сервертэй холбогдож чадсангүй.",
+  "en": [
+   "Could not reach the server."
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:20",
+   "src/admin/ReservationsTab.tsx:9"
+  ],
+  "id": "S7"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Гарах",
+  "en": [
+   "Sign out"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:21"
+  ],
+  "id": "S8"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хүсэлтүүд",
+  "en": [
+   "Requests"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:22"
+  ],
+  "id": "S9"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Байрнууд",
+  "en": [
+   "Apartments"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:23"
+  ],
+  "id": "S10"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Тохиргоо",
+  "en": [
+   "Setup"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:24"
+  ],
+  "id": "S11"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Шинэчлэх",
+  "en": [
+   "Refresh"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:25",
+   "src/admin/ReservationsTab.tsx:10"
+  ],
+  "id": "S12"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "CSV татах",
+  "en": [
+   "Download CSV"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:26"
+  ],
+  "id": "S13"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Бүгд",
+  "en": [
+   "All"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:27",
+   "src/qr/QrPage.tsx:20"
+  ],
+  "id": "S14"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хүсэлт алга.",
+  "en": [
+   "No requests yet."
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:28"
+  ],
+  "id": "S15"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Огноо",
+  "en": [
+   "Date"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:29",
+   "src/admin/ReservationsTab.tsx:11"
+  ],
+  "id": "S16"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нэр",
+  "en": [
+   "Name"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:30",
+   "src/admin/ProjectsTab.tsx:15"
+  ],
+  "id": "S17"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Утас",
+  "en": [
+   "Phone"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:31",
+   "src/admin/ProjectsTab.tsx:18"
+  ],
+  "id": "S18"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Байр",
+  "en": [
+   "Building"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:32",
+   "src/admin/AdminPage.tsx:44",
+   "src/qr/QrPage.tsx:169"
+  ],
+  "id": "S19"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Тайлбар",
+  "en": [
+   "Message"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:33"
+  ],
+  "id": "S20"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Төлөв",
+  "en": [
+   "Status"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: reservations",
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:34",
+   "src/admin/ReservationsTab.tsx:11",
+   "src/admin/ProjectsTab.tsx:16"
+  ],
+  "id": "S21"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Тэмдэглэл",
+  "en": [
+   "Note"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:35",
+   "src/admin/ReservationsTab.tsx:11"
+  ],
+  "id": "S22"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Устгах",
+  "en": [
+   "Delete"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:36",
+   "src/admin/ProjectsTab.tsx:14"
+  ],
+  "id": "S23"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Устгах уу?",
+  "en": [
+   "Delete?"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:37"
+  ],
+  "id": "S24"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Ерөнхий",
+  "en": [
+   "General"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:38"
+  ],
+  "id": "S25"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хөгжүүлэгч / компани",
+  "en": [
+   "Developer / company"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:39"
+  ],
+  "id": "S26"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Түрээс",
+  "en": [
+   "Lease"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:40"
+  ],
+  "id": "S27"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Төслийн асуулт",
+  "en": [
+   "Project question"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:41"
+  ],
+  "id": "S28"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Шинэ",
+  "en": [
+   "New"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:42"
+  ],
+  "id": "S29"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Холбогдсон",
+  "en": [
+   "Contacted"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:42"
+  ],
+  "id": "S30"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Үзлэг товлосон",
+  "en": [
+   "Viewing booked"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:42"
+  ],
+  "id": "S31"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Гэрээ хийсэн",
+  "en": [
+   "Contract signed"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:42"
+  ],
+  "id": "S32"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Татгалзсан",
+  "en": [
+   "Declined"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:42"
+  ],
+  "id": "S33"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Боломжтой",
+  "en": [
+   "Available"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:43"
+  ],
+  "id": "S34"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Захиалагдсан",
+  "en": [
+   "Reserved"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:43"
+  ],
+  "id": "S35"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Зарагдсан",
+  "en": [
+   "Sold"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:43"
+  ],
+  "id": "S36"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Давхар",
+  "en": [
+   "Floor",
+   "Floors"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:45",
+   "src/qr/QrPage.tsx:19"
+  ],
+  "id": "S37"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "{n} давхар",
+  "en": [
+   "Floor {n}"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:46",
+   "src/qr/QrPage.tsx:24"
+  ],
+  "id": "S38"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "{n}-р байр",
+  "en": [
+   "Building {n}"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:47"
+  ],
+  "id": "S39"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Бүх давхар",
+  "en": [
+   "All floors"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:48"
+  ],
+  "id": "S40"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Өрөө",
+  "en": [
+   "Rooms"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:49"
+  ],
+  "id": "S41"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Талбай",
+  "en": [
+   "Area"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:50"
+  ],
+  "id": "S42"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "1 м² үнэ (₮)",
+  "en": [
+   "Price per m² (₮)"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:51"
+  ],
+  "id": "S43"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нийт үнэ (₮)",
+  "en": [
+   "Total price (₮)"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:52"
+  ],
+  "id": "S44"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "автомат",
+  "en": [
+   "auto"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:53"
+  ],
+  "id": "S45"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хадгалах ({n})",
+  "en": [
+   "Save ({n})"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:54"
+  ],
+  "id": "S46"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хадгаллаа.",
+  "en": [
+   "Saved."
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:55"
+  ],
+  "id": "S47"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Өөрчлөлт алга",
+  "en": [
+   "No changes"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:56"
+  ],
+  "id": "S48"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Харагдаж буй бүх байрт:",
+  "en": [
+   "For all apartments shown:"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:57"
+  ],
+  "id": "S49"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Төлөв тавих",
+  "en": [
+   "Set status"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:58"
+  ],
+  "id": "S50"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "1 м² үнэ тавих",
+  "en": [
+   "Set price per m²"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:59"
+  ],
+  "id": "S51"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хэрэглэх",
+  "en": [
+   "Apply"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:60"
+  ],
+  "id": "S52"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хадгалаагүй өөрчлөлт байна",
+  "en": [
+   "You have unsaved changes"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:61"
+  ],
+  "id": "S53"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Өгөгдлийн сан",
+  "en": [
+   "Database"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:62"
+  ],
+  "id": "S54"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Админ нууц үг",
+  "en": [
+   "Admin password"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:63"
+  ],
+  "id": "S55"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Telegram мэдэгдэл",
+  "en": [
+   "Telegram notifications"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:64"
+  ],
+  "id": "S56"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Бэлэн",
+  "en": [
+   "Ready"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:65"
+  ],
+  "id": "S57"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Тохируулаагүй",
+  "en": [
+   "Not set"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:66"
+  ],
+  "id": "S58"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Cloudflare дээр тохируулах",
+  "en": [
+   "How to set this up in Cloudflare"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:67"
+  ],
+  "id": "S59"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нэвтрэх хугацаа дууссан. Дахин нэвтэрнэ үү.",
+  "en": [
+   "Your session expired. Please sign in again."
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:68"
+  ],
+  "id": "S60"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Төслүүд",
+  "en": [
+   "Projects"
+  ],
+  "where": [
+   "Admin: requests and apartments",
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:595",
+   "src/admin/ProjectsTab.tsx:13"
+  ],
+  "id": "S61"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Захиалга",
+  "en": [
+   "Reservations"
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:595"
+  ],
+  "id": "S62"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Төрлийг Secret болгоод ADMIN_PASSWORD нэртэй урт нууц үг нэмнэ. Энэ нь энэ хуудасны нууц үг.",
+  "en": [
+   "Set the type to Secret and add a long password named ADMIN_PASSWORD. It is the password of this page."
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:537 (template)"
+  ],
+  "id": "S63"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Telegram (заавал биш): Telegram дээр @BotFather-д /newbot гэж бичээд бот үүсгэнэ, өгсөн token-ийг TELEGRAM_BOT_TOKEN нэрээр нэмнэ. Ботоо хүсэлт хүлээн авах группт нэмээд, группын chat id-г TELEGRAM_CHAT_ID нэрээр нэмнэ.",
+  "en": [
+   "Telegram (optional): write /newbot to @BotFather, add the token as TELEGRAM_BOT_TOKEN, add the bot to your group and the group chat id as TELEGRAM_CHAT_ID."
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:540 (template)"
+  ],
+  "id": "S64"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хадгалсны дараа хуудсаа шинэчилнэ.",
+  "en": [
+   "Refresh this page after saving."
+  ],
+  "where": [
+   "Admin: requests and apartments"
+  ],
+  "refs": [
+   "src/admin/AdminPage.tsx:543 (template)"
+  ],
+  "id": "S65"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Сайтаас ирсэн онлайн захиалга (туршилт). Төлбөр аваагүй, ДАН баталгаажуулалт хийгдээгүй: худалдан авагчтай утсаар ярьж баталгаажуулна. «Баталгаажсан» болгоход айл сайт дээр «Захиалсан» болно, цуцлахад буцаж сулрана.",
+  "en": [
+   "Online reservations from the site (test version). No payment was taken and no DAN check was done: confirm with the buyer by phone. Marking one confirmed shows the apartment as reserved on the site; cancelling frees it again."
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:7"
+  ],
+  "id": "S66"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Захиалга алга.",
+  "en": [
+   "No reservations."
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:8"
+  ],
+  "id": "S67"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Дугаар",
+  "en": [
+   "Ref"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:11"
+  ],
+  "id": "S68"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Айл",
+  "en": [
+   "Apartment"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:11"
+  ],
+  "id": "S69"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Худалдан авагч",
+  "en": [
+   "Buyer"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:11"
+  ],
+  "id": "S70"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хаана",
+  "en": [
+   "Lives"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:11"
+  ],
+  "id": "S71"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Үнэ",
+  "en": [
+   "Price"
+  ],
+  "where": [
+   "Admin: reservations",
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:11",
+   "src/qr/QrPage.tsx:26"
+  ],
+  "id": "S72"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хүлээгдэж буй",
+  "en": [
+   "Pending"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:12"
+  ],
+  "id": "S73"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Баталгаажсан",
+  "en": [
+   "Confirmed"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:12"
+  ],
+  "id": "S74"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Цуцалсан",
+  "en": [
+   "Cancelled"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:12"
+  ],
+  "id": "S75"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Монголд",
+  "en": [
+   "Mongolia"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:13"
+  ],
+  "id": "S76"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Гадаадад",
+  "en": [
+   "Abroad"
+  ],
+  "where": [
+   "Admin: reservations"
+  ],
+  "refs": [
+   "src/admin/ReservationsTab.tsx:13"
+  ],
+  "id": "S77"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "+ Шинэ төсөл",
+  "en": [
+   "+ New project"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:13"
+  ],
+  "id": "S78"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Үндсэн (кодод)",
+  "en": [
+   "Built in (code)"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:13"
+  ],
+  "id": "S79"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нийтэлсэн",
+  "en": [
+   "Published"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:13"
+  ],
+  "id": "S80"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Ноорог",
+  "en": [
+   "Draft"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:13"
+  ],
+  "id": "S81"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Засах",
+  "en": [
+   "Edit"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:13"
+  ],
+  "id": "S82"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Удирдах",
+  "en": [
+   "Manage"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:13"
+  ],
+  "id": "S83"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Одоо удирдаж буй",
+  "en": [
+   "Managing now"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:14"
+  ],
+  "id": "S84"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Үзэх",
+  "en": [
+   "View"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:14"
+  ],
+  "id": "S85"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Энэ төслийг бүх үнэ, төлөвтэй нь устгах уу?",
+  "en": [
+   "Delete this project with all its prices and statuses?"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:14"
+  ],
+  "id": "S86"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хадгалах",
+  "en": [
+   "Save"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:14"
+  ],
+  "id": "S87"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Болих",
+  "en": [
+   "Cancel"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:14"
+  ],
+  "id": "S88"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хадгалж байна…",
+  "en": [
+   "Saving…"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:15"
+  ],
+  "id": "S89"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хадгаллаа",
+  "en": [
+   "Saved"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:15"
+  ],
+  "id": "S90"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Үндсэн мэдээлэл",
+  "en": [
+   "Basics"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:15"
+  ],
+  "id": "S91"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хаяг (латин, жишээ: sunny-hills)",
+  "en": [
+   "Address (latin, e.g. sunny-hills)"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:15"
+  ],
+  "id": "S92"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Товч тайлбар",
+  "en": [
+   "Tagline"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:15"
+  ],
+  "id": "S93"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Байршил",
+  "en": [
+   "Location"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:16"
+  ],
+  "id": "S94"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Ашиглалтад орох",
+  "en": [
+   "Ready"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:16"
+  ],
+  "id": "S95"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Борлуулж байна",
+  "en": [
+   "Selling"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:16"
+  ],
+  "id": "S96"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Удахгүй",
+  "en": [
+   "Coming soon"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:16"
+  ],
+  "id": "S97"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Өргөрөг",
+  "en": [
+   "Latitude"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:16"
+  ],
+  "id": "S98"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Уртраг",
+  "en": [
+   "Longitude"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:16"
+  ],
+  "id": "S99"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Дараалал",
+  "en": [
+   "Order"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:16"
+  ],
+  "id": "S100"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нүүр зураг",
+  "en": [
+   "Cover picture"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:17"
+  ],
+  "id": "S101"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Зураг сонгох",
+  "en": [
+   "Choose picture"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:17"
+  ],
+  "id": "S102"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Барилгын компани",
+  "en": [
+   "Developer"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:17"
+  ],
+  "id": "S103"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Компанийн нэр",
+  "en": [
+   "Company name"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:17"
+  ],
+  "id": "S104"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Танилцуулга",
+  "en": [
+   "About"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:17"
+  ],
+  "id": "S105"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Байгуулагдсан он",
+  "en": [
+   "Founded"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:17"
+  ],
+  "id": "S106"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Ашиглалтад оруулсан төсөл",
+  "en": [
+   "Projects delivered"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:18"
+  ],
+  "id": "S107"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Барьсан айл",
+  "en": [
+   "Apartments built"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:18"
+  ],
+  "id": "S108"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Утас 2",
+  "en": [
+   "Phone 2"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:18"
+  ],
+  "id": "S109"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "И-мэйл",
+  "en": [
+   "Email"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:18"
+  ],
+  "id": "S110"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хаяг",
+  "en": [
+   "Address"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:18"
+  ],
+  "id": "S111"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Цагийн хуваарь",
+  "en": [
+   "Hours"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:18"
+  ],
+  "id": "S112"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Газрын зургийн холбоос",
+  "en": [
+   "Map link"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:19"
+  ],
+  "id": "S113"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Онцлог",
+  "en": [
+   "Highlights"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:19"
+  ],
+  "id": "S114"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Тэмдэг",
+  "en": [
+   "Icon"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:19"
+  ],
+  "id": "S115"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Гарчиг",
+  "en": [
+   "Title"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:19"
+  ],
+  "id": "S116"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Текст",
+  "en": [
+   "Text"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:19"
+  ],
+  "id": "S117"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Худалдан авах нөхцөл",
+  "en": [
+   "How to buy"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:19"
+  ],
+  "id": "S118"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Түгээмэл асуулт",
+  "en": [
+   "FAQ"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:19"
+  ],
+  "id": "S119"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Асуулт",
+  "en": [
+   "Question"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:20"
+  ],
+  "id": "S120"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хариулт",
+  "en": [
+   "Answer"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:20"
+  ],
+  "id": "S121"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Зээлийн сонголт (тооцоолуур)",
+  "en": [
+   "Loan options (calculator)"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:20"
+  ],
+  "id": "S122"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хүү %",
+  "en": [
+   "Rate %"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:20"
+  ],
+  "id": "S123"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Урьдчилгаа доод %",
+  "en": [
+   "Min down %"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:20"
+  ],
+  "id": "S124"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Дээд хугацаа (жил)",
+  "en": [
+   "Max years"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:20"
+  ],
+  "id": "S125"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Дээд хэмжээ ₮",
+  "en": [
+   "Max loan ₮"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:21"
+  ],
+  "id": "S126"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Анхны утга",
+  "en": [
+   "Defaults"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:21"
+  ],
+  "id": "S127"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "+ Мөр нэмэх",
+  "en": [
+   "+ Add row"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:21"
+  ],
+  "id": "S128"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "3D загвар",
+  "en": [
+   "3D model"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:21"
+  ],
+  "id": "S129"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Импорт хэрэгслээс татсан байрны JSON (нэг эсвэл хэд хэдэн байр), эсвэл бүтэн хотхоны JSON.",
+  "en": [
+   "Building JSON downloaded from the import tool (one or several buildings), or a whole complex JSON."
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:21"
+  ],
+  "id": "S130"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "JSON оруулах",
+  "en": [
+   "Upload JSON"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:22"
+  ],
+  "id": "S131"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Энэ хөтөч дээр импортолсон байр",
+  "en": [
+   "Building imported in this browser"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:22"
+  ],
+  "id": "S132"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Жишээ хотхоныг хуулах",
+  "en": [
+   "Copy the sample complex"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:22"
+  ],
+  "id": "S133"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Зургаас импортлох",
+  "en": [
+   "Import from a plan image"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:22"
+  ],
+  "id": "S134"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Төлөвлөгөөний зургаа импорт хэрэгсэлд оруулж, айлуудаа тэмдэглээд энд буцаж ирээд «Энэ хөтөч дээр импортолсон байр»-ыг дарна.",
+  "en": [
+   "Open the import tool, upload the plan image, mark the apartments, then come back and press “Building imported in this browser”."
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:22"
+  ],
+  "id": "S135"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "3D загвар оруулаагүй байна",
+  "en": [
+   "No 3D model yet"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:22"
+  ],
+  "id": "S136"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Загвар хасах",
+  "en": [
+   "Remove model"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:23"
+  ],
+  "id": "S137"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Энэ загварт айл алга (өрөө, айлуудыг импорт хэрэгсэлд тэмдэглээгүй). Айлтай загвар оруулна уу.",
+  "en": [
+   "This model has no apartments (rooms and apartments were not marked in the import tool). Add a model with apartments."
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:23"
+  ],
+  "id": "S138"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "байр",
+  "en": [
+   "buildings"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:23"
+  ],
+  "id": "S139"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "давхар",
+  "en": [
+   "floors"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:23"
+  ],
+  "id": "S140"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "айл",
+  "en": [
+   "apartments"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:23"
+  ],
+  "id": "S141"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Сайт дээр нийтлэх",
+  "en": [
+   "Publish on the site"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:23"
+  ],
+  "id": "S142"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нийтлэхийн өмнө 3D загвар оруулна уу",
+  "en": [
+   "Add a 3D model before publishing"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:23"
+  ],
+  "id": "S143"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хаяг 2–40 тэмдэгт: жижиг латин үсэг, тоо, зураас",
+  "en": [
+   "Address: 2–40 characters, lowercase latin letters, digits and dashes"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:24"
+  ],
+  "id": "S144"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Энэ хаяг ашиглагдсан",
+  "en": [
+   "This address is taken"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:24"
+  ],
+  "id": "S145"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Энэ төслийг одоо удирдаж байгаа тул хуудсыг дахин ачаална.",
+  "en": [
+   "You are managing this project, so the page reloads."
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:24"
+  ],
+  "id": "S146"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Нээх",
+  "en": [
+   "Open"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:25"
+  ],
+  "id": "S147"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "JSON уншиж чадсангүй",
+  "en": [
+   "Could not read the JSON"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:25"
+  ],
+  "id": "S148"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Сервертэй холбогдсонгүй (local dev?)",
+  "en": [
+   "No server connection (local dev?)"
+  ],
+  "where": [
+   "Admin: projects"
+  ],
+  "refs": [
+   "src/admin/ProjectsTab.tsx:25"
+  ],
+  "id": "S149"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Брошюрт зориулсан QR код",
+  "en": [
+   "QR codes for brochures"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:14"
+  ],
+  "id": "S150"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Сайтын хаяг",
+  "en": [
+   "Site address"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:15"
+  ],
+  "id": "S151"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Төрөл",
+  "en": [
+   "Cards"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:16"
+  ],
+  "id": "S152"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Байр бүрээр",
+  "en": [
+   "One per apartment"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:17"
+  ],
+  "id": "S153"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Давхар бүрээр",
+  "en": [
+   "One per floor"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:18"
+  ],
+  "id": "S154"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Хэвлэх",
+  "en": [
+   "Print"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:21"
+  ],
+  "id": "S155"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Утсаараа уншуулж 3D-ээр үзээрэй",
+  "en": [
+   "Scan with your phone to see it in 3D"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:22"
+  ],
+  "id": "S156"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "{n} тоот",
+  "en": [
+   "Unit {n}"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:23"
+  ],
+  "id": "S157"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "{n} өрөө",
+  "en": [
+   "{n}-room"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:25"
+  ],
+  "id": "S158"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Үнэ харуулах",
+  "en": [
+   "Show price"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:27"
+  ],
+  "id": "S159"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "QR татах (SVG)",
+  "en": [
+   "Download QR (SVG)"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:28"
+  ],
+  "id": "S160"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "QR татах (PNG)",
+  "en": [
+   "Download QR (PNG)"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:29"
+  ],
+  "id": "S161"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "Анхаар: та өөрийн оруулсан барилгыг үзэж байна. QR кодыг уншуулахад сайт дээр нийтлэгдсэн барилга нээгдэнэ. Эхлээд барилгаа нийтлүүлнэ үү.",
+  "en": [
+   "Note: you are viewing your own imported building. Scanning a code opens the building published on the site, so publish this building first."
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:31"
+  ],
+  "id": "S162"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "← Үзүүлэгч рүү",
+  "en": [
+   "← Viewer"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:32"
+  ],
+  "id": "S163"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "{n} карт",
+  "en": [
+   "{n} cards"
+  ],
+  "where": [
+   "QR brochure page"
+  ],
+  "refs": [
+   "src/qr/QrPage.tsx:33"
+  ],
+  "id": "S164"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "хөгжүүлэгч / компани",
+  "en": [
+   "developer / company"
+  ],
+  "where": [
+   "Telegram messages"
+  ],
+  "refs": [
+   "worker/index.ts:168"
+  ],
+  "id": "S165"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "төслийн ерөнхий асуулт",
+  "en": [
+   "general question about the project"
+  ],
+  "where": [
+   "Telegram messages"
+  ],
+  "refs": [
+   "worker/index.ts:168"
+  ],
+  "id": "S166"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "ерөнхий",
+  "en": [
+   "general"
+  ],
+  "where": [
+   "Telegram messages"
+  ],
+  "refs": [
+   "worker/index.ts:168"
+  ],
+  "id": "S167"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "🏠 Шинэ хүсэлт: {хаана}",
+  "en": [
+   "🏠 New request: {where}"
+  ],
+  "where": [
+   "Telegram messages"
+  ],
+  "refs": [
+   "worker/index.ts:169 (template)"
+  ],
+  "id": "S168"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "📝 Онлайн захиалга (туршилт) {дугаар}: {хаана}",
+  "en": [
+   "📝 Online reservation (test) {ref}: {where}"
+  ],
+  "where": [
+   "Telegram messages"
+  ],
+  "refs": [
+   "worker/index.ts:226 (template)"
+  ],
+  "id": "S169"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "🌍 Гадаадад: {улс}",
+  "en": [
+   "🌍 Abroad: {country}"
+  ],
+  "where": [
+   "Telegram messages"
+  ],
+  "refs": [
+   "worker/index.ts:226 (template)"
+  ],
+  "id": "S170"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "ТҮРЭЭС: үйлчилгээний төв, {талбай}",
+  "en": [
+   "LEASE: service centre, {unit}"
+  ],
+  "where": [
+   "Telegram messages"
+  ],
+  "refs": [
+   "worker/index.ts:168 (template)"
+  ],
+  "id": "S171"
+ },
+ {
+  "tab": "Staff pages",
+  "mn": "{n}-р байр, {тоот} тоот",
+  "en": [
+   "Building {n}, apartment {unit}"
+  ],
+  "where": [
+   "Telegram messages"
+  ],
+  "refs": [
+   "worker/index.ts:168 (template)"
+  ],
+  "id": "S172"
+ }
+]
