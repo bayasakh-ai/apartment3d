@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Project } from '../../content/site'
 import { BUILDINGS, forSale, MULTI, formatMNT, type Unit } from '../../data/building'
 import { useT } from '../../i18n'
@@ -5,6 +6,7 @@ import { toursOf } from '../../content/tours'
 import { Mortgage } from '../../ui/Mortgage'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
+import { ApartmentFinder } from '../ApartmentFinder'
 import { ContactForm } from '../ContactForm'
 import { ShowroomFooter } from '../Footer'
 import { SiteSpin } from '../SiteSpin'
@@ -13,29 +15,24 @@ import { useL } from '../useL'
 
 const t2 = (mn: string, en: string) => ({ mn, en })
 const TX = {
-  choose: t2('Айл сонгох', 'Choose an apartment'),
+  choose: t2('Орон сууц сонгох', 'Choose an apartment'),
   place: t2('Байршил', 'Location'),
   ready: t2('Ашиглалтад орох', 'Ready'),
   buildings: t2('Орон сууцны байр', 'Residential buildings'),
   floors: t2('Давхар', 'Floors'),
   apartments: t2('Нийт айл', 'Apartments'),
   availableNow: t2('Одоо сул', 'Available now'),
-  heroCap: t2('A төрлийн айл үдшийн гэрэлд, компьютерийн рендер', 'Type A apartment at dusk, computer render'),
+  heroCap: t2('Хотхоны ерөнхий харагдац, компьютерийн рендер', 'The complex, computer render'),
   live: t2('Шууд мэдээлэл', 'Live'),
   nFree: t2('{n} сул', '{n} free'),
-  nFreeAll: t2('Нийт {n} айл сул', '{n} apartments available'),
-  seeAll: t2('Бүх айл', 'All apartments'),
-  aptsHead: t2('Айлууд', 'Apartments'),
-  aptsLead: t2('Үнэ, сул айлын тоо борлуулалтын албанаас шууд шинэчлэгдэнэ.', 'Prices and availability come live from the sales office.'),
-  type: t2('Төрөл', 'Type'),
-  area: t2('Талбай', 'Area'),
-  price: t2('Үнэ', 'Price'),
-  free: t2('Сул', 'Available'),
+  nFreeAll: t2('Нийт {n} орон сууц сул', '{n} apartments available'),
+  seeAll: t2('Бүх орон сууц', 'All apartments'),
+  aptsHead: t2('Орон сууцнууд', 'Apartments'),
+  aptsLead: t2('Өрөө, давхар, талбайгаа сонгоод орон сууцаа 3D-ээр нээнэ. Үнэ шууд шинэчлэгдэнэ.', 'Choose rooms, floor and size, then open the apartment in 3D. Prices are live.'),
   rooms: t2('{n} өрөө', '{n} rooms'),
   from: t2('{p}-өөс', 'from {p}'),
   soldOut: t2('Дууссан', 'Sold out'),
-  pick3d: t2('3D-ээр сонгох', 'Choose in 3D'),
-  reserveNote: t2('Айлаа 3D дээр сонгоод «Онлайн захиалах» товчоор захиалж болно. Энэ нь туршилтын хувилбар, төлбөр авахгүй.', 'Pick an apartment in 3D and press "Reserve online". This is a test version; no payment is taken.'),
+  reserveNote: t2('Орон сууцаа 3D дээр сонгоод «Онлайн захиалах» товчоор захиалж болно. Энэ нь туршилтын хувилбар, төлбөр авахгүй.', 'Pick an apartment in 3D and press "Reserve online". This is a test version; no payment is taken.'),
   toursHead: t2('Айлын дотор', 'Inside the apartments'),
   toursLead: t2('Өрөө бүрт эргэн тойрноо харж, сумаар нөгөө өрөө рүү шилжинэ.', 'Look around every room and follow the arrows to the next.'),
   tourGo: t2('Аялал эхлүүлэх', 'Start the tour'),
@@ -44,10 +41,10 @@ const TX = {
   planLead: t2('Хотхоныг эргүүлж хараад, байр дээр дарж давхар, айлаа 3D-ээр сонгоно.', 'Turn the complex around, then tap a building to pick a floor and apartment in 3D.'),
   buyHead: t2('Хэрхэн худалдан авах вэ', 'How to buy'),
   mgHead: t2('Сард хэд төлөх вэ', 'What you would pay each month'),
-  mgLead: t2('Үнэ, урьдчилгаа, хугацаагаа оруулахад сарын төлбөр гарна. Айл бүрийн 3D хуудсанд ч бий.', 'Enter the price, down payment and term to see the monthly payment. Every apartment in 3D has it too.'),
+  mgLead: t2('Үнэ, урьдчилгаа, хугацаагаа оруулахад сарын төлбөр гарна. Орон сууц бүрийн 3D хуудсанд ч бий.', 'Enter the price, down payment and term to see the monthly payment. Every apartment in 3D has it too.'),
   devHead: t2('Барилгын компани', 'The developer'),
   faq: t2('Түгээмэл асуулт', 'Questions'),
-  book: t2('Үзлэгт бүртгүүлэх', 'Book a viewing'),
+  book: t2('Уулзалт товлох', 'Book a meeting'),
   bookLead: t2('Нэр, утсаа үлдээвэл борлуулалтын ажилтан залгаж цаг товлоно.', 'Leave your name and phone; the sales team will call to set a time.'),
 }
 
@@ -56,6 +53,7 @@ export function ProjectPage({ project }: { project: Project }) {
   const l = useL()
   useStore((s) => s.lang)
   useStore((s) => s.dataVersion)
+  const [rooms, setRooms] = useState<number | null>(null)
   const base = `#/p/${project.slug}`
   useSectionScroll({ [`${base}/apartments`]: 'apartments', [`${base}/tours`]: 'tours', [`${base}/mortgage`]: 'mortgage', [`${base}/contact`]: 'contact' })
 
@@ -73,16 +71,20 @@ export function ProjectPage({ project }: { project: Project }) {
   const types = counts.map((n) => {
     const all = units.filter((u) => u.roomCount === n)
     const av = all.filter((u) => u.status === 'available')
-    const areas = all.map((u) => u.area)
-    return { n, min: Math.min(...areas), max: Math.max(...areas), free: av.length, from: av.length ? Math.min(...av.map((u) => u.price)) : 0 }
+    return { n, free: av.length, from: av.length ? Math.min(...av.map((u) => u.price)) : 0 }
   })
   const fmt = (s: { mn: string; en: string }, k: string, v: string) => l(s).replace(`{${k}}`, v)
+  const pickRooms = (n: number | null) => {
+    setRooms(n)
+    // the address may already be this one, and then no hashchange scrolls the page
+    document.getElementById('apartments')?.scrollIntoView({ block: 'start' })
+  }
   const openTour = () => sessionStorage.setItem('apt3d-tour-from', base)
 
   return (
     <div className="page">
-      <section className="hero">
-        <img className="hour-photo" src={project.cover ?? '/img/renders/hero-dusk.jpg'} alt="" />
+      <section className="hero complex">
+        <img className="hour-photo" src={project.cover ?? '/img/renders/hero-complex.jpg'} alt="" />
         <span className="hour-scrim" aria-hidden="true" />
         <div className="container hero-grid">
           <div className="hero-text">
@@ -105,7 +107,7 @@ export function ProjectPage({ project }: { project: Project }) {
             <ul className="pane-rows">
               {types.map((ty) => (
                 <li key={ty.n}>
-                  <b>{fmt(TX.rooms, 'n', String(ty.n))}</b>
+                  <a href={`${base}/apartments`} onClick={() => pickRooms(ty.n)}>{fmt(TX.rooms, 'n', String(ty.n))}</a>
                   <span>{ty.free ? fmt(TX.from, 'p', formatMNT(ty.from)) : l(TX.soldOut)}</span>
                   <span className={ty.free < 10 ? 'st low' : 'st'}>{fmt(TX.nFree, 'n', String(ty.free))}</span>
                 </li>
@@ -113,7 +115,7 @@ export function ProjectPage({ project }: { project: Project }) {
             </ul>
             <p className="pane-foot">
               <span>{fmt(TX.nFreeAll, 'n', String(free.length))}</span>
-              <a href={`${base}/apartments`}>{l(TX.seeAll)}</a>
+              <a href={`${base}/apartments`} onClick={() => pickRooms(null)}>{l(TX.seeAll)}</a>
             </p>
           </div>
         </div>
@@ -169,37 +171,20 @@ export function ProjectPage({ project }: { project: Project }) {
             <h2>{l(TX.aptsHead)}</h2>
             <p className="lead">{l(TX.aptsLead)}</p>
           </div>
-          <div className="table-wrap">
-            <table className="apt-table">
-              <thead>
-                <tr>
-                  <th scope="col">{l(TX.type)}</th>
-                  <th scope="col">{l(TX.area)}</th>
-                  <th scope="col">{l(TX.price)}</th>
-                  <th scope="col">{l(TX.free)}</th>
-                  <th scope="col">
-                    <span className="visually-hidden">{l(TX.pick3d)}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {types.map((ty) => (
-                  <tr key={ty.n}>
-                    <th scope="row">{fmt(TX.rooms, 'n', String(ty.n))}</th>
-                    <td className="num" data-label={l(TX.area)}>{ty.min === ty.max ? ty.min : `${ty.min}–${ty.max}`} м²</td>
-                    <td className="num" data-label={l(TX.price)}>{ty.free ? fmt(TX.from, 'p', formatMNT(ty.from)) : l(TX.soldOut)}</td>
-                    <td className="num" data-label={l(TX.free)}>{ty.free}</td>
-                    <td className="go">
-                      <a href={VIEWER} onClick={() => useStore.setState({ roomsFilter: ty.n })}>
-                        {l(TX.pick3d)}
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ApartmentFinder rooms={rooms} setRooms={setRooms} />
           <p className="note">{l(TX.reserveNote)}</p>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="container form-split" id="mortgage">
+          <div>
+            <h2>{l(TX.mgHead)}</h2>
+            <p className="lead">{l(TX.mgLead)}</p>
+          </div>
+          <div className="form-well light-card">
+            <Mortgage initialPrice={free.length ? Math.min(...free.map((u) => u.price)) : undefined} />
+          </div>
         </div>
       </section>
 
@@ -248,15 +233,6 @@ export function ProjectPage({ project }: { project: Project }) {
               </li>
             ))}
           </ol>
-        </div>
-        <div className="container form-split mg-split" id="mortgage">
-          <div>
-            <h2>{l(TX.mgHead)}</h2>
-            <p className="lead">{l(TX.mgLead)}</p>
-          </div>
-          <div className="form-well">
-            <Mortgage initialPrice={free.length ? Math.min(...free.map((u) => u.price)) : undefined} />
-          </div>
         </div>
       </section>
 

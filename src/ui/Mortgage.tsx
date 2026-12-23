@@ -54,7 +54,7 @@ export function Mortgage({ price: fixedPrice, compact, initialPrice }: { price?:
       {!fixedPrice && (
         <label className="mg-field">
           <span>{t('mgPrice')}</span>
-          <input type="number" min={0} step={1_000_000} value={priceIn} onChange={(e) => setPriceIn(Math.max(0, Number(e.target.value)))} />
+          <input type="text" inputMode="numeric" value={full(priceIn)} onChange={(e) => setPriceIn(Number(e.target.value.replace(/\D/g, '').slice(0, 11)))} />
         </label>
       )}
       <label className="mg-field">

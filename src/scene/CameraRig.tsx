@@ -94,6 +94,12 @@ export function CameraRig() {
       const len = Math.hypot(out.x, out.z)
       const ox = len > 1 ? out.x / len : 0.52
       const oz = len > 1 ? out.z / len : -0.85
+      if (b.spec.floors <= 3) {
+        // a low building between towers: closer and from above, square to its long side
+        const d = SIZE * 1.25 * fit
+        c.setLookAt(bx + ox * d + oz * d * 0.12, SIZE * 0.72 * fit, bz + oz * d - ox * d * 0.12, bx, HEIGHT * 0.3, bz, true)
+        return
+      }
       c.setLookAt(bx + ox * dist + oz * dist * 0.35, HEIGHT * 0.55 + SIZE * 0.25, bz + oz * dist - ox * dist * 0.35, bx, HEIGHT * 0.42, bz, true)
       return
     }

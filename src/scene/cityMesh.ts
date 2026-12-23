@@ -80,6 +80,83 @@ const FELT = new Color('#ddd8cb')
 const DOOR = new Color('#b5492c')
 const ROOF = new Color('#77736c')
 
+const TYRE = new Color('#17181a')
+const RIM = new Color('#a9adb2')
+const TRIM = new Color('#26282b')
+const LAMP = new Color('#f2f0e6')
+const TAIL = new Color('#b3201c')
+const PLATE = new Color('#dfe2e4')
+
+/** One saloon car, nose towards +x: 4.5 m long, 1.8 m wide, with glass, wheels and lamps. */
+function car(B: Builder, paint: Color, full: boolean) {
+  // stations along the car: x, half width, sill height, shoulder height
+  const body = [
+    [-2.25, 0.7, 0.42, 0.82], [-2.12, 0.82, 0.3, 0.96], [-1.35, 0.89, 0.26, 0.99], [0, 0.91, 0.26, 0.96],
+    [1.05, 0.9, 0.26, 0.93], [1.85, 0.84, 0.28, 0.78], [2.14, 0.74, 0.34, 0.66], [2.25, 0.62, 0.4, 0.58],
+  ]
+  for (let i = 0; i < body.length - 1; i++) {
+    const [x0, w0, l0, h0] = body[i]
+    const [x1, w1, l1, h1] = body[i + 1]
+    for (const s of [-1, 1]) {
+      const m0 = (l0 + h0) / 2 + 0.06
+      const m1 = (l1 + h1) / 2 + 0.06
+      const quad = (p: P[]) => B.face(s < 0 ? p : p.reverse(), paint)
+      // the side bulges at its middle, then rolls in over the shoulder
+      quad([[x0, s * (w0 - 0.05), l0], [x1, s * (w1 - 0.05), l1], [x1, s * w1, m1], [x0, s * w0, m0]])
+      quad([[x0, s * w0, m0], [x1, s * w1, m1], [x1, s * (w1 - 0.1), h1], [x0, s * (w0 - 0.1), h0]])
+      quad([[x0, s * (w0 - 0.1), h0], [x1, s * (w1 - 0.1), h1], [x1, 0, h1 + 0.03], [x0, 0, h0 + 0.03]])
+    }
+  }
+  // nose and tail
+  B.face([[2.25, -0.57, 0.4], [2.25, 0.57, 0.4], [2.25, 0.52, 0.6], [2.25, -0.52, 0.6]], TRIM)
+  B.face([[-2.25, 0.65, 0.42], [-2.25, -0.65, 0.42], [-2.25, -0.6, 0.85], [-2.25, 0.6, 0.85]], paint)
+  // cabin: glass all round under a painted roof
+  const base = [[-1.75, 0.76], [1.0, 0.78]] // x, half width at the shoulder
+  const roof = [[-1.05, 0.58], [0.25, 0.6]]
+  const [hb, hr] = [0.95, 1.43]
+  const [r0, r1] = [base[0], base[1]]
+  const [t0, t1] = [roof[0], roof[1]]
+  B.face([[r1[0], -r1[1], hb - 0.02], [r1[0], r1[1], hb - 0.02], [t1[0], t1[1], hr], [t1[0], -t1[1], hr]], GLASS, undefined, 1.5)
+  B.face([[r0[0], r0[1], hb + 0.03], [r0[0], -r0[1], hb + 0.03], [t0[0], -t0[1], hr], [t0[0], t0[1], hr]], GLASS, undefined, 1.5)
+  for (const s of [-1, 1]) {
+    const side = (p: P[], c: Color, k = 1) => B.face(s < 0 ? p : p.reverse(), c, undefined, k)
+    side([[r0[0], s * r0[1], hb], [r1[0], s * r1[1], hb], [t1[0], s * t1[1], hr], [t0[0], s * t0[1], hr]], paint)
+    if (full) {
+      // two side windows, a finger in front of the painted pillars
+      const at = (u: number, v: number): P => {
+        const xb = r0[0] + (r1[0] - r0[0]) * u
+        const xt = t0[0] + (t1[0] - t0[0]) * u
+        return [xb + (xt - xb) * v, s * (r0[1] + (t0[1] - r0[1]) * v + 0.025), hb + (hr - hb) * v]
+      }
+      side([at(0.12, 0.14), at(0.5, 0.14), at(0.5, 0.88), at(0.12, 0.88)], GLASS, 1.4)
+      side([at(0.54, 0.14), at(0.93, 0.14), at(0.93, 0.88), at(0.54, 0.88)], GLASS, 1.4)
+      // lamps
+      side([[1.88, s * 0.86, 0.6], [2.2, s * 0.7, 0.55], [2.2, s * 0.68, 0.66], [1.88, s * 0.82, 0.74]], LAMP)
+      side([[-2.2, s * 0.8, 0.72], [-1.95, s * 0.87, 0.72], [-1.95, s * 0.84, 0.88], [-2.2, s * 0.77, 0.88]], TAIL)
+      B.face([[2.262, s < 0 ? -0.55 : 0.28, 0.5], [2.262, s < 0 ? -0.28 : 0.55, 0.5], [2.262, s < 0 ? -0.3 : 0.52, 0.6], [2.262, s < 0 ? -0.52 : 0.3, 0.6]], LAMP)
+      B.face([[-2.262, s < 0 ? -0.35 : 0.62, 0.7], [-2.262, s < 0 ? -0.62 : 0.35, 0.7], [-2.262, s < 0 ? -0.58 : 0.35, 0.83], [-2.262, s < 0 ? -0.35 : 0.58, 0.83]], TAIL)
+      // mirror
+      side([[0.72, s * 0.98, 0.93], [0.88, s * 0.98, 0.93], [0.88, s * 0.98, 1.06], [0.72, s * 0.98, 1.06]], paint)
+    }
+  }
+  const [ax, bx] = [t0[0], t1[0]]
+  B.face([[ax, -t0[1], hr], [bx, -t1[1], hr], [bx, 0, hr + 0.05], [ax, 0, hr + 0.05]], paint)
+  B.face([[ax, 0, hr + 0.05], [bx, 0, hr + 0.05], [bx, t1[1], hr], [ax, t0[1], hr]], paint)
+  if (full) B.face([[-2.262, 0.24, 0.55], [-2.262, -0.24, 0.55], [-2.262, -0.24, 0.66], [-2.262, 0.24, 0.66]], PLATE)
+  // wheels, standing a little proud of the body so their arches read
+  const n = full ? 14 : 8
+  for (const x of [-1.38, 1.36])
+    for (const s of [-1, 1]) {
+      const ring = (r: number, y: number): P[] => Array.from({ length: n }, (_, i) => {
+        const q = (i / n) * Math.PI * 2 * -s
+        return [x + Math.cos(q) * r, s * y, 0.33 + Math.sin(q) * r] as P
+      })
+      B.face(ring(0.4, 0.905), TRIM)
+      B.face(ring(0.33, 0.925), TYRE)
+      if (full) B.face(ring(0.2, 0.935), RIM)
+    }
+}
+
 export function buildCity(city: City, reach: number, detail: number) {
   const near = (a: number[], r: number) => a[0] * a[0] + a[1] * a[1] < r * r
   const pal = (l: string[]) => l.map((h) => new Color('#' + h))
@@ -155,11 +232,7 @@ export function buildCity(city: City, reach: number, detail: number) {
   for (const o of city.car) {
     if (!near(o, detail)) break
     B.at(o[0], o[1], o[2])
-    const c = cars[o[3]]
-    B.sides(2.2, 0.88, 0.3, 0.95, c)
-    B.face([[-2.2, -0.88, 0.95], [2.2, -0.88, 0.95], [2.2, 0.88, 0.95], [-2.2, 0.88, 0.95]], c)
-    B.sides(1.15, 0.74, 0.95, 1.45, GLASS)
-    B.face([[-1.15, -0.74, 1.45], [1.15, -0.74, 1.45], [1.15, 0.74, 1.45], [-1.15, 0.74, 1.45]], c)
+    car(B, cars[o[3]], near(o, 140))
   }
 
   // blocks of flats: one mesh per facade picture (four storeys high, 8 or 9 bays of 3.2 m wide)

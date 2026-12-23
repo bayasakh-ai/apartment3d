@@ -73,6 +73,7 @@ function TourViewer({ tour, sceneId, back }: { tour: Tour; sceneId?: string; bac
   const [cur, setCur] = useState(() => tour.scenes.find((s) => s.id === sceneId)?.id ?? tour.scenes[0].id)
   const [fade, setFade] = useState(true)
   const [showPlan, setShowPlan] = useState(() => window.innerWidth > 800)
+  const [bigPlan, setBigPlan] = useState(false)
   const scene = tour.scenes.find((s) => s.id === cur)!
   const api = useRef<{ show: (id: string) => void; zoom: (d: number) => void } | null>(null)
   const projectSlug = tour.project
@@ -326,10 +327,17 @@ function TourViewer({ tour, sceneId, back }: { tour: Tour; sceneId?: string; bac
       </header>
 
       {tour.plan && (
-        <div className={`tour-plan glass${showPlan ? '' : ' closed'}`}>
-          <button className="tour-plan-toggle" onClick={() => setShowPlan((x) => !x)} aria-label={t('tourPlan')} title={t('tourPlan')}>
-            {showPlan ? '–' : '▦'}
-          </button>
+        <div className={`tour-plan glass${showPlan ? (bigPlan ? ' big' : '') : ' closed'}`}>
+          <div className="tour-plan-bar">
+            <button onClick={() => setShowPlan((x) => !x)} aria-expanded={showPlan}>
+              {t('tourPlan')} <span aria-hidden="true">{showPlan ? '×' : '▦'}</span>
+            </button>
+            {showPlan && (
+              <button onClick={() => setBigPlan((x) => !x)} aria-pressed={bigPlan}>
+                {t(bigPlan ? 'planSmaller' : 'planBigger')}
+              </button>
+            )}
+          </div>
           {showPlan && (
             <div className="tour-plan-img">
               <img src={tour.plan} alt="" />

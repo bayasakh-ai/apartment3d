@@ -7,7 +7,8 @@
 
 /* ---------- page frame ---------- */
 .shell { height: 100%; position: relative; }
-.page { height: 100%; overflow-y: auto; padding-top: 72px; background: var(--color-paper); color: var(--color-ink-2); font-family: var(--font-body); font-size: 1.0625rem; }
+/* relative: hidden labels inside must not stretch the document, or the page scrolls past its end into empty space */
+.page { position: relative; height: 100%; overflow-y: auto; padding-top: 72px; background: var(--color-paper); color: var(--color-ink-2); font-family: var(--font-body); font-size: 1.0625rem; }
 .page h1, .page h2, .page h3, .page .h3 { text-wrap: balance; color: var(--color-ink); font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
 .page h1 { font-size: var(--text-display); line-height: 1.02; max-width: 15ch; }
 .page h2 { font-size: var(--text-section); line-height: 1.06; }
@@ -173,16 +174,26 @@
 .ok.big, .sent-note { font-size: var(--text-lg); color: var(--color-ink); }
 
 /* ---------- apartment table ---------- */
-.table-wrap { overflow-x: auto; }
-.apt-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--color-rule-2); }
-.apt-table th, .apt-table td { text-align: left; padding: var(--space-md) var(--space-md) var(--space-md) 0; border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
-.apt-table thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
-.apt-table tbody th { font: 500 var(--text-title) var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); }
-.apt-table td { font-size: var(--text-lg); color: var(--color-ink); font-variant-numeric: tabular-nums; }
-.apt-table td.go { text-align: right; padding-right: 0; }
-.apt-table td.go a { color: var(--color-accent); font-weight: 600; text-decoration: none; }
-.apt-table tbody tr { transition: background-color var(--dur-short) var(--ease-out); }
-.apt-table tbody tr:hover { background: color-mix(in oklab, var(--color-light) 3%, transparent); }
+/* ---------- find an apartment ---------- */
+.finder-bar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-md) var(--space-lg); }
+.finder-rooms { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-right: auto; }
+.page .finder .chip { height: 48px; padding: 0 var(--space-lg); font-size: var(--text-md); color: var(--color-ink); }
+.page .finder .chip.on { color: var(--color-accent-ink); }
+.finder label { display: flex; flex-direction: column; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.finder select { height: 48px; min-width: 150px; padding: 0 var(--space-md); border: 1px solid var(--color-rule-2); border-radius: var(--radius-inner); background: var(--color-paper-2); color: var(--color-ink); font: 500 var(--text-md) var(--font-body); }
+.page .finder-count { margin: var(--space-lg) 0 var(--space-sm); color: var(--color-muted); }
+.finder-list { list-style: none; margin: 0 0 var(--space-lg); padding: 0; border-top: 1px solid var(--color-rule); }
+.finder-list li { display: flex; align-items: center; gap: var(--space-md); border-bottom: 1px solid var(--color-rule); }
+.finder-list li:hover { background: color-mix(in oklab, var(--color-light) 3%, transparent); }
+.finder-list a { flex: 1; min-width: 0; display: grid; grid-template-columns: 7rem minmax(0, 1fr) 6rem 9rem 8rem; gap: var(--space-md); align-items: baseline; padding: var(--space-md) 0; text-decoration: none; font-variant-numeric: tabular-nums; }
+.finder-list b { font: 500 var(--text-lg) var(--font-display); }
+.finder-list .where { color: var(--color-ink-2); }
+.finder-list .cost { font-weight: 600; font-size: var(--text-lg); }
+.finder-list .open { color: var(--color-accent); font-weight: 600; text-align: right; }
+.icon-btn.heart.on { color: var(--color-accent-2); }
+.icon-btn.heart.on svg { fill: currentColor; }
+.pane-rows a { font-weight: 500; text-decoration: none; }
+.pane-rows a:hover { text-decoration: underline; }
 
 /* ---------- tours ---------- */
 .tour-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--gap-columns); }
@@ -380,20 +391,20 @@
   .in-viewer .tabbar { display: none; }
 }
 @media (max-width: 40rem) {
+  .finder label { flex: 1 1 40%; }
+  .finder select { min-width: 0; width: 100%; }
+  .page .finder .chip { padding: 0 var(--space-md); }
+  .finder-list li { gap: var(--space-xs); }
+  .finder-list a { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-sm); }
+  .finder-list .where { grid-row: 2; font-size: var(--text-sm); }
+  .finder-list .size { grid-row: 1; grid-column: 2; text-align: right; }
+  .finder-list .cost { grid-row: 2; grid-column: 2; font-size: var(--text-md); }
+  .finder-list .open { display: none; }
   .page h1 { font-size: clamp(2.4rem, 10vw, 3.2rem); }
-  .apt-table thead { display: none; }
-  .apt-table, .apt-table tbody, .apt-table tr, .apt-table th, .apt-table td { display: block; }
-  .apt-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xs) var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--color-rule); }
-  .apt-table th, .apt-table td { padding: 0; border: 0; white-space: normal; }
-  .apt-table tbody th { grid-column: 1 / -1; }
-  .apt-table td::before { content: attr(data-label); display: block; font-size: var(--text-sm); color: var(--color-muted); }
-  .apt-table td.go { grid-column: 1 / -1; text-align: left; }
-  .apt-table td.go::before { display: none; }
 }
 
-.mg-split { margin-top: var(--section-gap-s); }
 .page .mg-presets .chip { height: 44px; }
-.page .mg-note { font-size: 13px; }
+.page .mg-note { font-size: var(--text-sm); }
 .page .mg-field input[type='number'] { border-color: var(--color-rule-2); }
 
 /* ---------- viewer chrome ---------- */
@@ -408,6 +419,27 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hour-photo { animation: none; transform: scale(1.02); }
-  .btn, .icon-btn, .round-btn, .masthead-links a, .apt-table tbody tr, .switch i::after, .tour-card .photo img { transition: none; }
+  .btn, .icon-btn, .round-btn, .masthead-links a, .switch i::after, .tour-card .photo img { transition: none; }
   .btn:active, .icon-btn:active, .round-btn:active { transform: none; }
 }
+
+/* the calculator: a white sheet with clear blue figures, easy on any eyes */
+.light-card { color-scheme: light; background: oklch(99.5% 0.003 262); --color-ink: oklch(24% 0.03 264); --color-ink-2: oklch(33% 0.03 264); --text-2: oklch(33% 0.03 264); --muted: oklch(45% 0.025 264); --color-muted: oklch(45% 0.025 264); --blue: oklch(46% 0.19 262); box-shadow: var(--shadow-card); }
+.light-card .mortgage { gap: var(--space-lg); padding-bottom: 0; }
+.light-card .mg-field { font-size: var(--text-md); gap: var(--space-sm); }
+.light-card .mg-field span b { font-size: var(--text-lg); color: var(--blue); }
+.light-card .mg-field small { font-size: var(--text-md); }
+.light-card .mg-field input[type='range'] { accent-color: var(--blue); height: 32px; cursor: pointer; }
+.page .light-card .mg-field input:not([type='range']) { height: 52px; padding: 0 14px; border: 1px solid oklch(70% 0.02 264); border-radius: var(--radius-inner); background: oklch(100% 0 0); color: var(--color-ink); font: 600 var(--text-lg) var(--font-body); font-variant-numeric: tabular-nums; }
+.page .light-card .mg-presets .chip { height: 48px; font-size: var(--text-md); background: oklch(94.5% 0.012 262); color: var(--color-ink); }
+.page .light-card .mg-presets .chip.on { background: var(--blue); color: oklch(100% 0 0); }
+.light-card .mg-result { padding: var(--space-lg); gap: var(--space-2xs); border-radius: var(--radius-inner); background: oklch(95% 0.025 262); }
+.light-card .mg-result span { font-size: var(--text-md); opacity: 1; }
+.light-card .mg-result b { font-size: clamp(2.25rem, 3.2vw, 3.25rem); line-height: 1.15; color: var(--blue); }
+.light-card .mg-result small { font-size: var(--text-md); opacity: 1; }
+.page .light-card .mg-note { color: var(--color-muted); }
+/* the buyer's hero shows the whole complex, so its words need a calmer patch behind them */
+.hero.complex .hour-scrim { background: linear-gradient(to bottom, transparent 70%, var(--color-paper)), linear-gradient(to right, color-mix(in oklab, var(--color-fog) 88%, transparent) 12%, color-mix(in oklab, var(--color-fog) 55%, transparent) 34%, transparent 56%); }
+@media (max-width: 60rem) { .hero.complex .hour-scrim { background: linear-gradient(to bottom, transparent 70%, var(--color-paper)), linear-gradient(to bottom, color-mix(in oklab, var(--color-fog) 86%, transparent) 40%, transparent 62%); } }
+.hero.complex .hero-cap { color: var(--color-ink-2); }
+.pane-rows li > span { white-space: nowrap; }

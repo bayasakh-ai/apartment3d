@@ -113,7 +113,7 @@ export const TOURS: Tour[] = [
 TOURS.push({
   id: 'render-e',
   project: 'sample',
-  name: t('E төрлийн байр (3D рендер)', 'Type E apartment (3D render)'),
+  name: t('E загварын байр (3D рендер)', 'Type E apartment (3D render)'),
   slots: ['E'],
   plan: '/tours/render-e/plan.jpg',
   planBounds: [21.15, 1.05, 30.55, 10.45],
@@ -168,7 +168,7 @@ TOURS.push({
 TOURS.push({
   id: 'render-a',
   project: 'sample',
-  name: t('A төрлийн байр (3D рендер)', 'Type A apartment (3D render)'),
+  name: t('A загварын байр (3D рендер)', 'Type A apartment (3D render)'),
   slots: ['A'],
   plan: '/tours/render-a/plan.jpg',
   planBounds: [-0.1, 9.35, 14.25, 17.95],
@@ -231,7 +231,7 @@ TOURS.push({
 TOURS.push({
   id: 'render-b',
   project: 'sample',
-  name: t('B төрлийн байр (3D рендер)', 'Type B apartment (3D render)'),
+  name: t('B загварын байр (3D рендер)', 'Type B apartment (3D render)'),
   slots: ['B'],
   plan: '/tours/render-b/plan.jpg',
   planBounds: [-0.1, 17.6, 14.25, 26.0],
@@ -302,7 +302,7 @@ TOURS.push({
 TOURS.push({
   id: 'render-f',
   project: 'sample',
-  name: t('F төрлийн байр (3D рендер)', 'Type F apartment (3D render)'),
+  name: t('F загварын байр (3D рендер)', 'Type F apartment (3D render)'),
   slots: ['F'],
   plan: '/tours/render-f/plan.jpg',
   planBounds: [13.75, 0.15, 21.7, 9.9],

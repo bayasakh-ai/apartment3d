@@ -106,6 +106,20 @@ function glassTexture(color: string) {
   return finish(c, 1.5, 3)
 }
 
+/** The kindergarten: light plaster panels with a cheerful colour here and there. */
+function kidsTexture() {
+  const { c, g } = canvas(1024, 256) // 12 m × 3 m, eight panels
+  const cols = ['#f8efdc', '#f2b632', '#f8efdc', '#f8efdc', '#4fa9a0', '#f8efdc', '#e8745a', '#f8efdc']
+  cols.forEach((k, i) => {
+    g.fillStyle = k
+    g.fillRect(i * 128, 0, 128, 256)
+    g.fillStyle = 'rgba(70,60,50,0.28)'
+    g.fillRect(i * 128, 0, 2, 256)
+  })
+  g.fillRect(0, 0, 1024, 2)
+  return finish(c, 12, 3)
+}
+
 const cache = new Map<string, CanvasTexture>()
 function textureFor(style: FacadeStyle, color: string) {
   const key = `${style}:${color}`
@@ -118,7 +132,19 @@ function textureFor(style: FacadeStyle, color: string) {
 }
 
 /** Fresh materials for one floor (each floor fades on its own, so they are not shared). */
-export function facadeMaterials(style: FacadeStyle, color: string, lobby: boolean) {
+let kids: CanvasTexture | null = null
+export function facadeMaterials(style: FacadeStyle, color: string, lobby: boolean, use?: string) {
+  if (use === 'daycare') {
+    const m = materialsOf('concrete', '#f3e6cd', false)
+    m.wall.map = kids ??= kidsTexture()
+    m.frame.color.set('#ffffff')
+    m.frame.metalness = 0
+    return m
+  }
+  return materialsOf(style, color, lobby)
+}
+
+function materialsOf(style: FacadeStyle, color: string, lobby: boolean) {
   const map = textureFor(lobby ? 'glass' : style, lobby ? '#4f6672' : color)
   const wall = new MeshStandardMaterial({ map, transparent: true })
   const isGlass = lobby || style === 'glass'

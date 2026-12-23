@@ -33,7 +33,7 @@ const TX = {
     { t: t2('Хотхон 3D-ээр', 'The complex in 3D'), d: t2('Бүх байр, давхар, айл нэг дор. Үнэ, төлөв нь админаас шууд шинэчлэгдэнэ.', 'Every building, floor and apartment, with prices and statuses updated live from the admin page.'), href: VIEWER, go: t2('3D нээх', 'Open 3D') },
     { t: t2('Бодит нарны гэрэл', 'Real sunlight'), d: t2('Улаанбаатарын нарны байрлалаар өвөл, зунд өрөөнд гэрэл хэрхэн тусахыг харуулна.', 'Winter and summer sun entering each room, from the real sun position over Ulaanbaatar.'), href: VIEWER, go: t2('Нарыг үзэх', 'See the sun') },
     { t: t2('360° аялал', '360° tours'), d: t2('Загвар байргүй айлыг ч тавилгатай нь рендерлэж, өрөө өрөөгөөр үзүүлнэ.', 'Apartments with no model home are rendered furnished and shown room by room.'), href: `${PROJECT}/tour/render-a`, go: t2('Аялал эхлүүлэх', 'Start a tour') },
-    { t: t2('Тооцоолуур ба захиалга', 'Payments and reservations'), d: t2('Сарын төлбөрөө тооцож, үзлэгт бүртгүүлж, айлаа онлайнаар захиална.', 'Buyers work out the monthly payment, book a viewing and reserve online.'), href: `${PROJECT}/mortgage`, go: t2('Тооцоолох', 'Try it') },
+    { t: t2('Тооцоолуур ба захиалга', 'Payments and reservations'), d: t2('Сарын төлбөрөө тооцож, уулзалт товлож, айлаа онлайнаар захиална.', 'Buyers work out the monthly payment, book a viewing and reserve online.'), href: `${PROJECT}/mortgage`, go: t2('Тооцоолох', 'Try it') },
   ],
   figs: [
     { n: '17', l: t2('зургийн хуудаснаас 3D болгосон', 'plan sheets turned into 3D') },

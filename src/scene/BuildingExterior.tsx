@@ -24,7 +24,7 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
   const color = useStore((s) => s.facadeColor)
   const balconies = useStore((s) => s.balconies) && !lobby
   // own materials per floor so each floor can fade independently
-  const mats = useMemo(() => facadeMaterials(style, color, lobby), [style, color, lobby])
+  const mats = useMemo(() => facadeMaterials(style, color, lobby, b.spec.use), [style, color, lobby, b])
   useEffect(() => () => Object.values(mats).forEach((m) => typeof m === 'object' && m.dispose()), [mats])
 
   useFrame((state, dt) => {
@@ -155,8 +155,8 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
   const style = useStore((s) => s.facadeStyle)
   const color = useStore((s) => s.facadeColor)
   const balconies = useStore((s) => s.balconies)
-  const mats = useMemo(() => facadeMaterials(style, color, false), [style, color])
-  const lobbyMats = useMemo(() => facadeMaterials(style, color, true), [style, color])
+  const mats = useMemo(() => facadeMaterials(style, color, false, b.spec.use), [style, color, b])
+  const lobbyMats = useMemo(() => facadeMaterials(style, color, true, b.spec.use), [style, color, b])
   useEffect(() => () => [...Object.values(mats), ...Object.values(lobbyMats)].forEach((m) => typeof m === 'object' && m.dispose()), [mats, lobbyMats])
 
   // floors that share a plan and a look are drawn together as instances

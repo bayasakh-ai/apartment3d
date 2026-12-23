@@ -8,8 +8,10 @@ import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useState } from 'react'
 import {
   CircleGeometry, Color, Fog, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry,
-  RepeatWrapping, ShaderMaterial, SphereGeometry, SRGBColorSpace, type Texture,
+  RepeatWrapping, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector4, type Texture,
 } from 'three'
+import { getBuilding } from '../data/building'
+import { useStore } from '../store'
 import { buildCity, type City } from './cityMesh'
 
 const EYE = 60
@@ -46,11 +48,15 @@ void main() {
 }`
 
 const treeVert = /* glsl */ `
-attribute vec4 spot; attribute float kind; varying vec2 vUv; varying float vD;
+attribute vec4 spot; attribute float kind; uniform vec4 clear; varying vec2 vUv; varying float vD;
 void main() {
   vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]), 0.55));
-  vec3 w = vec3(spot.x, 0.0, spot.y) + right * position.x * spot.z * spot.w + up * (position.y + 0.47) * spot.z;
+  // no tree between the camera and the building being looked at (clear: x, z, half width, on)
+  vec2 eye = cameraPosition.xz; vec2 way = clear.xy - eye; vec2 rel = spot.xy - eye;
+  float along = clamp(dot(rel, way) / max(dot(way, way), 1.0), 0.0, 1.0);
+  float size = spot.z * mix(1.0, step(clear.z, length(rel - way * along)), clear.w);
+  vec3 w = vec3(spot.x, 0.0, spot.y) + right * position.x * size * spot.w + up * (position.y + 0.47) * size;
   vUv = (uv + vec2(mod(kind, 4.0), 1.0 - floor(kind / 4.0))) * vec2(0.25, 0.5);
   vec4 v = viewMatrix * vec4(w, 1.0); vD = length(v.xyz); gl_Position = projectionMatrix * v;
 }`
@@ -93,11 +99,13 @@ export function CityBackdrop({ night, low }: { night: number; low: boolean }) {
     for (const t of tex) t.needsUpdate = true
     const tint = { value: new Color() }
     const haze = { value: new Color() }
+    const clear = { value: new Vector4(0, 0, 0, 0) }
     const shader = (map: Texture, fragmentShader: string, more = {}, fade = 0, vertexShader = vert) =>
-      new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { map: { value: map }, tint, haze, fade: { value: fade } }, ...more })
+      new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { map: { value: map }, tint, haze, clear, fade: { value: fade } }, ...more })
     return {
       tint,
       haze,
+      clear,
       sky: shader(sky, skyFrag, { side: 2, depthWrite: false }),
       far: shader(far, groundFrag),
       ground: shader(ground, groundFrag, { transparent: true, depthWrite: false }, 1),
@@ -144,6 +152,16 @@ export function CityBackdrop({ night, low }: { night: number; low: boolean }) {
   useEffect(() => () => base.forEach((m) => m.geometry.dispose()), [base])
   useEffect(() => () => things.forEach((m) => m.geometry.dispose()), [things])
   useEffect(() => () => [mats.sky, mats.far, mats.ground, mats.trees, mats.city, ...mats.facades].forEach((m) => m.dispose()), [mats])
+
+  // looking at a low building: the street trees in front of it step aside
+  const view = useStore((s) => s.view)
+  const buildingId = useStore((s) => s.buildingId)
+  useEffect(() => {
+    const b = getBuilding(buildingId)
+    const low = view !== 'site' && b.spec.floors <= 3
+    mats.clear.value.set(b.world.x, b.world.z, b.size * 0.55, low ? 1 : 0)
+    invalidate()
+  }, [mats, view, buildingId, invalidate])
 
   // evening and night: the same pictures, darker and bluer
   useEffect(() => {

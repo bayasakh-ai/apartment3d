@@ -19,10 +19,10 @@ export const NAV = {
   how: { mn: 'Хэрхэн ажилладаг', en: 'How it works' },
   about: { mn: 'Бидний тухай', en: 'About' },
   contact: { mn: 'Холбогдох', en: 'Contact' },
-  apartments: { mn: 'Айлууд', en: 'Apartments' },
+  apartments: { mn: 'Орон сууц', en: 'Apartments' },
   tours: { mn: '360° аялал', en: '360° tours' },
   mortgage: { mn: 'Тооцоолуур', en: 'Calculator' },
-  book: { mn: 'Үзлэгт бүртгүүлэх', en: 'Book a viewing' },
+  book: { mn: 'Уулзалт товлох', en: 'Book a meeting' },
   talk: { mn: 'Танилцуулга авах', en: 'Book a demo' },
   home: { mn: 'Төсөл', en: 'Project' },
 }
@@ -74,10 +74,12 @@ export function MenuButton({ className = '' }: { className?: string }) {
 function SavedButton() {
   const t = useT()
   const n = useStore((s) => s.saved.length)
+  // an empty heart says nothing: it appears once something is saved
+  if (!n) return null
   return (
-    <a className="icon-btn" href="#/saved" aria-label={`${t('navSaved')}${n ? ` (${n})` : ''}`}>
+    <a className="icon-btn" href="#/saved" aria-label={`${t('navSaved')} (${n})`} title={t('navSaved')}>
       <IconHeart size={20} />
-      {n > 0 && <span className="count">{n}</span>}
+      <span className="count">{n}</span>
     </a>
   )
 }

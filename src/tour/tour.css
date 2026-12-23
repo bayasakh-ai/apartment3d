@@ -25,10 +25,13 @@
 .tour-title b { font: 600 20px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tour-badge { margin-left: auto; flex: none; padding: 8px 14px; border-radius: 999px; background: var(--color-accent); color: var(--color-accent-ink); font: 600 16px var(--font-display); }
 
-.tour-plan { position: absolute; top: 76px; right: 14px; width: 240px; padding: 6px; background: var(--glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: var(--glass-hi); border-radius: 18px; }
-.tour-plan.closed { width: auto; padding: 4px; }
-.tour-plan-toggle { position: absolute; top: 6px; right: 6px; z-index: 2; width: 30px; height: 30px; border: 0; background: var(--color-paper); color: var(--color-ink); font-weight: 600; cursor: pointer; }
-.tour-plan.closed .tour-plan-toggle { position: static; width: 40px; height: 40px; }
+.tour-plan { position: absolute; top: 76px; right: 14px; width: 320px; padding: 8px; transition: width 0.22s ease-out; background: var(--glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: var(--glass-hi); border-radius: 18px; }
+.tour-plan.big { width: min(620px, calc(100vw - 28px), calc((100dvh - 300px) * 1.5)); }
+.tour-plan.closed { width: auto; }
+.tour-plan-bar { display: flex; flex-direction: row-reverse; justify-content: space-between; gap: 6px; }
+.tour-plan-bar button { height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: color-mix(in oklab, var(--color-light) 8%, transparent); color: var(--color-ink); font: 600 14px var(--font-label); cursor: pointer; }
+.tour-plan-bar button:hover { background: color-mix(in oklab, var(--color-light) 16%, transparent); }
+.tour-plan:not(.closed) .tour-plan-bar { margin-bottom: 8px; }
 .tour-plan-img { position: relative; overflow: hidden; background: #fff; border-radius: 12px; }
 .tour-plan-img img { display: block; width: 100%; }
 .tour-pin { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 3px solid #fff; background: var(--color-day-ink); cursor: pointer; padding: 0; }
@@ -45,7 +48,9 @@
 
 @media (max-width: 800px) {
   .tour-top { top: 10px; left: 10px; right: 10px; }
-  .tour-plan { top: 66px; right: 10px; width: 150px; padding: 4px; }
+  .tour-plan { top: 66px; right: 10px; width: 236px; padding: 6px; }
+  .tour-plan.big { width: calc(100vw - 20px); }
+  .tour-plan-bar button { padding: 0 9px; font-size: 13px; }
   .tour-zoom { display: none; }
   .tour-bottom { left: 8px; right: 8px; bottom: calc(10px + env(safe-area-inset-bottom)); }
   .tour-hot-dot { width: 46px; height: 46px; }
