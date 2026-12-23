@@ -191,15 +191,34 @@ def tiles(name, c0, c1, grout_c, tw=1.2, th=0.6, joint=0.0024, rough=0.1, veins=
 
 
 def wood(name, c0, c1, rough=0.4, scale=14, direction='X'):
-    """Wood veneer on furniture (object coordinates, grain along `direction`)."""
+    """Wood veneer: long streaks of uneven figure plus fine pores, in real metres so no stretching.
+    direction 'Z' = grain upright (doors, legs), 'X' = grain lying flat. Every piece gets its own figure."""
     m, n, L, b = nodes_mat(name)
-    tc = n.new('ShaderNodeTexCoord')
-    wv = n.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.bands_direction = direction
-    wv.inputs['Scale'].default_value = scale; wv.inputs['Distortion'].default_value = 3
-    wv.inputs['Detail'].default_value = 3; wv.inputs['Detail Scale'].default_value = 1.5
-    L.new(tc.outputs['Object'], wv.inputs['Vector'])
-    L.new(ramp(n, L, wv.outputs['Fac'], c0, c1), b.inputs['Base Color'])
+    g = n.new('ShaderNodeNewGeometry')
+    p = n.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'], p.inputs[0])
+    q = n.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['True Normal'], q.inputs[0])
+    top = M(n, L, 'GREATER_THAN', M(n, L, 'ABSOLUTE', q.outputs['Z']), 0.7)
+    rnd = M(n, L, 'MULTIPLY', n.new('ShaderNodeObjectInfo').outputs['Random'], 37.0)
+    def field(across, along, detail, dist):
+        # upright faces first, then faces that look up or down (grain runs along x there)
+        if direction == 'Z':
+            side = (across, across, along)
+        else:
+            side = (along, along, across)
+        flat = (along, across, across)
+        c = n.new('ShaderNodeCombineXYZ')
+        for k, ax in enumerate('XYZ'):
+            f = M(n, L, 'ADD', M(n, L, 'MULTIPLY', top, flat[k] - side[k]), side[k])
+            L.new(M(n, L, 'ADD', M(n, L, 'MULTIPLY', p.outputs[ax], f), rnd), c.inputs[k])
+        return noise(n, 1.0, detail, 0.55, dist, c.outputs[0], L)
+    figure = field(11.0, 0.55, 4, 0.5)
+    pores = field(170.0, 5.0, 2, 0.0)
+    col = ramp(n, L, figure, c0, c1, 0.3, 0.7)
+    dark = tuple(v * 0.8 for v in c0)
+    fine = ramp(n, L, pores, (0.55, 0.55, 0.55), (0, 0, 0), 0.34, 0.5)
+    L.new(mix_rgb(n, L, fine, col, dark), b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = rough
+    bump(n, L, b, pores, 0.06, 0.001)
     return m
 
 

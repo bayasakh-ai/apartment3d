@@ -155,7 +155,7 @@ downlights([(10.7, 21.7), (13.0, 21.7), (10.7, 24.5), (13.0, 24.5), (11.85, 23.1
 CUR[0] = C_KIT
 fronts('hall wardrobe', 11.47, 18.0, 12.07, 20.2, 0, 2.45, 'y', walnut, width=0.45, face='x+', carcass=walnut_h)
 box('hall wardrobe top', 11.47, 18.0, 12.07, 20.2, 2.45, H, ceiling_m, c=C_CEIL)
-box('entrance door', 12.36, 17.86, 13.34, 17.91, 0.0, 2.15, walnut_h, bevel=0.004)
+box('entrance door', 12.36, 17.86, 13.34, 17.91, 0.0, 2.15, walnut, bevel=0.004)
 box('door handle', 13.15, 17.91, 13.17, 17.95, 0.95, 1.2, brass)
 round_mirror(13.8, 19.0, 1.55, 0.35, 'E')
 box('hall bench', 13.4, 18.6, 13.82, 19.6, 0.0, 0.45, walnut_h, bevel=0.006)
