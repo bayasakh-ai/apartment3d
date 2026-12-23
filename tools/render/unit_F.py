@@ -4,7 +4,7 @@ import sys, os
 OUT, W, SAMPLES = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 VIEW = sys.argv[4] if len(sys.argv) > 4 else 'photo'
 SAVE = sys.argv[5] if len(sys.argv) > 5 else None
-PLAN = '/home/claude/apartment3d/src/data/real/plan_1R_typ.json'
+PLAN = '/home/claude/apartment3d/tools/trace/raw/plan_1R_typ.json'
 UNIT = 'F'
 CX, CY = 17.7, 4.9
 BOX = (13.6, -0.2, 22.0, 10.1)

@@ -4,7 +4,7 @@ import sys, os
 OUT, W, SAMPLES = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 VIEW = sys.argv[4] if len(sys.argv) > 4 else 'photo'
 SAVE = sys.argv[5] if len(sys.argv) > 5 else None
-PLAN = '/home/claude/apartment3d/src/data/real/plan_1R_typ.json'
+PLAN = '/home/claude/apartment3d/tools/trace/raw/plan_1R_typ.json'
 UNIT = 'A'
 CX, CY = 7.1, 13.6
 BOX = (-0.5, 8.8, 16.2, 18.4)
@@ -59,7 +59,7 @@ floor_area('bath 2 floor', 5.13, 15.26, 6.88, 17.72, bath_floor)
 
 # ================================================================ KITCHEN (east)
 CUR[0] = C_KIT
-TX = 13.07                      # face of the structural block
+TX = 13.79                      # face of the stair wall
 TD = 0.62                       # tall unit depth
 # tall wall: fridge | ovens | pantry, black frame, light grey fronts above the fridge
 box('tall back', TX - TD + 0.05, 11.27, TX, 13.84, 0, 2.5, cab_dark)
@@ -78,21 +78,21 @@ fronts('pantry', TX - TD, 12.9, TX - 0.02, 13.81, 0.06, 2.46, 'y', cab, width=0.
 box('tall bulkhead', TX - TD - 0.02, 11.27, TX, 13.84, 2.5, H, ceiling_m, c=C_CEIL)
 # L-run: east wall (sink) and north wall
 EX = 13.79
-box('plinth E', EX - 0.57, 9.86, EX, 10.96, 0, 0.1, cab_dark)
-fronts('base E', EX - 0.6, 10.47, EX, 10.96, 0.1, 0.87, 'y', cab, width=0.5, face='x-')
+box('plinth E', EX - 0.57, 9.86, EX, 11.26, 0, 0.1, cab_dark)
+fronts('base E', EX - 0.6, 10.47, EX, 11.25, 0.1, 0.87, 'y', cab, width=0.4, face='x-')
 box('plinth N', 12.21, 9.86, EX, 10.42, 0, 0.1, cab_dark)
 fronts('base N', 12.21, 9.86, EX - 0.6, 10.46, 0.1, 0.87, 'x', cab, width=0.5, face='y+')
 dishwasher_front(EX - 0.6, 9.88, EX, 10.46, 'x-', graphite)
-box('worktop E', EX - 0.63, 9.86, EX, 10.97, 0.87, 0.9, grey_marble)
+box('worktop E', EX - 0.63, 9.86, EX, 11.25, 0.87, 0.9, grey_marble)
 box('worktop N', 12.21, 9.86, EX - 0.63, 10.49, 0.87, 0.9, grey_marble)
 sink(EX - 0.5, 10.5, EX - 0.12, 10.9, 0.9, 'E')
-box('splashback E', EX - 0.012, 9.86, EX, 10.97, 0.9, 1.45, grey_marble)
+box('splashback E', EX - 0.012, 9.86, EX, 11.25, 0.9, 1.45, grey_marble)
 box('splashback N', 12.21, 9.86, EX, 9.872, 0.9, 1.45, grey_marble)
 # open black shelves with warm backlight (east wall) and closed uppers (north wall)
-box('open shelf back', EX - 0.02, 9.9, EX - 0.005, 10.95, 1.48, 2.45, shelf_back)
+box('open shelf back', EX - 0.02, 9.9, EX - 0.005, 11.24, 1.48, 2.45, shelf_back)
 for z in (1.48, 1.8, 2.12, 2.44):
-    box('open shelf', EX - 0.34, 9.88, EX - 0.02, 10.96, z, z + 0.022, cab_dark)
-for yy in (9.88, 10.42, 10.94):
+    box('open shelf', EX - 0.34, 9.88, EX - 0.02, 11.25, z, z + 0.022, cab_dark)
+for yy in (9.88, 10.56, 11.228):
     box('shelf upright', EX - 0.34, yy, EX - 0.02, yy + 0.022, 1.48, 2.462, cab_dark)
 glass_items(EX - 0.2, 9.98, 1.502, 4, 0.1, 'y')
 bottles(EX - 0.2, 10.55, 1.502, 2, 0.12, 'y')
@@ -102,8 +102,8 @@ glass_items(EX - 0.2, 10.5, 2.142, 4, 0.1, 'y')
 plant('small', EX - 0.18, 10.15, 2.142, 0, 1.0)
 fronts('upper N', 12.21, 9.86, EX - 0.36, 10.2, 1.48, 2.45, 'x', cab, width=0.42, face='y+')
 box('upper N frame', 12.19, 9.86, EX - 0.34, 10.22, 1.46, 1.48, cab_dark)
-box('under-shelf LED', EX - 0.33, 9.9, EX - 0.31, 10.94, 1.474, 1.48, led_soft)
-box('bulkhead E', EX - 0.36, 9.86, EX, 10.97, 2.46, H, ceiling_m, c=C_CEIL)
+box('under-shelf LED', EX - 0.33, 9.9, EX - 0.31, 11.23, 1.474, 1.48, led_soft)
+box('bulkhead E', EX - 0.36, 9.86, EX, 11.27, 2.46, H, ceiling_m, c=C_CEIL)
 box('bulkhead N', 12.21, 9.86, EX - 0.34, 10.22, 2.45, H, ceiling_m, c=C_CEIL)
 # worktop styling: utensil pot, kettle, cutting board
 cyl('utensil pot', 12.5, 10.12, 0.9, 0.16, 0.06, ceramic['white'])
@@ -114,7 +114,7 @@ cyl('kettle', 12.9, 10.12, 0.9, 0.2, 0.08, steel)
 box('cutting board', 13.3, 9.88, 13.6, 9.9, 0.9, 1.25, oak, bevel=0.004)
 # island: cabinets + white marble top with an electric hob, two stools at the south end
 CUR[0] = C_KIT
-IX0, IX1, IY0, IY1 = 10.72, 11.52, 11.45, 13.35
+IX0, IX1, IY0, IY1 = 11.02, 11.82, 11.45, 13.35
 box('island plinth', IX0 + 0.05, IY0 + 0.05, IX1 - 0.05, IY1 - 0.35, 0, 0.1, cab_dark)
 fronts('island E', IX0 + 0.05, IY0, IX1, IY1 - 0.3, 0.1, 0.87, 'y', cab, width=0.48, face='x+')
 box('island W panel', IX0, IY0, IX0 + 0.05, IY1 - 0.3, 0.0, 0.87, cab)
@@ -122,13 +122,13 @@ box('island top', IX0 - 0.02, IY0 - 0.02, IX1 + 0.02, IY1, 0.87, 0.91, white_mar
 box('island leg panel', IX0 + 0.1, IY1 - 0.06, IX1 - 0.1, IY1, 0.0, 0.87, white_marble)
 hob(IX0 + 0.1, 11.85, IX1 - 0.1, 12.6, 0.91)
 island_hood((IX0 + IX1) / 2, 12.22, 0.85, 0.48, 2.0)
-for sx in (10.86, 11.36):
+for sx in (11.16, 11.66):
     group('bar stool', bar_stool(sx, 13.68, mat('stool leather', (0.12, 0.1, 0.09), 0.5), black_m), sx, 13.68)
 CUR[0] = C_DECOR
-cyl('island bowl', 11.12, 11.65, 0.91, 0.07, 0.14, ceramic['white'])
-for k, (fx, fy) in enumerate(((11.1, 11.62), (11.16, 11.68), (11.07, 11.69))):
+cyl('island bowl', 11.42, 11.65, 0.91, 0.07, 0.14, ceramic['white'])
+for k, (fx, fy) in enumerate(((11.4, 11.62), (11.46, 11.68), (11.37, 11.69))):
     ball('lemon', fx, fy, 0.99, 0.035, 0.035, 0.032, mat('lemon', (0.85, 0.65, 0.1), 0.5))
-downlights([(12.0, 10.6), (12.0, 11.9), (12.0, 13.2), (13.2, 14.4), (11.6, 14.6), (13.1, 10.7)], 55)
+downlights([(12.0, 10.6), (12.5, 11.9), (12.5, 13.2), (13.2, 14.4), (11.6, 14.6), (13.1, 10.7)], 55)
 
 # ================================================================ LIVING (west part, TV on the west wall)
 LX = 7.15
