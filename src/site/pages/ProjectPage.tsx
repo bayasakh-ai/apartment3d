@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Project } from '../../content/site'
+import { SAMPLE_NOTE, type Project } from '../../content/site'
 import { BUILDINGS, forSale, MULTI, formatMNT, type Unit } from '../../data/building'
 import { useT } from '../../i18n'
 import { toursOf } from '../../content/tours'
@@ -23,6 +23,8 @@ const TX = {
   apartments: t2('Нийт айл', 'Apartments'),
   availableNow: t2('Одоо сул', 'Available now'),
   heroCap: t2('Хотхоны ерөнхий харагдац, компьютерийн рендер', 'The complex, computer render'),
+  sampleTag: t2('Жишээ үнэ', 'Sample prices'),
+  aptsLeadSample: t2('Өрөө, давхар, талбайгаа сонгоод орон сууцаа 3D-ээр нээнэ.', 'Choose rooms, floor and size, then open the apartment in 3D.'),
   live: t2('Шууд мэдээлэл', 'Live'),
   nFree: t2('{n} сул', '{n} free'),
   nFreeAll: t2('Нийт {n} орон сууц сул', '{n} apartments available'),
@@ -39,6 +41,7 @@ const TX = {
   tourRooms: t2('{n} өрөө', '{n} rooms'),
   planHead: t2('Байр сонгох', 'Choose a building'),
   planLead: t2('Хотхоныг эргүүлж хараад, байр дээр дарж давхар, айлаа 3D-ээр сонгоно.', 'Turn the complex around, then tap a building to pick a floor and apartment in 3D.'),
+  why: t2('Хотхоны давуу тал', 'About the complex'),
   buyHead: t2('Хэрхэн худалдан авах вэ', 'How to buy'),
   mgHead: t2('Сард хэд төлөх вэ', 'What you would pay each month'),
   mgLead: t2('Үнэ, урьдчилгаа, хугацаагаа оруулахад сарын төлбөр гарна. Орон сууц бүрийн 3D хуудсанд ч бий.', 'Enter the price, down payment and term to see the monthly payment. Every apartment in 3D has it too.'),
@@ -102,7 +105,7 @@ export function ProjectPage({ project }: { project: Project }) {
           <div className="glass-pane pane">
             <div className="pane-head">
               <b>{l(TX.aptsHead)}</b>
-              <span>{l(TX.live)}</span>
+              <span>{l(project.sampleData ? TX.sampleTag : TX.live)}</span>
             </div>
             <ul className="pane-rows">
               {types.map((ty) => (
@@ -129,10 +132,12 @@ export function ProjectPage({ project }: { project: Project }) {
               <dt>{l(TX.place)}</dt>
               <dd className="small">{l(project.district)}</dd>
             </div>
-            <div>
-              <dt>{l(TX.ready)}</dt>
-              <dd className="small">{l(project.delivery)}</dd>
-            </div>
+            {l(project.delivery) && (
+              <div>
+                <dt>{l(TX.ready)}</dt>
+                <dd className="small">{l(project.delivery)}</dd>
+              </div>
+            )}
             <div>
               <dt>{l(TX.buildings)}</dt>
               <dd>{residential.length}</dd>
@@ -169,7 +174,7 @@ export function ProjectPage({ project }: { project: Project }) {
         <div className="container">
           <div className="head split-head opens">
             <h2>{l(TX.aptsHead)}</h2>
-            <p className="lead">{l(TX.aptsLead)}</p>
+            <p className="lead">{project.sampleData ? `${l(TX.aptsLeadSample)} ${l(SAMPLE_NOTE)}` : l(TX.aptsLead)}</p>
           </div>
           <ApartmentFinder rooms={rooms} setRooms={setRooms} />
           <p className="note">{l(TX.reserveNote)}</p>
@@ -222,6 +227,22 @@ export function ProjectPage({ project }: { project: Project }) {
         </section>
       )}
 
+      {project.highlights.length > 0 && (
+        <section className="sec">
+          <div className="container">
+            <h2 className="opens">{l(TX.why)}</h2>
+            <ol className="rows">
+              {project.highlights.map((h, i) => (
+                <li key={i}>
+                  <h3>{l(h.title)}</h3>
+                  <p>{l(h.text)}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
       <section className="sec">
         <div className="container">
           <h2 className="opens">{l(TX.buyHead)}</h2>
@@ -240,8 +261,8 @@ export function ProjectPage({ project }: { project: Project }) {
         <div className="container split">
           <div className="split-text">
             <h2>{l(TX.devHead)}</h2>
-            <p className="statement">{project.developer.name}</p>
-            <p className="lead">{l(project.developer.about)}</p>
+            {project.logo ? <img className="project-logo" src={project.logo.full} alt={project.developer.name} loading="lazy" /> : <p className="statement">{project.developer.name}</p>}
+            {l(project.developer.about) && !project.logo && <p className="lead">{l(project.developer.about)}</p>}
           </div>
           <dl className="spec">
             <dt>{t('callUs')}</dt>
@@ -254,10 +275,14 @@ export function ProjectPage({ project }: { project: Project }) {
                 </>
               )}
             </dd>
-            <dt>{t('email')}</dt>
-            <dd>
-              <a href={`mailto:${project.developer.contact.email}`}>{project.developer.contact.email}</a>
-            </dd>
+            {project.developer.contact.email && (
+              <>
+                <dt>{t('email')}</dt>
+                <dd>
+                  <a href={`mailto:${project.developer.contact.email}`}>{project.developer.contact.email}</a>
+                </dd>
+              </>
+            )}
             <dt>{t('address')}</dt>
             <dd>
               {l(project.developer.contact.address)}
@@ -266,8 +291,12 @@ export function ProjectPage({ project }: { project: Project }) {
                 {t('showMap')}
               </a>
             </dd>
-            <dt>{t('hours')}</dt>
-            <dd>{l(project.developer.contact.hours)}</dd>
+            {l(project.developer.contact.hours) && (
+              <>
+                <dt>{t('hours')}</dt>
+                <dd>{l(project.developer.contact.hours)}</dd>
+              </>
+            )}
           </dl>
         </div>
       </section>

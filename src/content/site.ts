@@ -25,6 +25,10 @@ export type Project = {
   loans?: LoanPreset[]
   /** cover picture (data URL) for projects added in admin; built-in projects use /img/site.jpg */
   cover?: string
+  /** the developer's logo: the whole one, and only the picture part for small places */
+  logo?: { full: string; mark: string }
+  /** prices and statuses are examples, and the pages say so */
+  sampleData?: boolean
 }
 
 /** A loan offer for the calculator: rate per year, smallest down payment, longest term, largest loan. */
@@ -105,56 +109,52 @@ export const PRODUCT = {
 }
 
 // ---------------- housing projects ----------------
-// The first project uses the building data the site loads (sample complex, published or imported).
+// The first project uses the building data the site loads (the built-in complex, published or imported).
 export const PROJECTS: Project[] = [
   {
     slug: 'sample',
     location: { lat: 47.920194, lon: 106.964139 }, // 47°55'12.7"N 106°57'50.9"E
-    name: t('Жишээ хотхон', 'Sample Residence'),
-    tagline: t('Ногоон хашаа, өдөр өнжүүлэх төв, үйлчилгээний төвтэй 4 байрны хотхон', 'Four towers around a green courtyard, with a daycare and a service building'),
-    district: t('Хан-Уул дүүрэг, Улаанбаатар', 'Khan-Uul District, Ulaanbaatar'),
-    delivery: t('2028 оны 3-р улиралд ашиглалтад орно', 'Ready in Q3 2028'),
+    name: t('Delgerekh', 'Delgerekh'),
+    logo: { full: '/img/brand/delgerekh.webp', mark: '/img/brand/delgerekh-mark.webp' },
+    // prices, statuses and terms have not come from the developer yet: the site says so
+    sampleData: true,
+    tagline: t('Ногоон хашаа, цэцэрлэг, үйлчилгээний төвтэй 4 байрны хотхон', 'Four towers around a green courtyard, with a kindergarten and a service building'),
+    district: t('Улаанбаатар', 'Ulaanbaatar'),
+    // empty until the developer confirms it (hidden on the site)
+    delivery: t('', ''),
     status: 'selling',
+    // from the developer's advert and plan sheets only
     highlights: [
-      { icon: '🌳', title: t('Хаалттай хашаа', 'Private courtyard'), text: t('Машингүй дотор хашаа, хүүхдийн тоглоомын талбай', 'Car-free inner courtyard with a playground') },
-      { icon: '🚗', title: t('Газар доорх зогсоол', 'Underground parking'), text: t('Айл бүрт зогсоолын байр сонгох боломжтой', 'A parking space available for every apartment') },
-      { icon: '🏫', title: t('Сургууль, цэцэрлэг ойр', 'Schools nearby'), text: t('Сургууль, цэцэрлэг 5 минутын зайд', 'School and kindergarten within 5 minutes') },
-      { icon: '🔥', title: t('Төвийн дулаан', 'Central heating'), text: t('Төвийн дулаан, ус, цахилгаан бүрэн', 'Connected to central heating, water and power') },
+      { icon: '🏗️', title: t('100% цутгамал', 'Cast concrete'), text: t('Бүрэн цутгамал бетон бүтээц', 'Fully cast-in-place concrete structure') },
+      { icon: '🛡️', title: t('8 баллд тэсвэртэй', 'Earthquake resistant'), text: t('8 баллын газар хөдлөлтөд тэсвэртэй', 'Built to withstand intensity 8') },
+      { icon: '🌳', title: t('Ногоон хашаа', 'Green courtyard'), text: t('Байруудын дунд нийтийн хашаа', 'A shared courtyard between the towers') },
+      { icon: '🏫', title: t('Цэцэрлэгтэй', 'Kindergarten'), text: t('Хотхон дотроо цэцэрлэг, үйлчилгээний төвтэй', 'A kindergarten and a service building on site') },
     ],
     developer: {
-      name: 'Жишээ Констракшн ХХК',
-      about: t(
-        '2010 оноос хойш Улаанбаатарт орон сууцны барилга барьж буй компани. Бид чанартай материал, цагтаа хүлээлгэн өгөх зарчимд тулгуурладаг.',
-        'Building residential housing in Ulaanbaatar since 2010, with quality materials and on-time delivery.',
-      ),
-      founded: 2010,
-      delivered: 12,
-      apartmentsBuilt: 2400,
+      name: 'Delgerekh Apartment',
+      about: t('Дэвжин дээшлэхийн үндэс', ''),
+      founded: 0,
+      delivered: 0,
+      apartmentsBuilt: 0,
       contact: {
-        phone: '+976 7700 0000',
-        phone2: '+976 9900 1111',
-        email: 'sales@example.mn',
-        address: t('Хан-Уул дүүрэг, 15-р хороо, борлуулалтын төв', 'Sales office, 15th khoroo, Khan-Uul District'),
-        hours: t('Өдөр бүр 10:00–19:00', 'Every day 10:00–19:00'),
-        mapUrl: 'https://www.openstreetmap.org/#map=16/47.8864/106.9057',
+        phone: '8888 3571',
+        phone2: '8888 3572',
+        email: '',
+        address: t('Улаанбаатар', 'Ulaanbaatar'),
+        hours: t('', ''),
+        mapUrl: 'https://www.openstreetmap.org/?mlat=47.920194&mlon=106.964139#map=16/47.920194/106.964139',
       },
-      socials: [
-        { name: 'facebook', url: 'https://facebook.com/' },
-        { name: 'instagram', url: 'https://instagram.com/' },
-      ],
+      socials: [],
     },
     buying: [
-      { title: t('Урьдчилгаа', 'Down payment'), text: t('Гэрээ байгуулахад үнийн дүнгийн 30%. Үлдэгдлийг барилгын явцаар хуваан төлнө.', '30% of the price when signing; the rest in instalments during construction.') },
-      { title: t('Ипотекийн зээл', 'Mortgage'), text: t('Хамтрагч банкуудаар дамжуулан ипотекийн зээл авах боломжтой. Борлуулалтын ажилтан бичиг баримтад тусална.', 'Mortgages available through partner banks; our sales team helps with the paperwork.') },
-      { title: t('Шаардлагатай бичиг баримт', 'Documents needed'), text: t('Иргэний үнэмлэх, орлогын тодорхойлолт (зээлээр авах бол), гэрлэлтийн гэрчилгээ (хамтран өмчлөх бол).', 'ID card, proof of income (for a mortgage), marriage certificate (for joint ownership).') },
-      { title: t('Захиалга', 'Reservation'), text: t('Сонгосон орон сууцаа 7 хоног хүртэл захиалж, таны нэр дээр хадгалуулж болно. Энэ хугацаанд өөр хүнд зарахгүй.', 'We keep the apartment you choose in your name for up to 7 days. It is not sold to anyone else in that time.') },
+      { title: t('Сонгоно', 'Choose'), text: t('Байр, давхар, орон сууцаа 3D дээр үзэж сонгоно.', 'Look through the buildings and floors in 3D and choose an apartment.') },
+      { title: t('Холбогдоно', 'Get in touch'), text: t('Уулзалт товлох хүсэлт илгээх эсвэл борлуулалтын албатай утсаар холбогдоно.', 'Send a meeting request or call the sales office.') },
+      { title: t('Тодруулна', 'Confirm'), text: t('Үнэ, урьдчилгаа, зээл, шаардлагатай бичиг баримтаа борлуулалтын албанаас тодруулна.', 'Confirm the price, down payment, loan and documents with the sales office.') },
     ],
     faq: [
-      { q: t('Байр хэзээ ашиглалтад орох вэ?', 'When will the apartments be ready?'), a: t('2028 оны 3-р улиралд ашиглалтад орж, түлхүүр хүлээлгэн өгнө.', 'Handover is planned for Q3 2028.') },
-      { q: t('3D дээр харагдаж буй хэмжээ бодит уу?', 'Are the sizes in 3D real?'), a: t('Тийм, 3D загварыг зураг төслийн бодит хэмжээгээр бүтээсэн. Тавилга нь зөвхөн жишээ.', 'Yes, the 3D model is built from the real plan dimensions. Furniture is only an example.') },
-      { q: t('Үнэ өөрчлөгдөх үү?', 'Can prices change?'), a: t('Сайт дээрх үнэ одоогийн үнэ. Гэрээ байгуулсны дараа таны үнэ өөрчлөгдөхгүй.', 'Prices on the site are current. Once you sign, your price is fixed.') },
-      { q: t('Байраа биечлэн үзэж болох уу?', 'Can I visit in person?'), a: t('Тийм, «Уулзалт товлох» товч дарж цаг товлоорой. Загвар байр борлуулалтын төвд бий.', 'Yes, tap "Book a meeting" to schedule. A model apartment is at the sales office.') },
-      { q: t('Зогсоол үнэд орсон уу?', 'Is parking included?'), a: t('Үгүй, зогсоолыг тусад нь худалдаж авна.', 'No, parking spaces are sold separately.') },
+      { q: t('3D дээр харагдаж буй хэмжээ бодит уу?', 'Are the sizes in 3D real?'), a: t('3D загварыг барилгын компанийн зургийн хэмжээгээр бүтээсэн. Тавилга нь зөвхөн жишээ.', 'The 3D model is built from the developer’s plan sheets. Furniture is only an example.') },
+      { q: t('Сайт дээрх үнэ, төлөв бодит уу?', 'Are the prices and availability real?'), a: t('Одоогоор жишээ. Бодит үнэ, сул орон сууцыг борлуулалтын албанаас лавлана уу.', 'Not yet, they are samples. Please ask the sales office for real prices and availability.') },
+      { q: t('Тагт шилтэй юу?', 'Are the balconies glazed?'), a: t('Тийм, тагтууд шилэн хаалттай.', 'Yes, the balconies are glazed.') },
     ],
   },
 ]
@@ -178,4 +178,5 @@ export function setActiveProject(p: Project, model: unknown) {
   DEFAULT_PROJECT = PROJECTS.find((x) => x.slug === p.slug)!
   ACTIVE_MODEL = model
 }
+export const SAMPLE_NOTE = t('Үнэ, сул эсэх нь жишээ. Бодит мэдээллийг борлуулалтын албанаас лавлана уу.', 'Prices and availability are samples. Ask the sales office for real ones.')
 export const findProject = (slug: string | undefined) => PROJECTS.find((p) => p.slug === slug) ?? null

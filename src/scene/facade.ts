@@ -188,6 +188,9 @@ function litWindows(mat: MeshStandardMaterial) {
   mat.customProgramCacheKey = () => 'lit-windows'
 }
 
+/** how much of the clear balcony glass shows */
+export const PANE = 0.3
+
 /** Upright bars of a railing, 11 cm apart, see-through between them. */
 let bars: CanvasTexture | null = null
 export function railingTexture() {
@@ -268,12 +271,13 @@ function materialsOf(style: FacadeStyle, color: string, lobby: boolean) {
   const frame = new MeshStandardMaterial({ color: frameColor, metalness: 0.6, roughness: 0.35, transparent: true })
   const balcony = new MeshStandardMaterial({ color: '#d8d3ca', roughness: 0.8, transparent: true })
   const railGlass = new MeshStandardMaterial({ map: railingTexture(), roughness: 0.6, transparent: true, depthWrite: false, side: DoubleSide })
+  const pane = new MeshStandardMaterial({ color: '#8fa6b0', metalness: 0.6, roughness: 0.04, envMapIntensity: 2.2, transparent: true, opacity: PANE, depthWrite: false })
   const dark = new MeshStandardMaterial({ color: style === 'panel' ? '#4d443e' : shade(color, -0.2), roughness: 0.65, metalness: 0.15, transparent: true })
   const led = new MeshBasicMaterial({ color: '#efe2cf', transparent: true })
   const glow = new MeshBasicMaterial({ map: haloTexture(), transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending })
   // names for the Blender export (tools/render/export_site.mjs)
-  Object.entries({ wall, glass, slab, frame, railGlass, dark, led, glow }).forEach(([k, m]) => (m.name = k))
-  return { wall, glass, slab, frame, balcony, railGlass, dark, led, glow, isGlass, bands: style !== 'panel' }
+  Object.entries({ wall, glass, slab, frame, railGlass, pane, dark, led, glow }).forEach(([k, m]) => (m.name = k))
+  return { wall, glass, slab, frame, balcony, railGlass, pane, dark, led, glow, isGlass, bands: style !== 'panel' }
 }
 
 const LED_DAY = new Color('#efe2cf')

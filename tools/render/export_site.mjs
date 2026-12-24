@@ -8,11 +8,11 @@ const n = await p.evaluate(() => {
   const out = []
   window.__scene.updateMatrixWorld(true)
   window.__maps = {}
-  const roles = ['slab', 'wall', 'glass', 'frame', 'railGlass', 'dark', 'led', 'glow']
+  const roles = ['slab', 'wall', 'glass', 'frame', 'railGlass', 'dark', 'led', 'glow', 'pane', 'sign']
   window.__scene.traverse(o => {
     if (!o.isMesh || !o.geometry?.attributes?.position || o.geometry.attributes.position.count < 3) return
     const g = o.geometry, isInst = !!o.isInstancedMesh
-    if (!isInst && g.type === 'PlaneGeometry') return
+    if (!isInst && g.type === 'PlaneGeometry' && o.material.name !== 'sign') return
     // only our own buildings: named facade materials, or a roof beside them
     const named = roles.includes(o.material.name), roof = !isInst && o.parent.children.some(c => c !== o && roles.includes(c.material?.name))
     if (!named && !roof) return

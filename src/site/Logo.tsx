@@ -15,6 +15,7 @@ export function ProjectMark() {
   const l = useL()
   return (
     <a className="wordmark" href={`#/p/${DEFAULT_PROJECT.slug}`}>
+      {DEFAULT_PROJECT.logo && <img className="project-mark" src={DEFAULT_PROJECT.logo.mark} alt="" />}
       {l(DEFAULT_PROJECT.name)}
     </a>
   )

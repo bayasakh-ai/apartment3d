@@ -32,6 +32,7 @@ const slabMat = new MeshStandardMaterial({ color: '#cfc9bf', roughness: 0.9 })
 // lit by itself: from below, the green of the ground would colour it
 const ceilingMat = new MeshStandardMaterial({ color: '#8d8b87', roughness: 0.95, emissive: '#d9d6d0', emissiveIntensity: 0.75 })
 const frameMat = new MeshStandardMaterial({ color: '#2b3035', metalness: 0.6, roughness: 0.35 })
+const paneMat = new MeshStandardMaterial({ color: '#a9bcc4', metalness: 0.3, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false, side: DoubleSide })
 const railMat = new MeshStandardMaterial({ map: railingTexture(), roughness: 0.6, transparent: true, depthWrite: false, side: DoubleSide })
 
 const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 6 // ignore clicks that were really drags
@@ -180,6 +181,7 @@ export function FloorInterior() {
       {full && <mesh geometry={IN.frames} material={frameMat} castShadow />}
       {!full && <mesh geometry={GEO.balconyRails} material={frameMat} castShadow />}
       {balconies && <mesh geometry={GEO.balconyGlass} material={railMat} />}
+      {balconies && full && <mesh geometry={GEO.balconyPane} material={paneMat} />}
       {plan.rooms.map((r) => (
         <RoomFloor key={r.id} b={b} room={r} units={units} pi={pi} />
       ))}

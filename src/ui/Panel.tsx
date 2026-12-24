@@ -374,7 +374,7 @@ function UnitPanel() {
             <b>{unit.area} м²</b>
           </div>
           <div>
-            <span>{t('price')}</span>
+            <span>{t('price')}{DEFAULT_PROJECT.sampleData ? ` (${t('sample').toLowerCase()})` : ''}</span>
             <b>{formatMNT(unit.price)}</b>
           </div>
           <div>

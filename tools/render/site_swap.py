@@ -28,6 +28,9 @@ def mat(name, color, rough, metal=0, img=None, alpha=False, vcol=False):
 M = {'wall': mat('wall', '#ffffff', .5, .1, E + '/panel0.png'), 'dark': mat('dark', '#4d443e', .6, .1), 'slab': mat('slab', '#cdc3b7', .7),
      'frame': mat('frame', '#38322e', .4, .4), 'railGlass': mat('rail', '#38322e', .5, 0, E + '/bars.png', True), 'led': mat('led', '#efe2cf', .5),
      'glass': bpy.data.materials['flat windows'], 'roof': mat('roof', '#9c968c', .9), 'kids': mat('kids', '#ffffff', .6, 0, None, False, True)}
+M['pane'] = mat('pane', '#93a8b2', .04, .3); next(x for x in M['pane'].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Alpha'].default_value = .28
+M['sign'] = mat('sign', '#d9a02c', .35, .5, E + '/sign.png', True); _t = M['sign'].node_tree
+_b = next(x for x in _t.nodes if x.type == 'BSDF_PRINCIPLED'); _t.links.remove(_b.inputs['Base Color'].links[0]); _b.inputs['Base Color'].default_value = lin('#d9a02c')
 arr = lambda s, t: np.frombuffer(base64.b64decode(s), t)
 YUP = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 for i, g in enumerate(json.load(open(E + '/site.json'))):

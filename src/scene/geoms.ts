@@ -1,4 +1,5 @@
 import type { BufferGeometry } from 'three'
+import type { Box3 } from '../plan/exterior'
 import type { BuildingData } from '../data/building'
 import { boxes3Geometry, glassGeometry, rectsGeometry, shellGeometry, wallsGeometry, worldUV } from '../plan/geometry'
 import { coreHoles, subtract } from '../plan/core'
@@ -35,9 +36,31 @@ function build(b: BuildingData, pi: number, v: FacadeVariant) {
     crown: worldUV(crownGeometry(b, f)),
     frames: shellGeometry(f.frames, toWorld),
     balconyGlass: worldUV(shellGeometry(f.balconyGlass, toWorld)),
+    balconyPane: shellGeometry(f.balconyPane, toWorld),
     balconyRails: shellGeometry(f.balconyRails, toWorld),
   }
 }
+/** Where the name stands on the roof: the long edges towards the south and the east. */
+export function signSpots(b: BuildingData): { x: number; z: number; w: number; turn: number }[] {
+  const p = facadeOf(b, b.planIndexOf(b.spec.floors)).parapet
+  const pick = (list: Box3[], len: (q: Box3) => number, out: (q: Box3) => number) => {
+    const far = Math.max(...list.map(out))
+    return list.filter((q) => out(q) > far - 13).sort((m, n) => len(n) - len(m))[0]
+  }
+  const south = pick(p.filter((q) => q.x1 - q.x0 > 4), (q) => q.x1 - q.x0, (q) => q.y1)
+  const east = pick(p.filter((q) => q.y1 - q.y0 > 4), (q) => q.y1 - q.y0, (q) => q.x1)
+  const out: { x: number; z: number; w: number; turn: number }[] = []
+  if (south) {
+    const [x, z] = b.toWorld((south.x0 + south.x1) / 2, (south.y0 + south.y1) / 2)
+    out.push({ x, z, w: Math.max(11, Math.min(15, south.x1 - south.x0 - 0.4)), turn: 0 })
+  }
+  if (east) {
+    const [x, z] = b.toWorld((east.x0 + east.x1) / 2, (east.y0 + east.y1) / 2)
+    out.push({ x, z, w: Math.max(11, Math.min(15, east.y1 - east.y0 - 0.4)), turn: Math.PI / 2 })
+  }
+  return out
+}
+
 function crownGeometry(b: BuildingData, f: Facade) {
   const core = b.plans[0].core
   const boxes = [...f.parapet]

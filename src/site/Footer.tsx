@@ -1,4 +1,4 @@
-import { DEFAULT_PROJECT, PRODUCT } from '../content/site'
+import { DEFAULT_PROJECT, PRODUCT, SAMPLE_NOTE } from '../content/site'
 import { useT } from '../i18n'
 import { VIEWER } from '../route'
 import { NAV } from './Nav'
@@ -8,7 +8,6 @@ import { useL } from './useL'
 const TX = {
   closing: { mn: 'Байраа баригдахаас нь өмнө харуулна.', en: 'Show the home before it is built.' },
   showroomBy: { mn: '3D танхимыг Bayasakh3D бүтээв', en: '3D showroom by Bayasakh3D' },
-  sample: { mn: 'Жишээ төсөл: нэр, холбоо барих мэдээлэл нь жишээ.', en: 'Demo project: its names and contacts are samples.' },
 }
 
 /** Bayasakh3D pages: the wordmark large over the links. */
@@ -67,7 +66,7 @@ export function ShowroomFooter() {
         <div className="footer-cols">
           <div>
             <p className="footer-line">{p.developer.name}</p>
-            {p.slug === 'sample' && <p className="footer-note">{l(TX.sample)}</p>}
+            {p.sampleData && <p className="footer-note">{l(SAMPLE_NOTE)}</p>}
           </div>
           <nav aria-label="Footer">
             <a href={`#/p/${p.slug}/apartments`}>{l(NAV.apartments)}</a>
@@ -80,7 +79,7 @@ export function ShowroomFooter() {
             {c.phone && <a href={`tel:${c.phone.replace(/\s/g, '')}`}>{c.phone}</a>}
             {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
             <span>{l(c.address)}</span>
-            <span>{l(c.hours)}</span>
+            {l(c.hours) && <span>{l(c.hours)}</span>}
           </div>
         </div>
         <div className="footer-legal">

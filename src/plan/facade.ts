@@ -8,8 +8,9 @@ import type { Plan, R } from './types'
 
 const S = 0.1 // grid size, m
 const T = 0.3 // facade thickness, m
-// The finish of the developer's picture: light panels, windows stacked in dark recessed strips, open
-// balconies with railings inside light frames, a glazed ground floor.
+// The finish of the developer's picture: light panels, windows stacked in dark recessed strips,
+// balconies with railings inside light frames, a glazed ground floor. The developer confirmed the
+// balconies are glazed, so clear sliding panes stand in front of the railing.
 const IN_SILL = 0.85 // the opening seen from the rooms
 const IN_HEAD = 2.4
 const DARK = 0.1 // how deep the dark strips sit behind the panels
@@ -18,7 +19,7 @@ const FRAME = 0.06
 const RECESS = 0.18 // how deep the windows sit
 const BAND = 0.06
 const FIN = 0.28 // side fins of the balconies
-const PARAPET = 1.3
+export const PARAPET = 1.3
 
 /** `skip`: faces never seen from outside, by letter (n s w e, t top, b bottom) */
 export type ShellBox = Box3 & { skip?: string; tint?: string }
@@ -35,7 +36,10 @@ export type Facade = {
   /** light lines on the blank walls, and the glow around them at night */
   leds: ShellBox[]
   glow: ShellBox[]
+  /** the bars of the railing */
   balconyGlass: ShellBox[]
+  /** the clear glazing in front of it */
+  balconyPane: ShellBox[]
   balconyRails: ShellBox[]
   slab: R[]
   /** the band that marks each floor on the outside */
@@ -159,7 +163,7 @@ export function buildFacade(plan: Plan, floorHeight: number, variant: FacadeVari
   const SILL = lobby ? 0.12 : 0.55
   const HEAD = lobby ? 2.6 : 2.5
   const all: R[] = [...plan.walls, ...plan.windows, ...plan.solids, ...plan.rooms.flatMap((r) => r.rects)]
-  const f: Facade = { walls: [], glass: [], frames: [], inner: [], dark: [], leds: [], glow: [], balconyGlass: [], balconyRails: [], slab: [], bands: [], parapet: [] }
+  const f: Facade = { walls: [], glass: [], frames: [], inner: [], dark: [], leds: [], glow: [], balconyGlass: [], balconyPane: [], balconyRails: [], slab: [], bands: [], parapet: [] }
   if (!all.length) return f
   const pad = 1
   const x0 = Math.min(...all.map((r) => r.x0)) - pad
@@ -347,11 +351,22 @@ export function buildFacade(plan: Plan, floorHeight: number, variant: FacadeVari
       return
     }
 
-    // balcony front: open, with a railing between the light side fins, under a thin light slab edge
+    // balcony front: clear glazing and a railing between the light side fins, under a thin light slab edge
     if (lobby) return
     f.walls.push(c(-0.04, -0.2, 0.06, 0.14, ends))
-    f.balconyGlass.push(c(0.05, 0.08, RAIL, 0.012, 'tb' + ends))
-    const rails = [c(0.02, RAIL - 0.05, RAIL, 0.07, ends), c(0.03, 0.06, 0.1, 0.05, ends)]
+    f.balconyGlass.push(c(0.1, 0.08, RAIL, 0.012, 'tb' + ends))
+    const rails = [c(0.08, RAIL - 0.05, RAIL, 0.06, ends), c(0.02, 0.06, 0.1, 0.1, ends)]
+    const ceil = floorHeight - 0.2
+    f.balconyPane.push(c(0.035, 0.1, ceil - 0.05, 0.012, back + 'tb' + ends))
+    const panes = Math.max(2, Math.round(len / 0.85))
+    for (let q = 0; q <= panes; q++) {
+      const x = a0 + 0.02 + ((len - 0.04) * q) / panes
+      const post = (skip: string) => at2(x - 0.02, x + 0.02, 0.02, 0.1, ceil, 0.045, skip)
+      f.frames.push(post(back + 'tb'))
+      f.inner.push(post(''))
+    }
+    f.frames.push(c(0.015, ceil - 0.06, ceil, 0.055, back + 't' + ends))
+    f.inner.push(c(0.015, ceil - 0.06, ceil, 0.055))
     f.balconyRails.push(...rails)
     f.inner.push(...rails)
     if (len > 1.9) {

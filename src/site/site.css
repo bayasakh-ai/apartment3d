@@ -64,6 +64,9 @@
 /* ---------- masthead: slate glass ---------- */
 .masthead { position: fixed; z-index: var(--z-sticky-nav); top: 0; left: 0; right: 0; background: color-mix(in oklab, var(--color-paper) 72%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--color-light) 8%, transparent); }
 .masthead-row { height: 72px; display: flex; align-items: center; gap: var(--space-lg); }
+.wordmark:has(.project-mark) { display: inline-flex; align-items: center; gap: 10px; }
+.project-mark { height: 38px; width: auto; padding: 4px 6px; border-radius: 9px; background: #fff; }
+.project-logo { width: min(260px, 70%); height: auto; padding: 22px 26px; border-radius: 20px; background: #fff; }
 .wordmark { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 1; letter-spacing: -0.02em; color: var(--color-ink); text-decoration: none; white-space: nowrap; }
 .masthead-links { display: flex; gap: var(--space-lg); margin-left: var(--space-xl); white-space: nowrap; }
 .masthead-links a { font: 500 0.9375rem var(--font-label); color: var(--color-muted); text-decoration: none; transition: color var(--dur-short) var(--ease-out); }

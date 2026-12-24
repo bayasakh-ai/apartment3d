@@ -95,11 +95,11 @@ const P = POS as unknown as Record<string, [number, number]>
 const lowRise = { ...base, groundIsLobby: false, floors: 2, basePricePerM2: 0 }
 
 export const REAL_COMPLEX: ComplexSpec = {
-  name: 'Жишээ хотхон',
+  name: 'Delgerekh',
   address: 'Ulaanbaatar',
   northAngle: 0,
   buildings: [
-    { id: '1', label: '1', x: P['1'][0], y: P['1'][1], spec: { ...base, name: '1', floors: FLOORS, ...block1R(false) } },
+    { id: '1', label: '1', x: P['1'][0], y: P['1'][1], spec: { ...base, name: '1', floors: FLOORS, sign: '/img/brand/delgerekh-sign.webp', ...block1R(false) } },
     { id: '2', label: '2', x: P['2'][0], y: P['2'][1], spec: { ...base, name: '2', floors: FLOORS, ...block1R(true) } },
     { id: '3', label: '3', x: P['3'][0], y: P['3'][1], spec: { ...base, name: '3', floors: FLOORS, ...block1Rturned() } },
     { id: '4', label: '4', x: P['4'][0], y: P['4'][1], spec: { ...base, name: '4', floors: FLOORS, ...block4R(false) } },

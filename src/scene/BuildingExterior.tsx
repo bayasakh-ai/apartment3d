@@ -1,11 +1,11 @@
-import { useFrame } from '@react-three/fiber'
+import { invalidate, useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { Group, InstancedMesh, Matrix4, type BufferGeometry, type Material } from 'three'
+import { DoubleSide, Group, InstancedMesh, Matrix4, MeshBasicMaterial, SRGBColorSpace, TextureLoader, type BufferGeometry, type Material } from 'three'
 import type { BuildingData } from '../data/building'
 import { useStore } from '../store'
-import { facadeMaterials, lightLeds } from './facade'
-import { geoOf, variantOf } from './geoms'
-import type { FacadeVariant } from '../plan/facade'
+import { PANE, facadeMaterials, lightLeds } from './facade'
+import { geoOf, signSpots, variantOf } from './geoms'
+import { PARAPET, type FacadeVariant } from '../plan/facade'
 import { dirtyShadows } from './frame'
 import { sunState } from './sun'
 
@@ -52,6 +52,7 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
     mats.frame.opacity = cur
     mats.balcony.opacity = cur
     mats.railGlass.opacity = cur
+    mats.pane.opacity = PANE * cur
     mats.dark.opacity = cur
     mats.wall.depthWrite = cur > 0.98
     g.visible = cur > 0.02
@@ -97,11 +98,38 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
         <>
           <mesh geometry={geo.balconyRails} material={mats.frame} castShadow />
           <mesh geometry={geo.balconyGlass} material={mats.railGlass} />
+          <mesh geometry={geo.balconyPane} material={mats.pane} renderOrder={1} />
         </>
       )}
     </group>
   )
 }
+
+/** The project's name in gold letters on the roof edge, lit at night. */
+function RoofSign({ b, src }: { b: BuildingData; src: string }) {
+  const tex = useMemo(() => new TextureLoader().load(src, (t) => { t.colorSpace = SRGBColorSpace; t.anisotropy = 8; invalidate() }), [src])
+  const mat = useMemo(() => new MeshBasicMaterial({ map: tex, transparent: true, side: DoubleSide, depthWrite: false, name: 'sign' }), [tex])
+  useEffect(() => () => { mat.dispose(); tex.dispose() }, [mat, tex])
+  const hour = useStore((s) => s.hour)
+  const season = useStore((s) => s.season)
+  useMemo(() => {
+    const night = sunState(hour, season).night
+    mat.color.setRGB(0.58 + night * 0.95, 0.31 + night * 0.6, 0.02 + night * 0.2)
+  }, [mat, hour, season])
+  return (
+    <>
+      {signSpots(b).map((s, i) => {
+        const h = s.w * SIGN_RATIO
+        return (
+          <mesh key={i} material={mat} position={[s.x, PARAPET + 0.35 + h / 2, s.z]} rotation-y={s.turn}>
+            <planeGeometry args={[s.w, h]} />
+          </mesh>
+        )
+      })}
+    </>
+  )
+}
+const SIGN_RATIO = 0.2275 // height / width of the sign's picture
 
 const roofMat = { color: '#9c968c', roughness: 0.85 }
 
@@ -131,6 +159,7 @@ function Roof({ b }: { b: BuildingData }) {
         <meshStandardMaterial {...roofMat} />
       </mesh>
       <mesh geometry={geoOf(b, b.planIndexOf(top)).crown} material={mats.wall} castShadow receiveShadow />
+      {b.spec.sign && <RoofSign b={b} src={b.spec.sign} />}
     </group>
   )
 }
@@ -229,12 +258,14 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
               <>
                 <Stack b={b} floors={floors} geometry={geo.balconyRails} material={m.frame} />
                 <Stack b={b} floors={floors} geometry={geo.balconyGlass} material={m.railGlass} />
+                <Stack b={b} floors={floors} geometry={geo.balconyPane} material={m.pane} />
               </>
             )}
           </group>
         )
       })}
       <mesh geometry={geoOf(b, b.planIndexOf(top)).crown} material={mats.wall} position-y={b.floorBaseY(top + 1)} castShadow receiveShadow />
+      {b.spec.sign && <group position-y={b.floorBaseY(top + 1)}><RoofSign b={b} src={b.spec.sign} /></group>}
       <mesh geometry={geoOf(b, b.planIndexOf(top)).roof} position-y={b.floorBaseY(top + 1)} castShadow receiveShadow>
         <meshStandardMaterial {...roofMat} />
       </mesh>
