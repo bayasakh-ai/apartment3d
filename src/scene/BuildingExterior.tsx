@@ -3,8 +3,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, InstancedMesh, Matrix4, type BufferGeometry, type Material } from 'three'
 import type { BuildingData } from '../data/building'
 import { useStore } from '../store'
-import { facadeMaterials } from './facade'
-import { geoOf } from './geoms'
+import { facadeMaterials, lightLeds } from './facade'
+import { geoOf, variantOf } from './geoms'
+import type { FacadeVariant } from '../plan/facade'
 import { dirtyShadows } from './frame'
 import { sunState } from './sun'
 
@@ -14,7 +15,7 @@ const LIFT = 10
 
 function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: boolean }) {
   const group = useRef<Group>(null)
-  const geo = geoOf(b, b.planIndexOf(n))
+  const geo = geoOf(b, b.planIndexOf(n), variantOf(b, n, !hasUnits))
   const base = b.floorBaseY(n)
   const lobby = !hasUnits
   // not every floor has its lights on to the same degree at night
@@ -50,14 +51,16 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
     mats.glass.opacity = 0.95 * cur
     mats.frame.opacity = cur
     mats.balcony.opacity = cur
-    mats.railGlass.opacity = 0.35 * cur
+    mats.railGlass.opacity = cur
+    mats.dark.opacity = cur
     mats.wall.depthWrite = cur > 0.98
     g.visible = cur > 0.02
 
     const night = sunState(hour, season).night
+    lightLeds(mats, night, cur)
     const hovered = hoverFloor === n && view === 'building'
-    mats.glass.emissive.set(hovered ? '#7fe0b0' : '#ffc983')
-    mats.glass.emissiveIntensity = hovered ? 0.9 : night * (lobby ? 0.9 : 0.6 * lit)
+    mats.glass.emissive.set(hovered ? '#7fe0b0' : '#ffae52')
+    mats.glass.emissiveIntensity = hovered ? 0.9 : night * (lobby ? 1.1 : 0.7 + 0.3 * lit)
     mats.wall.emissive.set(hovered ? '#3f8f6a' : '#000000')
     mats.wall.emissiveIntensity = hovered ? 0.6 : 1
   })
@@ -83,7 +86,10 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
       }}
     >
       <mesh geometry={geo.slab} material={mats.slab} castShadow receiveShadow />
-      <mesh geometry={geo.bands} material={mats.slab} castShadow receiveShadow />
+      {mats.bands && <mesh geometry={geo.bands} material={mats.slab} castShadow receiveShadow />}
+      <mesh geometry={geo.dark} material={mats.dark} castShadow receiveShadow />
+      <mesh geometry={geo.leds} material={mats.led} />
+      <mesh geometry={geo.glow} material={mats.glow} />
       <mesh geometry={geo.facade} material={mats.wall} castShadow receiveShadow />
       <mesh geometry={geo.glassFull} material={mats.glass} />
       <mesh geometry={geo.frames} material={mats.frame} castShadow />
@@ -102,6 +108,10 @@ const roofMat = { color: '#9c968c', roughness: 0.85 }
 function Roof({ b }: { b: BuildingData }) {
   const group = useRef<Group>(null)
   const top = b.spec.floors
+  const style = useStore((s) => s.facadeStyle)
+  const color = useStore((s) => s.facadeColor)
+  const mats = useMemo(() => facadeMaterials(style, color, false, b.spec.use), [style, color, b])
+  useEffect(() => () => Object.values(mats).forEach((m) => typeof m === 'object' && m.dispose()), [mats])
   useFrame((state, dt) => {
     const g = group.current
     if (!g) return
@@ -117,9 +127,10 @@ function Roof({ b }: { b: BuildingData }) {
   })
   return (
     <group ref={group} position-y={b.floorBaseY(top + 1)}>
-      <mesh geometry={geoOf(b, b.planIndexOf(top)).roof} position-y={0} castShadow receiveShadow>
+      <mesh geometry={geoOf(b, b.planIndexOf(top)).roof} castShadow receiveShadow>
         <meshStandardMaterial {...roofMat} />
       </mesh>
+      <mesh geometry={geoOf(b, b.planIndexOf(top)).crown} material={mats.wall} castShadow receiveShadow />
     </group>
   )
 }
@@ -161,11 +172,12 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
 
   // floors that share a plan and a look are drawn together as instances
   const groups = useMemo(() => {
-    const g = new Map<string, { pi: number; lobby: boolean; floors: number[] }>()
+    const g = new Map<string, { pi: number; lobby: boolean; v: FacadeVariant; floors: number[] }>()
     for (const f of b.floors) {
       const lobby = !f.units.length
-      const k = `${f.plan}:${lobby}`
-      if (!g.has(k)) g.set(k, { pi: f.plan, lobby, floors: [] })
+      const v = variantOf(b, f.number, lobby)
+      const k = `${f.plan}:${lobby}:${v}`
+      if (!g.has(k)) g.set(k, { pi: f.plan, lobby, v, floors: [] })
       g.get(k)!.floors.push(f.number)
     }
     return [...g.values()]
@@ -176,8 +188,9 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
     const night = sunState(hour, season).night
     const hovered = hoverBuilding === b.id && view === 'site'
     for (const m of [mats, lobbyMats]) {
-      m.glass.emissive.set(hovered ? '#7fe0b0' : '#ffc983')
-      m.glass.emissiveIntensity = hovered ? 0.8 : night * 0.5
+      lightLeds(m, night)
+      m.glass.emissive.set(hovered ? '#7fe0b0' : '#ffae52')
+      m.glass.emissiveIntensity = hovered ? 0.8 : night * 0.9
       m.wall.emissive.set(hovered ? '#3f8f6a' : '#000000')
       m.wall.emissiveIntensity = hovered ? 0.45 : 1
     }
@@ -199,13 +212,16 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
         goBuilding(b.id)
       }}
     >
-      {groups.map(({ pi, lobby, floors }) => {
-        const geo = geoOf(b, pi)
+      {groups.map(({ pi, lobby, v, floors }) => {
+        const geo = geoOf(b, pi, v)
         const m = lobby ? lobbyMats : mats
         return (
-          <group key={`${pi}:${lobby}`}>
+          <group key={`${pi}:${lobby}:${v}`}>
             <Stack b={b} floors={floors} geometry={geo.slab} material={m.slab} shadow />
-            <Stack b={b} floors={floors} geometry={geo.bands} material={m.slab} shadow />
+            {m.bands && <Stack b={b} floors={floors} geometry={geo.bands} material={m.slab} shadow />}
+            <Stack b={b} floors={floors} geometry={geo.dark} material={m.dark} shadow />
+            <Stack b={b} floors={floors} geometry={geo.leds} material={m.led} />
+            <Stack b={b} floors={floors} geometry={geo.glow} material={m.glow} />
             <Stack b={b} floors={floors} geometry={geo.facade} material={m.wall} shadow />
             <Stack b={b} floors={floors} geometry={geo.glassFull} material={m.glass} />
             <Stack b={b} floors={floors} geometry={geo.frames} material={m.frame} />
@@ -218,6 +234,7 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
           </group>
         )
       })}
+      <mesh geometry={geoOf(b, b.planIndexOf(top)).crown} material={mats.wall} position-y={b.floorBaseY(top + 1)} castShadow receiveShadow />
       <mesh geometry={geoOf(b, b.planIndexOf(top)).roof} position-y={b.floorBaseY(top + 1)} castShadow receiveShadow>
         <meshStandardMaterial {...roofMat} />
       </mesh>

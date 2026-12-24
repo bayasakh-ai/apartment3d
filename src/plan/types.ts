@@ -52,7 +52,7 @@ export type Plan = {
   doors?: PlanDoor[]
 }
 
-export type FacadeStyle = 'glass' | 'metal' | 'brick' | 'concrete'
+export type FacadeStyle = 'panel' | 'glass' | 'metal' | 'brick' | 'concrete'
 
 export type BuildingSpec = {
   name: string

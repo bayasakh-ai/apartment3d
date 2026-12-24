@@ -1,6 +1,7 @@
-import { BoxGeometry, BufferGeometry, Float32BufferAttribute } from 'three'
+import { BoxGeometry, BufferGeometry, Color, Float32BufferAttribute } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Box3 } from './exterior'
+import { isRailing } from './facade'
 import type { Plan, R } from './types'
 
 export const SILL = 0.85
@@ -32,6 +33,7 @@ export function wallsGeometry(plan: Plan, height: number, fullHeight: number, to
   const parts: (BoxGeometry | null)[] = []
   for (const w of plan.walls) parts.push(box(w, 0, height, toWorld))
   for (const w of plan.windows) {
+    if (isRailing(plan, w)) continue
     parts.push(box(w, 0, Math.min(SILL, height), toWorld))
     if (height > WINDOW_HEAD) parts.push(box(w, WINDOW_HEAD, height, toWorld))
   }
@@ -49,7 +51,7 @@ export function wallsGeometry(plan: Plan, height: number, fullHeight: number, to
 /** Thin glass panes inside window openings. */
 export function glassGeometry(plan: Plan, height: number, toWorld: ToWorld) {
   const top = Math.min(WINDOW_HEAD, height)
-  const parts = plan.windows.map((w) => {
+  const parts = plan.windows.filter((w) => !isRailing(plan, w)).map((w) => {
     const t = 0.04
     const r: R =
       w.axis === 'h'
@@ -104,13 +106,22 @@ export function worldUV<T extends BufferGeometry>(g: T): T {
  * Boxes for the outside of the towers, without the faces nobody can see (`skip`: back, ends, top, bottom).
  * Twenty floors times four buildings repeat them, so this halves the work for the phone.
  */
-export function shellGeometry(boxes: (Box3 & { skip?: string })[], toWorld: ToWorld) {
+export function shellGeometry(boxes: (Box3 & { skip?: string; tint?: string })[], toWorld: ToWorld) {
   const pos: number[] = []
   const nor: number[] = []
   const idx: number[] = []
+  const col: number[] = []
+  const uv: number[] = [] // 0..1 across each face
+  const tinted = boxes.some((b) => b.tint)
+  const tone = new Color()
   const face = (n: [number, number, number], ...p: [number, number, number][]) => {
     const k = pos.length / 3
-    for (const q of p) pos.push(...q), nor.push(...n)
+    for (const q of p) {
+      pos.push(...q)
+      nor.push(...n)
+      if (tinted) col.push(tone.r, tone.g, tone.b)
+    }
+    uv.push(0, 0, 1, 0, 1, 1, 0, 1)
     idx.push(k, k + 1, k + 2, k, k + 2, k + 3)
   }
   for (const b of boxes) {
@@ -120,6 +131,7 @@ export function shellGeometry(boxes: (Box3 & { skip?: string })[], toWorld: ToWo
     const [x0, x1, z0, z1] = [Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz)]
     const [y0, y1] = [b.z0, b.z1]
     const s = b.skip ?? ''
+    if (tinted) tone.set(b.tint ?? '#ffffff')
     if (!s.includes('w')) face([-1, 0, 0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0])
     if (!s.includes('e')) face([1, 0, 0], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1])
     if (!s.includes('n')) face([0, 0, -1], [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0])
@@ -130,6 +142,8 @@ export function shellGeometry(boxes: (Box3 & { skip?: string })[], toWorld: ToWo
   const g = new BufferGeometry()
   g.setAttribute('position', new Float32BufferAttribute(pos, 3))
   g.setAttribute('normal', new Float32BufferAttribute(nor, 3))
+  g.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+  if (tinted) g.setAttribute('color', new Float32BufferAttribute(col, 3))
   g.setIndex(idx)
   return g
 }

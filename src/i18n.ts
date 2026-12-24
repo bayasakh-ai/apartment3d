@@ -48,6 +48,7 @@ const D = {
   back: { mn: 'Буцах', en: 'Back' },
   timeOfDay: { mn: 'Өдрийн цаг', en: 'Time of day' },
   facade: { mn: 'Гадна өнгөлгөө', en: 'Facade' },
+  panel: { mn: 'Цайвар хавтан', en: 'Light panels' },
   glass: { mn: 'Шил', en: 'Glass' },
   metal: { mn: 'Металл', en: 'Metal' },
   brick: { mn: 'Тоосго', en: 'Brick' },

@@ -1,6 +1,6 @@
 import type { ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, Suspense } from 'react'
-import { Color, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader } from 'three'
+import { Color, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader, DoubleSide } from 'three'
 import { STATUS_COLOR, type BuildingData, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
 import { useBuilding, useStore } from '../store'
@@ -9,6 +9,7 @@ import { mainRect } from '../plan/furnish'
 import { floorMaterial, tileMaterial, wallMaterial, wallTintMaterial } from './finishes'
 import { furnitureGeometry } from './furnitureModels'
 import { Core } from './Core'
+import { railingTexture } from './facade'
 import { geoOf, interiorOf, roomFloorGeometry } from './geoms'
 import { renderedPlanFor, type RenderedPlan } from './renderedPlan'
 import { ApartmentModel } from './ApartmentModel'
@@ -31,7 +32,7 @@ const slabMat = new MeshStandardMaterial({ color: '#cfc9bf', roughness: 0.9 })
 // lit by itself: from below, the green of the ground would colour it
 const ceilingMat = new MeshStandardMaterial({ color: '#8d8b87', roughness: 0.95, emissive: '#d9d6d0', emissiveIntensity: 0.75 })
 const frameMat = new MeshStandardMaterial({ color: '#2b3035', metalness: 0.6, roughness: 0.35 })
-const railGlassMat = new MeshStandardMaterial({ color: '#cfe6f2', roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false })
+const railMat = new MeshStandardMaterial({ map: railingTexture(), roughness: 0.6, transparent: true, depthWrite: false, side: DoubleSide })
 
 const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 6 // ignore clicks that were really drags
 
@@ -166,7 +167,7 @@ export function FloorInterior() {
   const selected = units.find((u) => u.id === unitId)
   const rp = view === 'unit' ? renderedPlanFor(b, selected) : null
   const full = (view === 'unit' && !rp) || view === 'room'
-  const balconies = useStore.getState().balconies && units.length > 0 && full
+  const balconies = useStore.getState().balconies && units.length > 0
   // walls take the chosen finish when an apartment is open (neighbours' walls get it too: shared walls)
   const walls = view === 'room' ? wallMaterial(wallStyle) : full ? wallTintMaterial(wallStyle) : wallMat
 
@@ -177,11 +178,8 @@ export function FloorInterior() {
       <mesh geometry={full ? IN.wallsFull : IN.wallsCut} material={walls} castShadow receiveShadow />
       <mesh geometry={full ? IN.glassFull : IN.glassCut} material={glassMat} />
       {full && <mesh geometry={IN.frames} material={frameMat} castShadow />}
-      {balconies && (
-        <>
-          <mesh geometry={GEO.balconyGlass} material={railGlassMat} />
-        </>
-      )}
+      {!full && <mesh geometry={GEO.balconyRails} material={frameMat} castShadow />}
+      {balconies && <mesh geometry={GEO.balconyGlass} material={railMat} />}
       {plan.rooms.map((r) => (
         <RoomFloor key={r.id} b={b} room={r} units={units} pi={pi} />
       ))}

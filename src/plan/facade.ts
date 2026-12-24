@@ -8,20 +8,33 @@ import type { Plan, R } from './types'
 
 const S = 0.1 // grid size, m
 const T = 0.3 // facade thickness, m
-const SILL = 0.85
-const HEAD = 2.45
+// The finish of the developer's picture: light panels, windows stacked in dark recessed strips, open
+// balconies with railings inside light frames, a glazed ground floor.
+const IN_SILL = 0.85 // the opening seen from the rooms
+const IN_HEAD = 2.4
+const DARK = 0.1 // how deep the dark strips sit behind the panels
+const RAIL = 1.05
 const FRAME = 0.06
-const RECESS = 0.16 // how deep the windows sit
+const RECESS = 0.18 // how deep the windows sit
 const BAND = 0.06
 const FIN = 0.28 // side fins of the balconies
-const PARAPET = 0.95
+const PARAPET = 1.3
 
 /** `skip`: faces never seen from outside, by letter (n s w e, t top, b bottom) */
-export type ShellBox = Box3 & { skip?: string }
+export type ShellBox = Box3 & { skip?: string; tint?: string }
+/** ground floor with shop windows, the storey with the dark band, or the daycare's coloured windows */
+export type FacadeVariant = '' | 'lobby' | 'band' | 'kids'
 export type Facade = {
   walls: ShellBox[]
   glass: ShellBox[]
   frames: ShellBox[]
+  /** the same openings' frames as the rooms see them */
+  inner: ShellBox[]
+  /** dark panels: between the windows of a strip, behind the balconies, the band */
+  dark: ShellBox[]
+  /** light lines on the blank walls, and the glow around them at night */
+  leds: ShellBox[]
+  glow: ShellBox[]
   balconyGlass: ShellBox[]
   balconyRails: ShellBox[]
   slab: R[]
@@ -130,11 +143,23 @@ function toRects(g: Grid): R[] {
   return out
 }
 
-type Kind = 0 | 1 | 2 // wall, window, balcony glazing
+type Kind = 0 | 1 | 2 | 3 | 4 // wall, window, balcony front, wall behind a balcony, glass behind a balcony
 
-export function buildFacade(plan: Plan, floorHeight: number): Facade {
+const KIDS = ['#4a6fd0', '#e39a2d', '#2e9b45', '#d8232f']
+
+/** Windows drawn along a balcony's outer edge are its railing, not a wall with glass. */
+export function isRailing(plan: Plan, q: R): boolean {
+  const near = (r: R, d: number) => r.x0 < q.x1 + d && r.x1 > q.x0 - d && r.y0 < q.y1 + d && r.y1 > q.y0 - d
+  return plan.rooms.some((r) => r.kind === 'balcony' && r.rects.some((k) => near(k, 0.12))) && !plan.rooms.some((r) => r.kind !== 'balcony' && r.rects.some((k) => near(k, 0.12)))
+}
+
+export function buildFacade(plan: Plan, floorHeight: number, variant: FacadeVariant = ''): Facade {
+  const lobby = variant === 'lobby'
+  let kid = 0
+  const SILL = lobby ? 0.12 : 0.55
+  const HEAD = lobby ? 2.6 : 2.5
   const all: R[] = [...plan.walls, ...plan.windows, ...plan.solids, ...plan.rooms.flatMap((r) => r.rects)]
-  const f: Facade = { walls: [], glass: [], frames: [], balconyGlass: [], balconyRails: [], slab: [], bands: [], parapet: [] }
+  const f: Facade = { walls: [], glass: [], frames: [], inner: [], dark: [], leds: [], glow: [], balconyGlass: [], balconyRails: [], slab: [], bands: [], parapet: [] }
   if (!all.length) return f
   const pad = 1
   const x0 = Math.min(...all.map((r) => r.x0)) - pad
@@ -154,8 +179,11 @@ export function buildFacade(plan: Plan, floorHeight: number): Facade {
   for (let k = 0; k < w * h; k++) balcA[k] = foot.a[k] && !main.a[k] ? 1 : 0
   const balc = open({ ...foot, a: balcA }, 2)
 
-  f.slab = toRects(main).map((r) => inset(r, 0.03))
-  for (const r of toRects(balc)) f.slab.push(inset(r, 0.03))
+  // the plate stays 20 cm behind the panels so its edge doesn't show between the windows; balconies keep theirs
+  const plate = morph(main, 2, false)
+  const slabA = new Uint8Array(w * h)
+  for (let k = 0; k < w * h; k++) slabA[k] = plate.a[k] || balc.a[k] ? 1 : 0
+  f.slab = toRects({ ...foot, a: slabA })
 
   const windows = plan.windows
   const winAt = (axis: 'h' | 'v', line: number, along: number) =>
@@ -166,7 +194,7 @@ export function buildFacade(plan: Plan, floorHeight: number): Facade {
     )
 
   // walk the outline of `m` (solid stretches use `kindOf`)
-  const outline = (m: Grid, other: Grid | null, kindOf: (axis: 'h' | 'v', line: number, along: number) => Kind) => {
+  const outline = (m: Grid, other: Grid | null, kindOf: (axis: 'h' | 'v', line: number, along: number, i: number, j: number) => Kind) => {
     // four directions: n (outside above), s, w, e
     const dirs = [
       { axis: 'h' as const, di: 0, dj: -1 },
@@ -188,11 +216,11 @@ export function buildFacade(plan: Plan, floorHeight: number): Facade {
             if (at(m, i, j) && outside) {
               const line = d.axis === 'h' ? y0 + (d.dj < 0 ? L : L + 1) * S : x0 + (d.di < 0 ? L : L + 1) * S
               const along = (d.axis === 'h' ? x0 : y0) + (t + 0.5) * S
-              kind = kindOf(d.axis, line, along)
+              kind = kindOf(d.axis, line, along, i + d.di * 2, j + d.dj * 2)
             }
           }
           if (run && kind !== run.k) {
-            emit(d, L, run.s, t, run.k)
+            emit(d, L, run.s, t, run.k, m)
             run = null
           }
           if (kind !== -1 && !run) run = { k: kind as Kind, s: t }
@@ -201,9 +229,13 @@ export function buildFacade(plan: Plan, floorHeight: number): Facade {
     }
   }
   const balcKind = (axis: 'h' | 'v', line: number, along: number): Kind => (winAt(axis, line, along) ? 2 : 0)
-  const mainKind = (axis: 'h' | 'v', line: number, along: number): Kind => (winAt(axis, line, along) ? 1 : 0)
+  const mainKind = (axis: 'h' | 'v', line: number, along: number, i: number, j: number): Kind => {
+    const win = winAt(axis, line, along)
+    if (at(balc, i, j)) return win ? 4 : 3
+    return win ? 1 : 0
+  }
 
-  function emit(d: { axis: 'h' | 'v'; di: number; dj: number }, L: number, s: number, e: number, k: Kind) {
+  function emit(d: { axis: 'h' | 'v'; di: number; dj: number }, L: number, s: number, e: number, k: Kind, m: Grid) {
     const a0 = (d.axis === 'h' ? x0 : y0) + s * S
     const a1 = (d.axis === 'h' ? x0 : y0) + e * S
     const outer = d.axis === 'h' ? y0 + (d.dj < 0 ? L : L + 1) * S : x0 + (d.di < 0 ? L : L + 1) * S
@@ -220,57 +252,115 @@ export function buildFacade(plan: Plan, floorHeight: number): Facade {
       return d.axis === 'h' ? { x0: b0, x1: b1, y0: lo, y1: hi, z0, z1, skip } : { y0: b0, y1: b1, x0: lo, x1: hi, z0, z1, skip }
     }
     const c = (o: number, z0: number, z1: number, th = T, skip = '') => at2(a0, a1, o, z0, z1, th, skip)
-    if (k === 1 && a1 - a0 < 0.5) k = 0
+    const len = a1 - a0
+    if (k === 1 && len < 0.5) k = 0
+    if (k === 4 && len < 0.6) k = 3
 
-    // every floor ends in a band that stands out from the wall and throws a thin shadow
-    if (k !== 2) f.bands.push(at2(a0 - BAND, a1 + BAND, -BAND, -0.16, 0.06, BAND + 0.1, back))
-    f.parapet.push(at2(a0, a1, 0, 0, PARAPET, 0.22), at2(a0 - 0.05, a1 + 0.05, -0.05, PARAPET, PARAPET + 0.07, 0.32))
+    // bands and the roof edge
+    if (k < 2) f.bands.push(at2(a0 - BAND, a1 + BAND, -BAND, -0.16, 0.06, BAND + 0.1, back))
+    if (k < 3) f.parapet.push(at2(a0, a1, 0, 0, PARAPET, 0.24))
+
+    /** a glazed opening with its frame: b0..b1 wide, z0..z1 high, `o` behind the face */
+    const opening = (b0: number, b1: number, z0: number, z1: number, o: number, pane: number, transom = 0) => {
+      f.glass.push(at2(b0, b1, o + 0.03, z0, z1, 0.03, back + 'tb' + ends))
+      const bar = (c0: number, c1: number, y0_: number, y1_: number, skip = 'tb') => f.frames.push(at2(c0, c1, o, y0_, y1_, 0.08, back + skip))
+      bar(b0, b0 + FRAME, z0, z1)
+      bar(b1 - FRAME, b1, z0, z1)
+      bar(b0, b1, z1 - FRAME, z1, ends + 't')
+      bar(b0, b1, z0, z0 + FRAME, ends)
+      if (transom) bar(b0, b1, transom, transom + FRAME, ends)
+      const n = Math.max(1, Math.round((b1 - b0) / pane))
+      for (let q = 1; q < n; q++) {
+        const x = b0 + ((b1 - b0) * q) / n
+        bar(x - FRAME / 2, x + FRAME / 2, z0, z1)
+      }
+    }
+    /** the frame the rooms see, at the height of the inner opening */
+    const innerFrame = (o: number) => {
+      const bar = (c0: number, c1: number, y0_: number, y1_: number) => f.inner.push(at2(c0, c1, o, y0_, y1_, 0.08))
+      bar(a0, a0 + FRAME, IN_SILL, IN_HEAD)
+      bar(a1 - FRAME, a1, IN_SILL, IN_HEAD)
+      bar(a0, a1, IN_HEAD - FRAME, IN_HEAD)
+      bar(a0, a1, IN_SILL, IN_SILL + FRAME)
+      const n = Math.max(1, Math.round(len / 1.3))
+      for (let q = 1; q < n; q++) {
+        const x = a0 + (len * q) / n
+        bar(x - FRAME / 2, x + FRAME / 2, IN_SILL, IN_HEAD)
+      }
+    }
 
     if (k === 0) {
-      f.walls.push(c(0, 0, floorHeight, T, back + 'tb'))
+      const isBalcony = m === balc
+      // under the first balconies the ground floor stays open
+      if (isBalcony && lobby) return
+      const accent = d.axis === 'v' && !isBalcony && len > 1.2
+      if (lobby && len > 3.2) {
+        // shop windows in the long blank walls
+        const n = Math.max(1, Math.floor(len / 4.2))
+        const list = accent ? f.dark : f.walls
+        let x = a0
+        for (let q = 0; q < n; q++) {
+          const mid = a0 + (len * (q + 0.5)) / n
+          list.push(at2(x, mid - 1.25, 0, 0, floorHeight, T, back + 'tb'))
+          list.push(at2(mid - 1.25, mid + 1.25, 0, HEAD, floorHeight, T, back + 't' + ends))
+          opening(mid - 1.25, mid + 1.25, 0.05, HEAD, RECESS, 0.85, 2.05)
+          x = mid + 1.25
+        }
+        list.push(at2(x, a1, 0, 0, floorHeight, T, back + 'tb'))
+        return
+      }
+      const dark = accent && (lobby || variant === 'band')
+      if (dark) f.dark.push(c(0, 0, floorHeight, T, back + 'tb' + ends))
+      else f.walls.push(c(0, 0, floorHeight, T, back + 'tb'))
+      if (isBalcony) {
+        // the balcony's side wall is dark on the inside; its outer edge makes the light frame
+        f.dark.push(c(T, 0, floorHeight - 0.2, 0.02, (back === 's' ? 'n' : back === 'n' ? 's' : back === 'e' ? 'w' : 'e') + 'tb' + ends))
+      } else if (!lobby && len > 2.6) {
+        const x = a0 + len * (len > 5 ? 0.3 : 0.5)
+        f.leds.push(at2(x - 0.025, x + 0.025, -0.02, 0, floorHeight, 0.04, back + 'tb'))
+        f.glow.push(at2(x - 0.55, x + 0.55, -0.03, 0, floorHeight, 0.01, back + 'tb' + ends))
+      }
       return
     }
     if (k === 1) {
-      f.walls.push(c(0, 0, SILL, T, back + 'tb'), c(0, HEAD, floorHeight, T, back + 't'))
-      // the window sits deep in the wall, inside a thin metal surround with a sill that sticks out
-      f.glass.push(c(RECESS + 0.03, SILL, HEAD, 0.03, back + 'tb' + ends))
-      const bar = (b0: number, b1: number, z0: number, z1: number, skip = 'tb') => f.frames.push(at2(b0, b1, RECESS, z0, z1, 0.08, back + skip))
-      bar(a0, a0 + FRAME, SILL, HEAD)
-      bar(a1 - FRAME, a1, SILL, HEAD)
-      bar(a0, a1, HEAD - FRAME, HEAD, ends + 't')
-      bar(a0, a1, SILL, SILL + FRAME, ends + 'b')
-      const n = Math.max(1, Math.round((a1 - a0) / 1.3))
-      for (let m = 1; m < n; m++) {
-        const x = a0 + ((a1 - a0) * m) / n
-        bar(x - FRAME / 2, x + FRAME / 2, SILL, HEAD)
-      }
-      const trim = (b0: number, b1: number, o: number, z0: number, z1: number, skip = 'tb') => f.frames.push(at2(b0, b1, -o, z0, z1, o + 0.02, back + skip))
-      trim(a0 - 0.07, a0, 0.05, SILL, HEAD)
-      trim(a1, a1 + 0.07, 0.05, SILL, HEAD)
-      trim(a0 - 0.07, a1 + 0.07, 0.05, HEAD, HEAD + 0.07, '')
-      f.frames.push(at2(a0 - 0.1, a1 + 0.1, -0.1, SILL - 0.05, SILL, RECESS + 0.1, back))
+      if (variant === 'kids') {
+        // the daycare: chunky frames in bright colours around the windows
+        f.walls.push(c(0, 0, SILL, T, back + 'tb'), c(0, HEAD, floorHeight, T, back + 't'))
+        const tint = KIDS[kid++ % KIDS.length]
+        const t2 = (b0: number, b1: number, z0: number, z1: number) => f.frames.push({ ...at2(b0, b1, -0.14, z0, z1, RECESS + 0.14, back), tint })
+        t2(a0 - 0.02, a0 + 0.14, SILL - 0.02, HEAD + 0.02)
+        t2(a1 - 0.14, a1 + 0.02, SILL - 0.02, HEAD + 0.02)
+        t2(a0 - 0.02, a1 + 0.02, HEAD - 0.12, HEAD + 0.02)
+        t2(a0 - 0.02, a1 + 0.02, SILL - 0.02, SILL + 0.12)
+      } else f.dark.push(c(DARK, 0, SILL, T - DARK, back + 'tb' + ends), c(DARK, HEAD, floorHeight, T - DARK, back + 't' + ends))
+      opening(a0, a1, SILL, HEAD, RECESS, lobby ? 0.85 : 1.1, lobby ? 2.05 : 0)
+      innerFrame(RECESS)
+      return
+    }
+    if (k === 3 || k === 4) {
+      // the back wall of an open balcony
+      if (k === 4) {
+        opening(a0, a1, 0.08, IN_HEAD, 0.06, 1)
+        f.dark.push(c(0, IN_HEAD, floorHeight, T, back + 't' + ends))
+        innerFrame(0.06)
+      } else f.dark.push(c(0, 0, floorHeight, T, back + 'tb' + ends))
       return
     }
 
-    // balcony: a parapet, glazing set back behind it, and the side fins of the developer's drawing
-    const BG = 0.16
-    f.walls.push(c(0, 0, 0.95, 0.14, 'tb' + ends), c(0, floorHeight - 0.3, floorHeight, 0.24, 't' + ends))
-    f.bands.push(at2(a0, a1, -0.05, 0.95, 1.01, BG + 0.12, ends), at2(a0, a1, -0.05, -0.16, 0.06, 0.2, back + ends))
-    f.balconyGlass.push(c(BG, 1.01, floorHeight - 0.3, 0.02, back + 'tb' + ends))
-    const n = Math.max(1, Math.round((a1 - a0) / 1.2))
-    for (let m = 0; m <= n; m++) {
-      const x = a0 + ((a1 - a0) * m) / n
-      f.balconyRails.push(at2(x - FRAME / 2, x + FRAME / 2, BG - 0.03, 1.01, floorHeight - 0.3, 0.08, back + 'tb'))
+    // balcony front: open, with a railing between the light side fins, under a thin light slab edge
+    if (lobby) return
+    f.walls.push(c(-0.04, -0.2, 0.06, 0.14, ends))
+    f.balconyGlass.push(c(0.05, 0.08, RAIL, 0.012, 'tb' + ends))
+    const rails = [c(0.02, RAIL - 0.05, RAIL, 0.07, ends), c(0.03, 0.06, 0.1, 0.05, ends)]
+    f.balconyRails.push(...rails)
+    f.inner.push(...rails)
+    if (len > 1.9) {
+      for (const x of [a0, a1 - 0.16]) f.walls.push(at2(x, x + 0.16, -FIN, -0.2, floorHeight - 0.2, FIN + 0.1, 'tb'))
+      f.leds.push(at2((a0 + a1) / 2 - 0.12, (a0 + a1) / 2 + 0.12, 0.7, floorHeight - 0.23, floorHeight - 0.2, 0.24, 't'))
     }
-    f.balconyRails.push(c(BG - 0.03, 2.2, 2.25, 0.08, back + ends))
-    if (a1 - a0 > 1.9) for (const x of [a0, a1 - 0.24]) f.walls.push(at2(x, x + 0.24, -FIN, 0, floorHeight, FIN + 0.2, back + 'tb'))
   }
 
   outline(main, null, mainKind)
   outline(balc, main, balcKind)
   return f
-}
-
-function inset(r: R, d: number): R {
-  return { x0: r.x0 + d, x1: r.x1 - d, y0: r.y0 + d, y1: r.y1 - d }
 }

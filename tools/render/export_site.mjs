@@ -7,14 +7,18 @@ await p.goto('http://localhost:4173/?perf#/p/sample/3d'); await p.waitForTimeout
 const n = await p.evaluate(() => {
   const out = []
   window.__scene.updateMatrixWorld(true)
-  const roles = ['slab', 'wall', 'glass', 'frame', 'balcony', 'rail', 'railglass']
+  window.__maps = {}
+  const roles = ['slab', 'wall', 'glass', 'frame', 'railGlass', 'dark', 'led', 'glow']
   window.__scene.traverse(o => {
     if (!o.isMesh || !o.geometry?.attributes?.position || o.geometry.attributes.position.count < 3) return
     const g = o.geometry, isInst = !!o.isInstancedMesh
     if (!isInst && g.type === 'PlaneGeometry') return
-    const sib = isInst ? o.parent.children.filter(c => c.isInstancedMesh) : []
-    const role = isInst ? roles[sib.indexOf(o)] : 'roof'
-    out.push({ o, meta: { role, lobby: isInst && sib.length === 4, bidx: 0, type: g.type, color: o.material.color?.getHexString(), nv: g.attributes.position.count,
+    // only our own buildings: named facade materials, or a roof beside them
+    const named = roles.includes(o.material.name), roof = !isInst && o.parent.children.some(c => c !== o && roles.includes(c.material?.name))
+    if (!named && !roof) return
+    if (o.material.name === 'wall' && o.material.map) window.__maps[o.material.vertexColors ? 'k' : o.material.map.uuid] = o.material.map.image.toDataURL()
+    if (o.material.name === 'railGlass') window.__bars = o.material.map.image.toDataURL()
+    out.push({ o, meta: { role: o.material.name || 'roof', kids: !!o.material.vertexColors, bidx: 0, type: g.type, color: o.material.color?.getHexString(), nv: g.attributes.position.count,
       inst: isInst ? Array.from({ length: o.count }, (_, i) => Array.from(o.instanceMatrix.array.slice(i * 16, i * 16 + 16))) : [[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]], world: o.matrixWorld.elements.slice(), uv: !!g.attributes.uv } })
   })
   window.__out = out
@@ -29,10 +33,14 @@ for (let i = 0; i < n.length; i++) {
     for (let k = 0; k < c; k++) { f[k*3] = at.getX(k); f[k*3+1] = at.getY(k); f[k*3+2] = at.getZ(k) }
     let uv = null
     if (g.attributes.uv) { const t = new Float32Array(c * 2); for (let k = 0; k < c; k++) { t[k*2] = g.attributes.uv.getX(k); t[k*2+1] = g.attributes.uv.getY(k) } uv = e(t) }
-    return { pos: e(f), uvs: uv, idx: g.index ? e(Uint32Array.from(g.index.array)) : null }
+    return { pos: e(f), uvs: uv, col: g.attributes.color ? e(new Float32Array(g.attributes.color.array)) : null, idx: g.index ? e(Uint32Array.from(g.index.array)) : null }
   }, i)
   list.push({ ...n[i], ...d })
 }
 fs.writeFileSync('/home/claude/ext/site.json', JSON.stringify(list))
-for (const x of n) console.log(x.role, x.lobby, x.type, x.inst.length, x.nv, x.color, x.uv)
+const maps = await p.evaluate(() => [Object.values(window.__maps), window.__bars])
+maps[0].forEach((m, i) => fs.writeFileSync(`/home/claude/ext/panel${i}.png`, Buffer.from(m.split(',')[1], 'base64')))
+fs.writeFileSync('/home/claude/ext/bars.png', Buffer.from(maps[1].split(',')[1], 'base64'))
+console.log('maps', maps[0].length)
+for (const x of n) console.log(x.role, x.kids, x.type, x.inst.length, x.nv, x.color, x.uv)
 await b.close()

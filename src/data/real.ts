@@ -67,7 +67,7 @@ const base = {
   wallHeight: 2.7,
   basePricePerM2: 4_500_000,
   northAngle: 0,
-  facade: { style: 'metal' as const, color: '#b5653c' },
+  facade: { style: 'panel' as const, color: '#e9d5bc' },
 }
 const FLOORS = 20
 

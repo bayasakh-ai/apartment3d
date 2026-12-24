@@ -1,4 +1,4 @@
-import { CanvasTexture, Color, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three'
 import type { FacadeStyle } from '../plan/types'
 
 // Facade looks, all drawn procedurally on a canvas (no image downloads).
@@ -106,18 +106,109 @@ function glassTexture(color: string) {
   return finish(c, 1.5, 3)
 }
 
-/** The kindergarten: light plaster panels with a cheerful colour here and there. */
-function kidsTexture() {
-  const { c, g } = canvas(1024, 256) // 12 m × 3 m, eight panels
-  const cols = ['#f8efdc', '#f2b632', '#f8efdc', '#f8efdc', '#4fa9a0', '#f8efdc', '#e8745a', '#f8efdc']
-  cols.forEach((k, i) => {
-    g.fillStyle = k
-    g.fillRect(i * 128, 0, 128, 256)
-    g.fillStyle = 'rgba(70,60,50,0.28)'
-    g.fillRect(i * 128, 0, 2, 256)
+/**
+ * The developer's finish: large light panels of mixed widths; the long joints step up and down from one
+ * group of panels to the next. One tile is 12 m x 12 m and is laid by world position (see `byWorld`),
+ * so panels run over several floors.
+ */
+function panelTexture(color: string) {
+  const N = 1024
+  const { c, g } = canvas(N, N)
+  const m = N / 12
+  g.fillStyle = color
+  g.fillRect(0, 0, N, N)
+  const groups = [2.4, 1.5, 2.1, 1.2, 2.7, 2.1] // metres, 12 in all
+  const steps = [0, 6, 3, 9, 0, 6]
+  let x = 0
+  groups.forEach((w, i) => {
+    for (const [from, tall] of [[steps[i], 6], [steps[i] + 6, 6]]) {
+      let u = 0
+      while (u < w - 0.05) {
+        const pw = Math.min(w - u, [0.3, 0.6, 0.9, 0.6][Math.floor(rand() * 4)])
+        const tone = shade(color, (rand() - 0.5) * 0.045)
+        for (const wrap of [0, -12]) {
+          const y = N - (from + wrap + tall) * m
+          g.fillStyle = tone
+          g.fillRect((x + u) * m, y, pw * m, tall * m)
+          g.fillStyle = 'rgba(70,55,42,0.32)'
+          g.fillRect((x + u) * m, y, 1.5, tall * m)
+        }
+        u += pw
+      }
+    }
+    g.fillStyle = 'rgba(60,46,36,0.6)'
+    for (const y of [steps[i], (steps[i] + 6) % 12]) g.fillRect(x * m, (N - y * m) % N, w * m, 2.5)
+    g.fillRect(x * m, 0, 2.5, N)
+    x += w
   })
-  g.fillRect(0, 0, 1024, 2)
-  return finish(c, 12, 3)
+  return finish(c, 12, 12)
+}
+
+/** Lay the texture by position in the world instead of per floor. */
+function byWorld(mat: MeshStandardMaterial) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace(
+      '#include <uv_vertex>',
+      `#include <uv_vertex>
+      #ifdef USE_MAP
+        vec4 wq = vec4(position, 1.0);
+        #ifdef USE_INSTANCING
+          wq = instanceMatrix * wq;
+        #endif
+        wq = modelMatrix * wq;
+        vMapUv = vec2(abs(normal.x) > 0.5 ? wq.z : wq.x, abs(normal.y) > 0.5 ? wq.z : wq.y) / 12.0;
+      #endif`,
+    )
+  }
+  mat.customProgramCacheKey = () => 'by-world'
+}
+
+/** At night every window has its own light: some bright, some dim, some off. */
+function litWindows(mat: MeshStandardMaterial) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRoom;')
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 rq = vec4(position, 1.0);
+        #ifdef USE_INSTANCING
+          rq = instanceMatrix * rq;
+        #endif
+        vRoom = (modelMatrix * rq).xyz;`,
+      )
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoom;').replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      vec3 rc = floor(vRoom / vec3(3.7, 3.0, 3.7));
+      float rnd = fract(sin(dot(rc, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+      totalEmissiveRadiance *= rnd < 0.28 ? 0.06 : 0.45 + rnd * 0.95;`,
+    )
+  }
+  mat.customProgramCacheKey = () => 'lit-windows'
+}
+
+/** Upright bars of a railing, 11 cm apart, see-through between them. */
+let bars: CanvasTexture | null = null
+export function railingTexture() {
+  if (bars) return bars
+  const { c, g } = canvas(128, 32)
+  g.fillStyle = '#3a3431'
+  for (let i = 0; i < 4; i++) g.fillRect(i * 32 + 10, 0, 11, 32)
+  return (bars = finish(c, 0.44, 1))
+}
+/** Soft light falling off to both sides of a light line. */
+let halo: CanvasTexture | null = null
+function haloTexture() {
+  if (halo) return halo
+  const { c, g } = canvas(64, 4)
+  const k = g.createLinearGradient(0, 0, 64, 0)
+  k.addColorStop(0, 'rgba(255,150,60,0)')
+  k.addColorStop(0.5, 'rgba(255,170,80,0.9)')
+  k.addColorStop(1, 'rgba(255,150,60,0)')
+  g.fillStyle = k
+  g.fillRect(0, 0, 64, 4)
+  return (halo = finish(c, 1, 1))
 }
 
 const cache = new Map<string, CanvasTexture>()
@@ -125,31 +216,37 @@ function textureFor(style: FacadeStyle, color: string) {
   const key = `${style}:${color}`
   if (!cache.has(key)) {
     const t =
-      style === 'metal' ? metalTexture(color) : style === 'brick' ? brickTexture(color) : style === 'concrete' ? concreteTexture(color) : glassTexture(color)
+      style === 'panel' ? panelTexture(color) : style === 'metal' ? metalTexture(color) : style === 'brick' ? brickTexture(color) : style === 'concrete' ? concreteTexture(color) : glassTexture(color)
     cache.set(key, t)
   }
   return cache.get(key)!
 }
 
 /** Fresh materials for one floor (each floor fades on its own, so they are not shared). */
-let kids: CanvasTexture | null = null
 export function facadeMaterials(style: FacadeStyle, color: string, lobby: boolean, use?: string) {
   if (use === 'daycare') {
-    const m = materialsOf('concrete', '#f3e6cd', false)
-    m.wall.map = kids ??= kidsTexture()
+    const m = materialsOf('panel', '#e6d9c8', false)
+    // the coloured window surrounds carry their own colour
+    m.frame.vertexColors = true
     m.frame.color.set('#ffffff')
     m.frame.metalness = 0
+    m.frame.roughness = 0.6
     return m
   }
   return materialsOf(style, color, lobby)
 }
 
 function materialsOf(style: FacadeStyle, color: string, lobby: boolean) {
+  // the panel finish runs down to the ground; the older looks keep their glass base
+  if (style === 'panel') lobby = false
   const map = textureFor(lobby ? 'glass' : style, lobby ? '#4f6672' : color)
   const wall = new MeshStandardMaterial({ map, transparent: true })
   const isGlass = lobby || style === 'glass'
   if (isGlass) Object.assign(wall, { metalness: 0.45, roughness: 0.1, envMapIntensity: 1.8 })
-  else if (style === 'metal') Object.assign(wall, { metalness: 0.55, roughness: 0.38, envMapIntensity: 1.4 })
+  else if (style === 'panel') {
+    Object.assign(wall, { metalness: 0.15, roughness: 0.55, envMapIntensity: 0.9 })
+    byWorld(wall)
+  } else if (style === 'metal') Object.assign(wall, { metalness: 0.55, roughness: 0.38, envMapIntensity: 1.4 })
   else Object.assign(wall, { metalness: 0, roughness: 0.9, envMapIntensity: 0.6 })
 
   const glass = new MeshStandardMaterial({
@@ -163,11 +260,28 @@ function materialsOf(style: FacadeStyle, color: string, lobby: boolean) {
     emissiveIntensity: 0,
   })
 
-  const band = style === 'glass' ? '#2a2e33' : style === 'metal' ? shade(color, -0.18) : style === 'brick' ? '#d2c9ba' : shade(color, -0.08)
+  litWindows(glass)
+
+  const band = style === 'panel' ? '#cdc3b7' : style === 'glass' ? '#2a2e33' : style === 'metal' ? shade(color, -0.18) : style === 'brick' ? '#d2c9ba' : shade(color, -0.08)
   const slab = new MeshStandardMaterial({ color: band, roughness: 0.7, metalness: style === 'metal' ? 0.4 : 0, transparent: true })
-  const frameColor = style === 'metal' && new Color(color).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3 ? '#d9d5cc' : '#2b3035'
+  const frameColor = style === 'panel' ? '#38322e' : style === 'metal' && new Color(color).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3 ? '#d9d5cc' : '#2b3035'
   const frame = new MeshStandardMaterial({ color: frameColor, metalness: 0.6, roughness: 0.35, transparent: true })
   const balcony = new MeshStandardMaterial({ color: '#d8d3ca', roughness: 0.8, transparent: true })
-  const railGlass = new MeshStandardMaterial({ color: '#cfe6f2', metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false, envMapIntensity: 1.5 })
-  return { wall, glass, slab, frame, balcony, railGlass, isGlass }
+  const railGlass = new MeshStandardMaterial({ map: railingTexture(), roughness: 0.6, transparent: true, depthWrite: false, side: DoubleSide })
+  const dark = new MeshStandardMaterial({ color: style === 'panel' ? '#4d443e' : shade(color, -0.2), roughness: 0.65, metalness: 0.15, transparent: true })
+  const led = new MeshBasicMaterial({ color: '#efe2cf', transparent: true })
+  const glow = new MeshBasicMaterial({ map: haloTexture(), transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending })
+  // names for the Blender export (tools/render/export_site.mjs)
+  Object.entries({ wall, glass, slab, frame, railGlass, dark, led, glow }).forEach(([k, m]) => (m.name = k))
+  return { wall, glass, slab, frame, balcony, railGlass, dark, led, glow, isGlass, bands: style !== 'panel' }
+}
+
+const LED_DAY = new Color('#efe2cf')
+const LED_NIGHT = new Color(2.4, 1.45, 0.62)
+/** Light lines are nearly invisible by day and glow from dusk on. */
+export function lightLeds(m: { led: MeshBasicMaterial; glow: MeshBasicMaterial }, night: number, opacity = 1) {
+  m.led.color.copy(LED_DAY).lerp(LED_NIGHT, night)
+  m.led.opacity = opacity
+  m.glow.opacity = night * opacity
+  m.glow.visible = m.glow.opacity > 0.01
 }
