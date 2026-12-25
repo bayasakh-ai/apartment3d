@@ -54,6 +54,35 @@ for i, g in enumerate(json.load(open(E + '/site.json'))):
                 c = arr(g['col'], np.float32).reshape(-1, 3)[idx.ravel()]; me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', np.c_[c, np.ones(len(c))].astype(np.float32).ravel())
             me.materials.append(M['kids' if g.get('col') else g['role']]); shared = me
         o = bpy.data.objects.new(shared.name, shared); o.matrix_world = YUP @ Matrix(T.tolist()) @ YUP.inverted(); C.objects.link(o)
+
+# ---- the courtyard (yard.json): the same surfaces and equipment as on the site, planted with this scene's trees
+Y = json.load(open(E + '/yard.json')); _d = Y['clear'][0]
+_a = arr(next(g for g in Y['parts'] if g['role'] == 'asphalt')['pos'], np.float32).reshape(-1, 3)   # site metres to world: from the drive's corner
+CX, CY = min(q[0] for q in _d) - float(_a[:, 0].min()), min(q[1] for q in _d) - float(_a[:, 2].min())
+for i, g in enumerate(Y['parts']):
+    pos = arr(g['pos'], np.float32).reshape(-1, 3); n = len(pos)
+    me = bpy.data.meshes.new('yard ' + g['role']); me.from_pydata(np.stack([pos[:, 0], -pos[:, 2], pos[:, 1]], 1).tolist(), [], np.arange(n).reshape(-1, 3).tolist())
+    img = None
+    if g.get('map'):
+        img = f"{E}/yard-{g['role']}.png"; open(img, 'wb').write(base64.b64decode(g['map']))
+        me.uv_layers.new(name='UVMap').data.foreach_set('uv', (arr(g['uv'], np.float32) * g['repeat']).astype(np.float32))
+    if g.get('col'): me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', np.c_[arr(g['col'], np.float32).reshape(-1, 3), np.ones(n)].astype(np.float32).ravel())
+    me.materials.append(mat('yard ' + g['role'], '#f3efe4', .85, 0, img, False, bool(g.get('col')))); C.objects.link(bpy.data.objects.new(me.name, me))
+def ins(x, y, P):
+    on = False
+    for (ax, ay), (bx, by) in zip(P, P[1:] + P[:1]):
+        if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax: on = not on
+    return on
+T_ = bpy.data.collections['Trees']; kinds = [bpy.data.objects[k].data for k in ('poplar a', 'poplar b', 'elm a', 'elm b', 'birch', 'larch', 'pine', 'shrub')]; gone = 0
+for o in list(T_.objects):
+    x, y = o.location.x + CX, -o.location.y + CY
+    if abs(o.location.x) < 60 and abs(o.location.y) < 60 and any(ins(x, y, P) for P in Y['clear']): bpy.data.objects.remove(o); gone += 1
+for k, (x, y, kind, s) in enumerate(Y['plants']):
+    o = bpy.data.objects.new('yard plant', kinds[kind]); o.location = (x - CX, -(y - CY), .15); o.scale = (s, s, s); o.rotation_euler.z = k * 2.4; T_.objects.link(o)
+water = mat('yard water', '#2f7f8c', .08)
+for r_, z in ((1.74, .58), (.73, 1.42)):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r_, depth=.01, location=(Y['fountain'][0] - CX, CY - Y['fountain'][1], z)); bpy.context.object.data.materials.append(water)
+print('trees taken out', gone, 'planted', len(Y['plants']), flush=True)
 bpy.context.view_layer.update()
 print('objects', len(C.objects), flush=True)
 os.makedirs(OUT, exist_ok=True)

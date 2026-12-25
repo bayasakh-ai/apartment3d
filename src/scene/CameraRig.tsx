@@ -87,7 +87,9 @@ export function CameraRig() {
       const tall = camera.aspect < 1
       const [ex, ez] = tall ? siteToWorld(64, 64) : siteToWorld(70.5, 63.5)
       const [tx, tz] = tall ? siteToWorld(62, 42.5) : siteToWorld(67.5, 44.5)
-      c.setLookAt(ex, tall ? 30 : 20, ez, tx, 0.5, tz, true)
+      // narrower windows look from higher up, so that the fountain stays in the picture
+      const wide = Math.min(1, camera.aspect / 1.75)
+      c.setLookAt(ex, tall ? 30 : 20 + (1 - wide) * 45, ez, tall ? tx : tx + (1 - wide) * 12, 0.5, tz, true)
       return
     }
     if (view === 'site') {

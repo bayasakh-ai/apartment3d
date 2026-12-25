@@ -43,4 +43,23 @@ maps[0].forEach((m, i) => fs.writeFileSync(`/home/claude/ext/panel${i}.png`, Buf
 fs.writeFileSync('/home/claude/ext/bars.png', Buffer.from(maps[1].split(',')[1], 'base64'))
 console.log('maps', maps[0].length)
 for (const x of n) console.log(x.role, x.kids, x.type, x.inst.length, x.nv, x.color, x.uv)
+// the courtyard: flat parts with their pictures, everything standing with vertex colours, and the planting
+const yard = await p.evaluate(() => {
+  const e = f => { const u = new Uint8Array(f.buffer, f.byteOffset, f.byteLength); let s = ''; for (let k = 0; k < u.length; k += 32768) s += String.fromCharCode(...u.subarray(k, k + 32768)); return btoa(s) }
+  const out = []
+  window.__scene.traverse(o => {
+    const role = o.material?.name?.match(/^yard (asphalt|path|walk|grass|rubber|solid|bulb)$/)?.[1]
+    if (!role) return
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry
+    out.push({ role, pos: e(new Float32Array(g.attributes.position.array)), uv: g.attributes.uv ? e(new Float32Array(g.attributes.uv.array)) : null, col: g.attributes.color ? e(new Float32Array(g.attributes.color.array)) : null,
+      repeat: o.material.map?.repeat.x, map: o.material.map?.image.toDataURL().split(',')[1] })
+  })
+  return out
+})
+// the planting list comes straight from the site's own layout file
+const { build } = await import('/home/claude/apartment3d/node_modules/esbuild/lib/main.js')
+await build({ entryPoints: ['/home/claude/apartment3d/src/scene/yardLayout.ts'], bundle: true, format: 'esm', outfile: '/tmp/yardLayout.mjs' })
+const L = await import('/tmp/yardLayout.mjs')
+fs.writeFileSync('/home/claude/ext/yard.json', JSON.stringify({ parts: yard, plants: [...L.TREES, ...L.SHRUBS], clear: [L.DRIVE, ...L.LAWNS], fountain: L.FOUNTAIN }))
+console.log('yard', yard.map(y => y.role).join(' '), L.TREES.length, L.SHRUBS.length)
 await b.close()

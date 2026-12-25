@@ -316,9 +316,12 @@ function Fountain({ night }: { night: number }) {
   )
 }
 
+/** names that the Blender export (tools/render/export_site.mjs) looks for */
+const named = <T extends Record<string, { name: string }>>(set: T) => { for (const k in set) set[k].name = `yard ${k}`; return set }
+
 export function Courtyard({ night }: { night: number }) {
   const invalidate = useThree((s) => s.invalidate)
-  const mats = useMemo(() => ({ ...flatMaterials(), solid: new MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.05, envMapIntensity: 0.7 }), bulb: new MeshBasicMaterial(), pool: new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, map: glowTexture() }), flower: new MeshStandardMaterial({ roughness: 0.8 }), ghost: new MeshBasicMaterial({ colorWrite: false, depthWrite: false }) }), [])
+  const mats = useMemo(() => named({ ...flatMaterials(), solid: new MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.05, envMapIntensity: 0.7 }), bulb: new MeshBasicMaterial(), pool: new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, map: glowTexture() }), flower: new MeshStandardMaterial({ roughness: 0.8 }), ghost: new MeshBasicMaterial({ colorWrite: false, depthWrite: false }) }), [])
   const geo = useMemo(() => {
     const k = new Kit()
     k.m = new Matrix4()
