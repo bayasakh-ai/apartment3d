@@ -1,3 +1,4 @@
+import { Cinematic } from './site/pages/Cinematic'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { DEFAULT_PROJECT, findProject } from './content/site'
 import { useT } from './i18n'
@@ -74,10 +75,12 @@ function MapCredit() {
 /** Public pages share the floating navigation and the settings sheet. */
 function PublicPage({ hash }: { hash: string }) {
   let page: React.ReactNode
+  const cinematic = /^#\/p\/sample\/?$/.test(hash) && DEFAULT_PROJECT.slug === 'sample' && DEFAULT_PROJECT.sampleData
   const project = hash.match(/^#\/p\/([^/]+)(?:\/(?:apartments|tours|mortgage|contact))?\/?$/)
   const reserve = hash.match(/^#\/p\/([^/]+)\/reserve\/([^/]+)\/([^/]+)/)
   if (isViewerHash(hash)) page = <Viewer />
   else if (reserve) page = <Suspense fallback={null}><ReservePage building={decodeURIComponent(reserve[2])} unit={decodeURIComponent(reserve[3])} /></Suspense>
+  else if (cinematic) page = <Cinematic />
   else if (project) page = <ProjectPage project={findProject(project[1]) ?? DEFAULT_PROJECT} />
   else if (hash.startsWith('#/about')) page = <AboutPage />
   else if (hash.startsWith('#/contact')) page = <ContactPage />
@@ -86,8 +89,8 @@ function PublicPage({ hash }: { hash: string }) {
   return (
     <div className={`shell ${isViewerHash(hash) ? 'in-viewer' : 'in-page'}`}>
       {page}
-      <SiteHeader hash={hash} />
-      <TabBar hash={hash} />
+      {!cinematic && <SiteHeader hash={hash} />}
+      {!cinematic && <TabBar hash={hash} />}
       <SideMenu hash={hash} />
       <SettingsSheet />
     </div>
