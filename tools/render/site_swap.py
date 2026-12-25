@@ -29,9 +29,9 @@ M = {'wall': mat('wall', '#ffffff', .5, .1, E + '/panel0.png'), 'dark': mat('dar
      'frame': mat('frame', '#38322e', .4, .4), 'railGlass': mat('rail', '#38322e', .5, 0, E + '/bars.png', True), 'led': mat('led', '#efe2cf', .5),
      'glass': bpy.data.materials['flat windows'], 'roof': mat('roof', '#9c968c', .9), 'kids': mat('kids', '#ffffff', .6, 0, None, False, True)}
 M['pane'] = mat('pane', '#93a8b2', .04, .3); next(x for x in M['pane'].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Alpha'].default_value = .28
-M['sign'] = mat('sign', '#d9a02c', .35, .5, E + '/board.png'); _t = M['sign'].node_tree   # drawn by make_sign.py
-_b = next(x for x in _t.nodes if x.type == 'BSDF_PRINCIPLED'); _i = _b.inputs['Base Color'].links[0].from_socket; _t.links.new(_i, _b.inputs['Emission Color']); _b.inputs['Emission Strength'].default_value = 1.7
-_t.links.remove(_b.inputs['Base Color'].links[0]); _b.inputs['Base Color'].default_value = (0, 0, 0, 1); _b.inputs['Metallic'].default_value = 0; _b.inputs['Roughness'].default_value = .6
+M['signBody'] = mat('sign body', '#3a2106', .5, .3); M['sign'] = mat('sign', '#000000', .6)   # letters lit from inside
+_b = next(x for x in M['sign'].node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); _b.inputs['Emission Color'].default_value = lin('#ffcc00'); _b.inputs['Emission Strength'].default_value = 1.9
+SIGNS = []   # like on the site, the letters turn to the side they are seen from
 arr = lambda s, t: np.frombuffer(base64.b64decode(s), t)
 YUP = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 for i, g in enumerate(json.load(open(E + '/site.json'))):
@@ -55,6 +55,7 @@ for i, g in enumerate(json.load(open(E + '/site.json'))):
                 c = arr(g['col'], np.float32).reshape(-1, 3)[idx.ravel()]; me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', np.c_[c, np.ones(len(c))].astype(np.float32).ravel())
             me.materials.append(M['kids' if g.get('col') else g['role']]); shared = me
         o = bpy.data.objects.new(shared.name, shared); o.matrix_world = YUP @ Matrix(T.tolist()) @ YUP.inverted(); C.objects.link(o)
+        if g['role'] in ('sign', 'signBody'): SIGNS.append((o, o.matrix_world.copy()))
 
 # ---- the courtyard (yard.json): the same surfaces and equipment as on the site, planted with this scene's trees
 Y = json.load(open(E + '/yard.json')); _d = Y['clear'][0]
@@ -95,4 +96,7 @@ for i in FR:
     if os.path.exists(f): continue
     cam.location = (q['radius'] * math.cos(a), q['radius'] * math.sin(a), q['camZ'])
     cam.rotation_euler = (Vector((0, 0, q['targetZ'])) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    for o, m in SIGNS:
+        front = m.to_3x3() @ Vector((0, -1, 0))
+        o.matrix_world = m if front.dot(cam.location - m.translation) > 0 else m @ Matrix.Rotation(math.pi, 4, 'Z')
     r.filepath = f; t = time.time(); bpy.ops.render.render(write_still=True); print('frame', i, round(time.time() - t), 's', flush=True)

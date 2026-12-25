@@ -8,7 +8,7 @@ const n = await p.evaluate(() => {
   const out = []
   window.__scene.updateMatrixWorld(true)
   window.__maps = {}
-  const roles = ['slab', 'wall', 'glass', 'frame', 'railGlass', 'dark', 'led', 'glow', 'pane', 'sign']
+  const roles = ['slab', 'wall', 'glass', 'frame', 'railGlass', 'dark', 'led', 'glow', 'pane', 'sign', 'signBody']
   window.__scene.traverse(o => {
     if (!o.isMesh || !o.geometry?.attributes?.position || o.geometry.attributes.position.count < 3) return
     const g = o.geometry, isInst = !!o.isInstancedMesh
