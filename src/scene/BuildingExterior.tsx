@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { AdditiveBlending, CanvasTexture, Color, ExtrudeGeometry, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, ShapePath, type BufferGeometry, type Material } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, ExtrudeGeometry, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, Path, Shape, Vector2, type BufferGeometry, type Material } from 'three'
 import type { BuildingData } from '../data/building'
 import SIGN from '../data/real/sign.json'
 import { useStore } from '../store'
@@ -117,7 +117,7 @@ function RoofSign({ b }: { b: BuildingData }) {
   const season = useStore((s) => s.season)
   const night = useMemo(() => sunState(hour, season).night, [hour, season])
   useMemo(() => {
-    face.color.set('#ffb80a').lerp(new Color('#ffdf7a'), night)
+    face.color.set('#ffcf14').lerp(new Color('#ffe57a'), night)
     halo.color.set('#ffb347').multiplyScalar(night * 0.16)
   }, [face, halo, night])
   const letters = useMemo(signLetters, [])
@@ -134,15 +134,16 @@ function RoofSign({ b }: { b: BuildingData }) {
       {spots.map((s, i) => {
         const h = s.w / SIGN.width
         return (
-          <group key={i} position={[s.x, PARAPET + 0.75, s.z]} rotation-y={s.turn}>
+          <group key={i} position={[s.x, PARAPET + 0.45, s.z]} rotation-y={s.turn}>
             <group ref={(g) => { turning.current[i] = g }}>
               <mesh geometry={letters.body} material={body} scale={h} castShadow />
               <mesh geometry={letters.face} material={face} scale={h} />
-              {night > 0.05 && <mesh material={halo} position={[0, h / 2, -0.5]} raycast={() => null} renderOrder={4}><planeGeometry args={[s.w * 1.25, h * 2.6]} /></mesh>}
+              {night > 0.05 && <mesh material={halo} position={[0, (h * SIGN.height) / 2, -0.5]} raycast={() => null} renderOrder={4}><planeGeometry args={[s.w * 1.22, h * SIGN.height * 1.9]} /></mesh>}
             </group>
-            <mesh material={steel} position-y={-0.12}><boxGeometry args={[s.w, 0.14, 0.2]} /></mesh>
-            {[-0.45, -0.15, 0.15, 0.45].map((x) => (
-              <mesh key={x} material={steel} position={[x * s.w, -0.9, 0]}><boxGeometry args={[0.14, 1.6, 0.14]} /></mesh>
+            {/* two rails carry the rows, on posts from the roof */}
+            {[-0.06, h * SIGN.rail].map((y) => <mesh key={y} material={steel} position-y={y}><boxGeometry args={[s.w * 0.92, 0.1, 0.12]} /></mesh>)}
+            {[-0.42, -0.14, 0.14, 0.42].map((x) => (
+              <mesh key={x} material={steel} position={[x * s.w, (h * SIGN.rail - 0.5) / 2, 0]}><boxGeometry args={[0.12, h * SIGN.rail + 0.5, 0.12]} /></mesh>
             ))}
           </group>
         )
@@ -155,15 +156,15 @@ function RoofSign({ b }: { b: BuildingData }) {
 let cachedLetters: { face: BufferGeometry; body: BufferGeometry } | null = null
 function signLetters() {
   if (cachedLetters) return cachedLetters
-  const path = new ShapePath()
-  for (const loop of SIGN.loops) {
-    loop.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)))
-    path.currentPath?.closePath()
-  }
-  const shapes = path.toShapes()
-  // the face is widened a little: hairlines would vanish from a distance
-  const face = new ExtrudeGeometry(shapes, { depth: 0.01, bevelEnabled: true, bevelSize: 0.022, bevelThickness: 0.005, bevelSegments: 1 }).translate(0, 0, 0.075)
-  const body = new ExtrudeGeometry(shapes, { depth: 0.12, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.01, bevelSegments: 1 }).translate(0, 0, -0.07)
+  const shapes = (list: number[][][][]) =>
+    list.map(([outer, ...holes]) => {
+      const pts = (loop: number[][]) => loop.map(([x, y]) => new Vector2(x, y))
+      const s = new Shape(pts(outer))
+      s.holes = holes.map((h) => new Path(pts(h)))
+      return s
+    })
+  const face = new ExtrudeGeometry(shapes(SIGN.face), { depth: 0.02, bevelEnabled: false }).translate(0, 0, 0.06)
+  const body = new ExtrudeGeometry(shapes(SIGN.body), { depth: 0.12, bevelEnabled: false }).translate(0, 0, -0.06)
   return (cachedLetters = { face, body })
 }
 
@@ -177,7 +178,7 @@ function haloTexture() {
   g.fillRect(0, 0, 256, 128)
   g.filter = 'blur(14px)'
   g.fillStyle = '#fff'
-  g.fillRect(38, 46, 180, 36)
+  g.fillRect(32, 38, 192, 52)
   return new CanvasTexture(c)
 }
 

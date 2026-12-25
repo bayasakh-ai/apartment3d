@@ -55,7 +55,7 @@ export function signSpots(b: BuildingData): { x: number; z: number; w: number; t
     const far = Math.max(...list.map(out))
     const edge = list.filter((q) => out(q) > far - 13).sort((m, n) => len(n) - len(m))[0]
     const [lo, hi] = flat ? [bounds.x0, bounds.x1] : [bounds.y0, bounds.y1]
-    const w = Math.min(22, hi - lo)
+    const w = Math.min(24, hi - lo)
     const mid = Math.min(Math.max(flat ? (edge.x0 + edge.x1) / 2 : (edge.y0 + edge.y1) / 2, lo + w / 2), hi - w / 2)
     const at = sgn * out(edge)
     const [x, z] = flat ? b.toWorld(mid, at) : b.toWorld(at, mid)

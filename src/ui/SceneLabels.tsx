@@ -69,8 +69,8 @@ export function SceneLabels() {
       const free = x.units.filter((u) => u.status === 'available').length
       labels.push({
         key: `b${x.id}`,
-        // on the towers' walls, so that the roofs and the name boards stay clear
-        pos: [x.world.x, x.spec.floors > 3 ? x.height * 0.8 : x.height + 4, x.world.z],
+        // on the wall where the roof carries the project's name, otherwise above the roof
+        pos: [x.world.x, x.spec.sign ? x.height * 0.8 : x.height + 4, x.world.z],
         node: (
           <button
             className={`site-badge ${hoverBuilding === x.id ? 'hover' : ''}`}
