@@ -29,8 +29,9 @@ M = {'wall': mat('wall', '#ffffff', .5, .1, E + '/panel0.png'), 'dark': mat('dar
      'frame': mat('frame', '#38322e', .4, .4), 'railGlass': mat('rail', '#38322e', .5, 0, E + '/bars.png', True), 'led': mat('led', '#efe2cf', .5),
      'glass': bpy.data.materials['flat windows'], 'roof': mat('roof', '#9c968c', .9), 'kids': mat('kids', '#ffffff', .6, 0, None, False, True)}
 M['pane'] = mat('pane', '#93a8b2', .04, .3); next(x for x in M['pane'].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Alpha'].default_value = .28
-M['sign'] = mat('sign', '#d9a02c', .35, .5, E + '/sign.png', True); _t = M['sign'].node_tree
-_b = next(x for x in _t.nodes if x.type == 'BSDF_PRINCIPLED'); _t.links.remove(_b.inputs['Base Color'].links[0]); _b.inputs['Base Color'].default_value = lin('#d9a02c')
+M['sign'] = mat('sign', '#d9a02c', .35, .5, E + '/board.png'); _t = M['sign'].node_tree   # drawn by make_sign.py
+_b = next(x for x in _t.nodes if x.type == 'BSDF_PRINCIPLED'); _i = _b.inputs['Base Color'].links[0].from_socket; _t.links.new(_i, _b.inputs['Emission Color']); _b.inputs['Emission Strength'].default_value = 1.7
+_t.links.remove(_b.inputs['Base Color'].links[0]); _b.inputs['Base Color'].default_value = (0, 0, 0, 1); _b.inputs['Metallic'].default_value = 0; _b.inputs['Roughness'].default_value = .6
 arr = lambda s, t: np.frombuffer(base64.b64decode(s), t)
 YUP = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 for i, g in enumerate(json.load(open(E + '/site.json'))):

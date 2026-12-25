@@ -1,6 +1,6 @@
 import { invalidate, useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { DoubleSide, Group, InstancedMesh, Matrix4, MeshBasicMaterial, SRGBColorSpace, TextureLoader, type BufferGeometry, type Material } from 'three'
+import { AdditiveBlending, CanvasTexture, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, SRGBColorSpace, TextureLoader, type BufferGeometry, type Material } from 'three'
 import type { BuildingData } from '../data/building'
 import { useStore } from '../store'
 import { PANE, facadeMaterials, lightLeds } from './facade'
@@ -105,31 +105,58 @@ function FloorShell({ b, n, hasUnits }: { b: BuildingData; n: number; hasUnits: 
   )
 }
 
-/** The project's name in gold letters on the roof edge, lit at night. */
+/** The project's name on a lit board above the roof edge, readable from both sides. */
 function RoofSign({ b, src }: { b: BuildingData; src: string }) {
-  const tex = useMemo(() => new TextureLoader().load(src, (t) => { t.colorSpace = SRGBColorSpace; t.anisotropy = 8; invalidate() }), [src])
-  const mat = useMemo(() => new MeshBasicMaterial({ map: tex, transparent: true, side: DoubleSide, depthWrite: false, name: 'sign' }), [tex])
-  useEffect(() => () => { mat.dispose(); tex.dispose() }, [mat, tex])
+  const tex = useMemo(() => new TextureLoader().load(src, (t) => { t.colorSpace = SRGBColorSpace; t.anisotropy = 16; invalidate() }), [src])
+  // lit from inside: the picture keeps its own colours by day and at night
+  const mat = useMemo(() => new MeshBasicMaterial({ map: tex, toneMapped: false, name: 'sign' }), [tex])
+  const steel = useMemo(() => new MeshStandardMaterial({ color: '#2b2f2d', roughness: 0.5, metalness: 0.4, name: 'frame' }), [])
+  const halo = useMemo(() => new MeshBasicMaterial({ map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, name: 'halo' }), [])
+  useEffect(() => () => { for (const m of [mat, steel, halo]) m.dispose(); halo.map?.dispose(); tex.dispose() }, [mat, steel, halo, tex])
   const hour = useStore((s) => s.hour)
   const season = useStore((s) => s.season)
-  useMemo(() => {
-    const night = sunState(hour, season).night
-    mat.color.setRGB(0.58 + night * 0.95, 0.31 + night * 0.6, 0.02 + night * 0.2)
-  }, [mat, hour, season])
+  const night = useMemo(() => sunState(hour, season).night, [hour, season])
+  useMemo(() => halo.color.set('#ffc56b').multiplyScalar(night * 0.3), [halo, night])
   return (
     <>
       {signSpots(b).map((s, i) => {
         const h = s.w * SIGN_RATIO
         return (
-          <mesh key={i} material={mat} position={[s.x, PARAPET + 0.35 + h / 2, s.z]} rotation-y={s.turn}>
-            <planeGeometry args={[s.w, h]} />
-          </mesh>
+          <group key={i} position={[s.x, PARAPET + 0.7 + h / 2, s.z]} rotation-y={s.turn}>
+            <mesh material={steel} castShadow><boxGeometry args={[s.w + 0.3, h + 0.3, 0.5]} /></mesh>
+            {[0, Math.PI].map((r) => (
+              <group key={r} rotation-y={r}>
+                <mesh material={mat} position-z={0.27}><planeGeometry args={[s.w, h]} /></mesh>
+                {night > 0.05 && <mesh material={halo} position-z={0.32} raycast={() => null} renderOrder={4}><planeGeometry args={[s.w * 1.5, h * 2.6]} /></mesh>}
+              </group>
+            ))}
+            {[-0.42, -0.14, 0.14, 0.42].map((x) => (
+              <mesh key={x} material={steel} position={[x * s.w, -h / 2 - 1, 0]}><boxGeometry args={[0.2, 2, 0.2]} /></mesh>
+            ))}
+          </group>
         )
       })}
     </>
   )
 }
-const SIGN_RATIO = 0.2275 // height / width of the sign's picture
+const SIGN_RATIO = 480 / 2048 // height / width of the board's picture
+
+/** a soft light around the board at night, empty in the middle so that the letters stay sharp */
+function haloTexture() {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = '#000'
+  g.fillRect(0, 0, 256, 128)
+  g.filter = 'blur(16px)'
+  g.fillStyle = '#fff'
+  g.fillRect(46, 42, 164, 44)
+  g.filter = 'none'
+  g.fillStyle = '#000'
+  g.fillRect(128 - 128 / 1.5, 64 - 64 / 2.6, 256 / 1.5, 128 / 2.6)
+  return new CanvasTexture(c)
+}
 
 const roofMat = { color: '#9c968c', roughness: 0.85 }
 
@@ -159,7 +186,7 @@ function Roof({ b }: { b: BuildingData }) {
         <meshStandardMaterial {...roofMat} />
       </mesh>
       <mesh geometry={geoOf(b, b.planIndexOf(top)).crown} material={mats.wall} castShadow receiveShadow />
-      {b.spec.sign && <RoofSign b={b} src={b.spec.sign} />}
+      {b.spec.sign && <RoofSign b={b} src={b.spec.sign.src} />}
     </group>
   )
 }
@@ -265,7 +292,7 @@ export function StaticBuilding({ b, clickable }: { b: BuildingData; clickable: b
         )
       })}
       <mesh geometry={geoOf(b, b.planIndexOf(top)).crown} material={mats.wall} position-y={b.floorBaseY(top + 1)} castShadow receiveShadow />
-      {b.spec.sign && <group position-y={b.floorBaseY(top + 1)}><RoofSign b={b} src={b.spec.sign} /></group>}
+      {b.spec.sign && <group position-y={b.floorBaseY(top + 1)}><RoofSign b={b} src={b.spec.sign.src} /></group>}
       <mesh geometry={geoOf(b, b.planIndexOf(top)).roof} position-y={b.floorBaseY(top + 1)} castShadow receiveShadow>
         <meshStandardMaterial {...roofMat} />
       </mesh>

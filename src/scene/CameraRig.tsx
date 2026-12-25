@@ -94,12 +94,14 @@ export function CameraRig() {
     }
     if (view === 'site') {
       // whole хотхон from the south-east, high enough to read the layout
-      const d = (SITE_SIZE * 0.95 + MAX_HEIGHT) * fit
-      c.setLookAt(d * 0.35, d * 0.75, d * 0.95, 0, MAX_HEIGHT * 0.2, 0, true)
+      const d = (SITE_SIZE * 1.02 + MAX_HEIGHT) * fit
+      c.setLookAt(d * 0.35, d * 0.75, d * 0.95, 0, MAX_HEIGHT * 0.42, 0, true)
       return
     }
     if (view === 'building') {
-      const dist = Math.max(SIZE * 2.4, HEIGHT * 1.75) * fit
+      // on wide windows the header covers the top, so stand further back to keep the roof in view
+      const wide = camera.aspect > 1 && b.spec.floors > 3
+      const dist = Math.max(SIZE * 2.4, HEIGHT * (wide ? 2.05 : 1.75)) * fit
       // look at the building from outside the site centre, so its neighbours stay behind it
       const out = { x: bx, z: bz }
       const len = Math.hypot(out.x, out.z)
@@ -111,7 +113,7 @@ export function CameraRig() {
         c.setLookAt(bx + ox * d + oz * d * 0.12, SIZE * 0.72 * fit, bz + oz * d - ox * d * 0.12, bx, HEIGHT * 0.3, bz, true)
         return
       }
-      c.setLookAt(bx + ox * dist + oz * dist * 0.35, HEIGHT * 0.55 + SIZE * 0.25, bz + oz * dist - ox * dist * 0.35, bx, HEIGHT * 0.42, bz, true)
+      c.setLookAt(bx + ox * dist + oz * dist * 0.35, HEIGHT * 0.55 + SIZE * 0.25, bz + oz * dist - ox * dist * 0.35, bx, HEIGHT * (wide ? 0.56 : 0.42), bz, true)
       return
     }
     if (view === 'floor' && floor !== null) {

@@ -43,22 +43,24 @@ function build(b: BuildingData, pi: number, v: FacadeVariant) {
 /** Where the name stands on the roof: the long edges towards the south and the east. */
 export function signSpots(b: BuildingData): { x: number; z: number; w: number; turn: number }[] {
   const p = facadeOf(b, b.planIndexOf(b.spec.floors)).parapet
-  const pick = (list: Box3[], len: (q: Box3) => number, out: (q: Box3) => number) => {
+  const bounds = { x0: Math.min(...p.map((q) => q.x0)), x1: Math.max(...p.map((q) => q.x1)), y0: Math.min(...p.map((q) => q.y0)), y1: Math.max(...p.map((q) => q.y1)) }
+  return (b.spec.sign?.sides ?? []).flatMap((side) => {
+    const flat = side === 'N' || side === 'S' // runs left to right on the plan
+    const sgn = side === 'S' || side === 'E' ? 1 : -1
+    const len = (q: Box3) => (flat ? q.x1 - q.x0 : q.y1 - q.y0)
+    const out = (q: Box3) => sgn * (flat ? q.y0 + q.y1 : q.x0 + q.x1) * 0.5
+    const list = p.filter((q) => len(q) > 4)
+    if (!list.length) return []
+    // the longest stretch of roof edge near that side of the building
     const far = Math.max(...list.map(out))
-    return list.filter((q) => out(q) > far - 13).sort((m, n) => len(n) - len(m))[0]
-  }
-  const south = pick(p.filter((q) => q.x1 - q.x0 > 4), (q) => q.x1 - q.x0, (q) => q.y1)
-  const east = pick(p.filter((q) => q.y1 - q.y0 > 4), (q) => q.y1 - q.y0, (q) => q.x1)
-  const out: { x: number; z: number; w: number; turn: number }[] = []
-  if (south) {
-    const [x, z] = b.toWorld((south.x0 + south.x1) / 2, (south.y0 + south.y1) / 2)
-    out.push({ x, z, w: Math.max(11, Math.min(15, south.x1 - south.x0 - 0.4)), turn: 0 })
-  }
-  if (east) {
-    const [x, z] = b.toWorld((east.x0 + east.x1) / 2, (east.y0 + east.y1) / 2)
-    out.push({ x, z, w: Math.max(11, Math.min(15, east.y1 - east.y0 - 0.4)), turn: Math.PI / 2 })
-  }
-  return out
+    const edge = list.filter((q) => out(q) > far - 13).sort((m, n) => len(n) - len(m))[0]
+    const [lo, hi] = flat ? [bounds.x0, bounds.x1] : [bounds.y0, bounds.y1]
+    const w = Math.min(18, hi - lo)
+    const mid = Math.min(Math.max(flat ? (edge.x0 + edge.x1) / 2 : (edge.y0 + edge.y1) / 2, lo + w / 2), hi - w / 2)
+    const at = sgn * out(edge)
+    const [x, z] = flat ? b.toWorld(mid, at) : b.toWorld(at, mid)
+    return [{ x, z, w, turn: { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 }[side] }]
+  })
 }
 
 function crownGeometry(b: BuildingData, f: Facade) {

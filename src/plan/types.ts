@@ -70,8 +70,8 @@ export type BuildingSpec = {
   plan: Plan
   /** what the building is for; service units are leased, the daycare has no units */
   use?: 'residential' | 'service' | 'daycare'
-  /** picture of the name that stands on the roof */
-  sign?: string
+  /** lit name board on the roof: its picture and the sides of the roof it stands on */
+  sign?: { src: string; sides: ('N' | 'E' | 'S' | 'W')[] }
   /** floors whose plan differs from the typical one (inclusive floor ranges) */
   floorPlans?: { from: number; to: number; plan: Plan }[]
   /** how this building's typical plan was made from the source sheet: mirrored left↔right across a
