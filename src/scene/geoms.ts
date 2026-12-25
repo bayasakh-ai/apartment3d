@@ -44,7 +44,7 @@ function build(b: BuildingData, pi: number, v: FacadeVariant) {
 export function signSpots(b: BuildingData): { x: number; z: number; w: number; turn: number }[] {
   const p = facadeOf(b, b.planIndexOf(b.spec.floors)).parapet
   const bounds = { x0: Math.min(...p.map((q) => q.x0)), x1: Math.max(...p.map((q) => q.x1)), y0: Math.min(...p.map((q) => q.y0)), y1: Math.max(...p.map((q) => q.y1)) }
-  return (b.spec.sign?.sides ?? []).flatMap((side) => {
+  return (b.spec.sign ?? []).flatMap((side) => {
     const flat = side === 'N' || side === 'S' // runs left to right on the plan
     const sgn = side === 'S' || side === 'E' ? 1 : -1
     const len = (q: Box3) => (flat ? q.x1 - q.x0 : q.y1 - q.y0)
@@ -55,7 +55,7 @@ export function signSpots(b: BuildingData): { x: number; z: number; w: number; t
     const far = Math.max(...list.map(out))
     const edge = list.filter((q) => out(q) > far - 13).sort((m, n) => len(n) - len(m))[0]
     const [lo, hi] = flat ? [bounds.x0, bounds.x1] : [bounds.y0, bounds.y1]
-    const w = Math.min(18, hi - lo)
+    const w = Math.min(22, hi - lo)
     const mid = Math.min(Math.max(flat ? (edge.x0 + edge.x1) / 2 : (edge.y0 + edge.y1) / 2, lo + w / 2), hi - w / 2)
     const at = sgn * out(edge)
     const [x, z] = flat ? b.toWorld(mid, at) : b.toWorld(at, mid)

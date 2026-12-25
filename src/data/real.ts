@@ -94,17 +94,15 @@ function block4R(mirror: boolean): Pick<BuildingSpec, 'plan' | 'floorPlans'> {
 const P = POS as unknown as Record<string, [number, number]>
 const lowRise = { ...base, groundIsLobby: false, floors: 2, basePricePerM2: 0 }
 
-// the name boards stand on two towers across the corner from each other, so one faces every direction
-const SIGN = '/img/brand/delgerekh-board.webp'
-
 export const REAL_COMPLEX: ComplexSpec = {
   name: 'Delgerekh',
   address: 'Ulaanbaatar',
   northAngle: 0,
+  // the name stands on two towers across the courtyard from each other, so it is seen from every direction
   buildings: [
-    { id: '1', label: '1', x: P['1'][0], y: P['1'][1], spec: { ...base, name: '1', floors: FLOORS, sign: { src: SIGN, sides: ['S', 'E'] }, ...block1R(false) } },
+    { id: '1', label: '1', x: P['1'][0], y: P['1'][1], spec: { ...base, name: '1', floors: FLOORS, sign: ['S', 'E'], ...block1R(false) } },
     { id: '2', label: '2', x: P['2'][0], y: P['2'][1], spec: { ...base, name: '2', floors: FLOORS, ...block1R(true) } },
-    { id: '3', label: '3', x: P['3'][0], y: P['3'][1], spec: { ...base, name: '3', floors: FLOORS, sign: { src: SIGN, sides: ['N', 'W'] }, ...block1Rturned() } },
+    { id: '3', label: '3', x: P['3'][0], y: P['3'][1], spec: { ...base, name: '3', floors: FLOORS, sign: ['N', 'W'], ...block1Rturned() } },
     { id: '4', label: '4', x: P['4'][0], y: P['4'][1], spec: { ...base, name: '4', floors: FLOORS, ...block4R(false) } },
     // F-block: shops and offices for lease, 2 floors (the sheet shows floor 2; floor 1 assumed the same)
     { id: '5', label: '5', x: P['5'][0], y: P['5'][1], spec: { ...lowRise, name: 'Service', use: 'service', plan: plan(pSvc) } },
