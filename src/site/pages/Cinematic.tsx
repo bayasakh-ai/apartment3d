@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { VIEWER } from '../../route'
 import { useStore } from '../../store'
+import { ApartmentFinder } from '../ApartmentFinder'
+import { IconHeart, IconMenu } from '../icons'
 import './cinematic.css'
+import './selection.css'
 
 const base = '#/p/sample'
 const slides = ['f', 'b', 'e']
@@ -99,5 +102,33 @@ export function Cinematic() {
       <a className="cl-action" href={base+'/contact'}>{t('Үзлэгийн хүсэлт илгээх','Request a viewing')}</a>
     </section>
     <footer><Mark/><a href="#/">Bayasakh3D</a></footer>
+  </main>
+}
+
+/** The demo catalogue uses the same inventory and viewer links as ProjectPage. */
+export function Selection() {
+  const lang = useStore(s => s.lang)
+  const saved = useStore(s => s.saved.length)
+  const [rooms, setRooms] = useState<number | null>(() => history.state?.finder?.rooms ?? null)
+  const mn = lang === 'mn'
+  return <main className="cl catalogue" lang={lang}>
+    <div className="catalogue-cover">
+      <header>
+        <Mark/>
+        <nav>
+          <a href={base}>{mn ? 'Хотхон' : 'Overview'}</a>
+          <a href={VIEWER}>{mn ? '3D хотхон' : '3D complex'}</a>
+          <a href={base+'/tours'}>{mn ? '360° аялал' : '360° tours'}</a>
+          <a href={base+'/contact'}>{mn ? 'Холбогдох' : 'Contact'}</a>
+        </nav>
+        <a className="cl-saved" href="#/saved" aria-label={(mn ? 'Хадгалсан' : 'Saved')+' '+saved}><IconHeart size={19}/>{saved}</a>
+        <button className="cl-lang" aria-label={mn ? 'Switch to English' : 'Монгол хэл'} onClick={() => useStore.getState().setLang(mn ? 'en' : 'mn')}>{lang.toUpperCase()}</button>
+        <button aria-label={mn ? 'Цэс' : 'Menu'} onClick={() => useStore.getState().setMenuOpen(true)}><IconMenu size={24}/></button>
+      </header>
+      <small><a href={base}>{mn ? 'Дэлгэрэх хотхон' : 'Delgerekh'}</a> / {mn ? 'Жишээ төсөл' : 'Demo project'}</small>
+      <h1>{mn ? 'Орон сууц сонгох' : 'Choose an apartment'}</h1>
+    </div>
+    <ApartmentFinder cinematic rooms={rooms} setRooms={setRooms}/>
+    <footer><a href={base}>← {mn ? 'Хотхон руу буцах' : 'Back to overview'}</a><a href={base+'/contact'}>{mn ? 'Холбогдох' : 'Contact'} →</a></footer>
   </main>
 }
