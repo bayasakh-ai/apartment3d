@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BUILDINGS, COMPLEX, MULTI, PUBLISHED, SCOPE, SOURCE, STATUS_COLOR, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
+import { BUILDINGS, COMPLEX, HAS_YARD, MULTI, PUBLISHED, SCOPE, SOURCE, STATUS_COLOR, formatMNT, hasImported, rectDims, switchBuilding, type Unit, type UnitStatus } from '../data/building'
 import { sendLead } from '../data/live'
 import { useName, useT } from '../i18n'
 import { FACADE_COLORS, FACADE_STYLES } from '../plan/facadeOptions'
@@ -82,7 +82,15 @@ function SitePanel() {
           )
         })}
       </ul>
-      {COMPLEX.courtyard && <p className="muted small-note">7 · {t('courtyard')}</p>}
+      {HAS_YARD && (
+        <>
+          <button className="row yard-row" onClick={() => useStore.getState().goYard()}>
+            <b>{t('yardTitle')}</b>
+            <span className="muted">{t('courtyard')}</span>
+          </button>
+          <p className="muted small-note">{t('yardNote')}</p>
+        </>
+      )}
       <FacadePicker />
       <BuildingSource />
     </>

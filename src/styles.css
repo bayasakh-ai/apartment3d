@@ -226,6 +226,8 @@ h3 { margin: 22px 0 8px; font: 500 13px var(--font-label); color: var(--muted); 
 .toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
 .toggle input { accent-color: var(--color-ink); }
 
+.yard-badge svg { display: block; color: var(--color-available, #3fae7f); }
+.yard-row { flex-wrap: wrap; }
 .eyebrow { margin: 0 0 6px; font: 500 13px var(--font-label); color: var(--muted); }
 .small-note { margin-top: 14px; }
 

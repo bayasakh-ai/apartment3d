@@ -92,6 +92,8 @@ function loadComplex(): { complex: ComplexSpec; source: Source } {
 const loaded = loadComplex()
 export const COMPLEX = loaded.complex
 export const SOURCE = loaded.source
+/** the built-in complex, whose courtyard is modelled (scene/Courtyard.tsx) */
+export const HAS_YARD = SOURCE === 'sample' && !!COMPLEX.courtyard
 export const MULTI = COMPLEX.buildings.length > 1
 /** Unit statuses and leads of admin-added projects are stored as "<project>:<building>". */
 export const SCOPE = ACTIVE_MODEL ? `${DEFAULT_PROJECT.slug}:` : ''

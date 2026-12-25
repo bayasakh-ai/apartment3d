@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { BUILDINGS, MULTI } from '../data/building'
+import { BUILDINGS, HAS_YARD, MULTI, siteToWorld } from '../data/building'
 import { useName, useT } from '../i18n'
+import { IconTree } from '../site/icons'
 import { bridge } from '../scene/bridge'
 import { useBuilding, useStore } from '../store'
 import { renderedPlanFor, rememberTourFrom, tourHref } from '../scene/renderedPlan'
@@ -17,6 +18,7 @@ export function SceneLabels() {
   const b = useBuilding()
   const view = useStore((s) => s.view)
   useStore((s) => s.dataVersion) // re-render when live statuses/prices arrive
+  const yard = useStore((s) => s.yard)
   const floor = useStore((s) => s.floor)
   const unitId = useStore((s) => s.unitId)
   const roomsFilter = useStore((s) => s.roomsFilter)
@@ -48,7 +50,21 @@ export function SceneLabels() {
     }
   } else if (hidden) {
     // names hidden with the eye button
+  } else if (view === 'site' && yard) {
+    // standing in the courtyard: nothing in the way
   } else if (view === 'site' && MULTI) {
+    if (HAS_YARD) {
+      const [x, z] = siteToWorld(61, 43)
+      labels.push({
+        key: 'yard',
+        pos: [x, 11, z],
+        node: (
+          <button className="site-badge yard-badge" onClick={() => useStore.getState().goYard()} aria-label={t('yardTitle')} title={t('yardTitle')}>
+            <IconTree size={16} />
+          </button>
+        ),
+      })
+    }
     for (const x of BUILDINGS) {
       const free = x.units.filter((u) => u.status === 'available').length
       labels.push({

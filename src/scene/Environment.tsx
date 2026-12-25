@@ -3,9 +3,10 @@ import { Suspense, useMemo, useState } from 'react'
 import { DEFAULT_PROJECT } from '../content/site'
 import { Color, SRGBColorSpace } from 'three'
 import GROUND from '../data/real/site_ground.json'
-import { SITE_SIZE, siteToWorld } from '../data/building'
+import { HAS_YARD, SITE_SIZE, siteToWorld } from '../data/building'
 import { SHADOW_MAP } from '../device'
 import { useStore } from '../store'
+import { Courtyard } from './Courtyard'
 import { CityBackdrop } from './CityBackdrop'
 import { MapGround } from './MapGround'
 import { mapProvider } from './mapTiles'
@@ -69,6 +70,8 @@ export function Environment() {
       />
       {/* faint moonlight so night views stay readable */}
       <directionalLight position={[-40, 60, 30]} intensity={0.25 * sun.night} color="#9fb4ff" />
+
+      {HAS_YARD && <Courtyard night={sun.night} />}
 
       {/* around the buildings: the satellite map when it is set up, otherwise the rendered neighbourhood */}
       {realMap ? (

@@ -68,6 +68,9 @@ type State = {
   hoverFloor: number | null
   hoverUnit: string | null
   roomsFilter: number | null
+  /** in the site view: looking at the courtyard */
+  yard: boolean
+  goYard: () => void
   goSite: () => void
   goBuilding: (id?: string) => void
   setHoverBuilding: (id: string | null) => void
@@ -111,6 +114,8 @@ function initialLang(): Lang {
 }
 
 export const useStore = create<State>((set, get) => ({
+  yard: false,
+  goYard: () => set({ view: 'site', yard: true, floor: null, unitId: null, roomId: null, hoverBuilding: null }),
   view: MULTI ? 'site' : 'building',
   buildingId: BUILDINGS[0].id,
   hoverBuilding: null,
@@ -158,7 +163,7 @@ export const useStore = create<State>((set, get) => ({
   hoverFloor: null,
   hoverUnit: null,
   roomsFilter: null,
-  goSite: () => set(MULTI ? { view: 'site', floor: null, unitId: null, roomId: null, hoverBuilding: null } : { view: 'building', floor: null, unitId: null, roomId: null }),
+  goSite: () => set(MULTI ? { view: 'site', yard: false, floor: null, unitId: null, roomId: null, hoverBuilding: null } : { view: 'building', floor: null, unitId: null, roomId: null }),
   goBuilding: (id) =>
     set((s) => {
       const target = id ? getBuilding(id).id : s.buildingId
@@ -182,7 +187,7 @@ export const useStore = create<State>((set, get) => ({
     if (s.view === 'room') set({ view: 'unit', roomId: null })
     else if (s.view === 'unit') set({ view: 'floor', unitId: null })
     else if (s.view === 'floor') s.goBuilding()
-    else if (s.view === 'building') s.goSite()
+    else if (s.view === 'building' || s.yard) s.goSite()
   },
   setHour: (hour) => set({ hour }),
   setSeason: (season) => set({ season }),

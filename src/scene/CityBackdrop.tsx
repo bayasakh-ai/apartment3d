@@ -10,16 +10,16 @@ import {
   CircleGeometry, Color, Fog, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry,
   RepeatWrapping, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector4, type Texture,
 } from 'three'
-import { getBuilding } from '../data/building'
+import { HAS_YARD, SITE_CENTER, getBuilding, siteToWorld } from '../data/building'
 import { useStore } from '../store'
+import { inYard } from './Courtyard'
+import { SHRUBS, TREES, TREE_SIZE } from './yardLayout'
 import { buildCity, type City } from './cityMesh'
 
 const EYE = 60
 const FAR = 1500
 const GROUND = 700
 const HAZE = new Color('#b9c1cb')
-/** the size of each tree picture in metres, in the order of trees.png */
-const TREE_SIZE = [14.27, 11.18, 8.5, 7.04, 9.4, 12.06, 9.73, 1.75]
 
 const vert = /* glsl */ `
 varying vec3 vW; varying vec2 vUv; varying float vD;
@@ -132,7 +132,12 @@ export function CityBackdrop({ night, low }: { night: number; low: boolean }) {
     const g = buildCity(city, low ? 900 : FAR, low ? 260 : 480)
     const list: Mesh[] = [new Mesh(g.city, mats.city), ...g.facades.map((f, i) => new Mesh(f, mats.facades[i]))]
     const reach = low ? 520 : 1100
-    const t = city.tree.filter((a) => Math.hypot(a[0], a[1]) < reach)
+    let t = city.tree.filter((a) => Math.hypot(a[0], a[1]) < reach)
+    if (HAS_YARD) {
+      // our own planting replaces the simple trees in the courtyard
+      t = t.filter((a) => !inYard(a[0] + SITE_CENTER.x, a[1] + SITE_CENTER.y))
+      t.push(...[...TREES, ...SHRUBS].map(([x, y, kind, k]) => [...siteToWorld(x, y), kind, k]))
+    }
     const quad = new PlaneGeometry(1, 1)
     const geo = new InstancedBufferGeometry()
     geo.index = quad.index

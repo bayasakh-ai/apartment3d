@@ -3,7 +3,7 @@ import { CameraControls } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { ACESFilmicToneMapping, AgXToneMapping, PerspectiveCamera, Vector2, Vector3 } from 'three'
-import { MAX_HEIGHT, SITE_SIZE, getBuilding, type BuildingData } from '../data/building'
+import { MAX_HEIGHT, SITE_SIZE, getBuilding, siteToWorld, type BuildingData } from '../data/building'
 import type { PlanRoom, R } from '../plan/types'
 import { useStore } from '../store'
 
@@ -49,6 +49,7 @@ export function CameraRig() {
   const unitId = useStore((s) => s.unitId)
   const roomId = useStore((s) => s.roomId)
   const buildingId = useStore((s) => s.buildingId)
+  const yard = useStore((s) => s.yard)
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const gl = useThree((s) => s.gl)
   const motion = useStore((s) => s.settings.motion)
@@ -81,6 +82,14 @@ export function CameraRig() {
     const { x: bx, z: bz } = b.world
     // tall phone screens need the camera further back to fit the same width
     const fit = Math.max(1, 1.15 / camera.aspect)
+    if (view === 'site' && yard) {
+      // between the towers, with the playground and the fountain in one picture
+      const tall = camera.aspect < 1
+      const [ex, ez] = tall ? siteToWorld(64, 64) : siteToWorld(70.5, 63.5)
+      const [tx, tz] = tall ? siteToWorld(62, 42.5) : siteToWorld(67.5, 44.5)
+      c.setLookAt(ex, tall ? 30 : 20, ez, tx, 0.5, tz, true)
+      return
+    }
     if (view === 'site') {
       // whole хотхон from the south-east, high enough to read the layout
       const d = (SITE_SIZE * 0.95 + MAX_HEIGHT) * fit
@@ -162,7 +171,7 @@ export function CameraRig() {
     const dir = new Vector3(lx - ex, -0.22 * flat, lz - ez).normalize().multiplyScalar(0.1)
     const t = e.clone().add(dir)
     c.setLookAt(e.x, e.y, e.z, t.x, t.y, t.z, true)
-  }, [view, floor, unitId, roomId, buildingId, camera, gl])
+  }, [view, floor, unitId, roomId, buildingId, yard, camera, gl])
 
   return <CameraControls ref={ref} makeDefault smoothTime={motion ? 0.55 : 0.05} />
 }
