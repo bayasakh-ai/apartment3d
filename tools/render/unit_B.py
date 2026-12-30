@@ -34,6 +34,7 @@ trav_floor = tiles('travertine floor', (0.65, 0.63, 0.59), (0.72, 0.70, 0.66), (
 fluted = glass_thin('fluted glass', (0.93, 0.92, 0.88), 0.22)
 clear = glass_thin('shower glass', (0.98, 0.995, 0.988), 0.045)
 towel_m = fabric('towel', (0.82, 0.79, 0.74), scale=120)
+sage = mat('sage leaves', (0.17, 0.25, 0.15), 0.6)
 door_m = mat('door off-white', (0.80, 0.785, 0.755), 0.4)
 
 # ---------------------------------------------------------------- shell
@@ -111,8 +112,11 @@ for k in range(4):
     cx_, cy_ = TX_ + 0.67 * math.cos(a), TY_ + 0.67 * math.sin(a)
     dining_chair(cx_, cy_, math.degrees(a) + 180, walnut, seat_linen, rattan_m)
 CUR[0] = C_DECOR
-vase(TX_, TY_, 0.755, 0.22, 0.08, ceramic['terracotta'])
-branches(TX_, TY_, 0.95, 5, 0.45)
+lathe('table vase', TX_, TY_, 0.755, [(0, 0), (.05, 0), (.075, .06), (.07, .12), (.03, .17), (.034, .19), (.028, .19), (.024, .17), (0, .16)], ceramic['terracotta'])
+leafy(TX_, TY_, 0.93, 0.34, 6, sage, 0.55, 4, 0.05)
+for k in range(4):
+    a_ = 45 + 90 * k
+    setting(TX_ + 0.345 * math.cos(math.radians(a_)), TY_ + 0.345 * math.sin(math.radians(a_)), 0.755, a_, ceramic['white'], ceramic['sand'] if k % 2 else ceramic['terracotta'])
 CUR[0] = C_CEIL
 cyl('paper pendant', TX_, TY_, 1.62, 0.28, 0.24, sheer_mat('pendant paper', (0.97, 0.93, 0.85), 0.92), verts=64)
 box('pendant cord', TX_ - 0.002, TY_ - 0.002, TX_ + 0.002, TY_ + 0.002, 1.9, H, black_m)
@@ -129,25 +133,50 @@ box('TV console', EX - 0.48, 21.8, EX - 0.05, 24.2, 0.2, 0.5, walnut_h, bevel=0.
 box('console LED', EX - 0.44, 21.85, EX - 0.43, 24.15, 0.195, 0.2, led_soft)
 box('TV', EX - 0.09, 22.4, EX - 0.06, 23.6, 0.95, 1.63, black_glass, bevel=0.003)
 CUR[0] = C_DECOR
-book_stack(EX - 0.25, 21.95, 0.5, 3)
-vase(EX - 0.25, 24.0, 0.5, 0.22, 0.07, ceramic['sand'])
-plant('small', EX - 0.25, 22.3, 0.5, 0, 0.9)
-sofa(10.75, 22.1, 11.63, 24.4, 'x+', boucle, walnut)
-cushion(11.02, 22.45, 0.45, 0.44, terracotta, -90)
-cushion(11.02, 24.05, 0.45, 0.44, fabric('oat cushion', (0.62, 0.56, 0.47)), -90)
+# the console: books, a leaning family picture, a plant, a tall vase with branches
+zb = book_stack(EX - 0.25, 21.98, 0.5, 3)
+candle(EX - 0.25, 21.98, zb, 0.07, 0.028, ceramic['dark'])
+photo_frame(EX - 0.2, 22.22, 0.5, 0.2, 0.26, 'steppe_morning', 190, walnut)
+plant('small', EX - 0.28, 22.45, 0.5, 0, 0.9)
+lathe('tall vase', EX - 0.25, 23.92, 0.5, [(0, 0), (.06, 0), (.1, .1), (.105, .2), (.06, .32), (.035, .36), (.045, .4), (.038, .4), (.028, .36), (0, .33)], ceramic['sand'])
+branches(EX - 0.25, 23.92, 0.88, 7, 0.75)
+lathe('small vase', EX - 0.33, 23.68, 0.5, [(0, 0), (.045, 0), (.062, .05), (.05, .1), (.022, .13), (.026, .15), (.02, .15), (0, .12)], ceramic['terracotta'])
+bowl(EX - 0.3, 22.72, 0.5, 0.07, 0.045, ceramic['dark'])
+sofa_ = sofa(10.75, 22.1, 11.63, 24.4, 'x+', boucle, walnut)
+for cx_, cy_, w_, m_, ln, tw, sd in ((11.28, 22.5, .47, terracotta, 16, 5, 1), (11.40, 22.72, .42, picture_mat('felt cushion', 'felt_cream', 'Generated'), 24, -7, 2),
+                                     (11.28, 23.98, .47, fabric('oat cushion', (0.62, 0.56, 0.47)), 16, -5, 3), (11.41, 23.76, .40, picture_mat('felt cushion rust', 'felt_rust', 'Generated'), 25, 8, 4)):
+    cushion_on(cx_, cy_, 0.44, w_, m_, 'x+', ln, sd, twist=tw)
+laid_throw('camel throw', [(10.74, 0.34), (10.74, 0.80), (10.97, 0.81), (11.05, 0.86), (11.14, 0.84), (11.15, 0.455), (11.645, 0.455), (11.645, 0.17)], 23.02, 23.52, picture_mat('camel wool', 'throw_camel'), seed=5)
 CUR[0] = C_FURN
 cyl('coffee table', 12.45, 23.2, 0.3, 0.05, 0.36, travertine, verts=96)
 cyl('coffee table foot', 12.45, 23.2, 0.0, 0.3, 0.2, travertine, verts=64)
 CUR[0] = C_DECOR
-book_stack(12.36, 23.1, 0.35, 2)
-vase(12.58, 23.34, 0.35, 0.13, 0.055, ceramic['dark'])
+zt = tray(12.32, 23.32, 0.35, 0.15, walnut_h)
+cup(12.29, 23.38, zt, ceramic['white'], 20)
+candle(12.38, 23.25, zt, 0.075, 0.03, ceramic['terracotta'])
+zb = book_stack(12.60, 23.02, 0.35, 2)
+open_book(12.63, 23.34, 0.35, 62)
+lathe('bud vase', 12.42, 22.98, 0.35, [(0, 0), (.04, 0), (.052, .04), (.045, .08), (.016, .12), (.018, .15), (.013, .15), (0, .1)], ceramic['dark'])
+leafy(12.42, 22.98, 0.48, 0.24, 4, sage, 0.6, 9, 0.04)
 lounge_chair(12.85, 24.72, -135, terracotta, 0.76)
-rug('living rug', 10.4, 21.7, 13.55, 24.95, (0.74, 0.69, 0.6), (0.82, 0.78, 0.7))
+o_ = cushion_on(12.93, 24.80, 0.42, 0.38, picture_mat('stripe cushion', 'stripe_oat', 'Generated'), 'y-', 22, 6)
+o_.rotation_euler.z = math.radians(45 + 180)
+slim_lamp(13.58, 25.02, 1.55, brass)
+basket(13.42, 24.32, 0.17, 0.3, wicker, [(-.05, .02, .36, .062, fabric('blanket cream', (0.80, 0.75, 0.66)), 1), (.06, -.03, .33, .058, rust, 2)])
+toy_blocks(12.95, 22.35, 0.018)
+CUR[0] = C_FURN
+cyl('side table top', 11.2, 21.84, 0.5, 0.022, 0.2, walnut_h, verts=64); cyl('side table leg', 11.2, 21.84, 0.02, 0.48, 0.018, walnut, verts=24); cyl('side table foot', 11.2, 21.84, 0.0, 0.02, 0.13, walnut_h, verts=48)
+table_lamp(11.2, 21.84, 0.522, ceramic['terracotta'])
+pattern_rug('living rug', 10.4, 21.62, 13.62, 24.98, 'rug_oat')
 CUR[0] = C_DECOR
 curtain_rod(9.15, 13.3, 25.36, 'x', brass)
 curtain('linen W', 9.15, 9.95, 25.36, linen_curtain, axis='x', z1=H - 0.13)
 curtain('linen E', 12.5, 13.3, 25.36, linen_curtain, axis='x', z1=H - 0.13)
-art('living art', 10.5, 20.46, 11.9, 20.49, 1.2, 2.2, [(0.86, 0.80, 0.70), (0.52, 0.24, 0.13), (0.30, 0.22, 0.16)], frame=walnut_h, seed=3)
+painting('living art', 'steppe_dusk', 'N', 10.4, 12.0, 20.46, 1.12, 2.1, frame=walnut_h)
+picture_light('N', 10.95, 11.45, 20.46, 2.14)
+# a family picture wall between the hall and the television
+for nm, fl, a, b, z0_, z1_ in (('gallery 1', 'steppe_morning', 20.02, 20.50, 1.32, 1.96), ('gallery 2', 'rainbow_earth', 20.56, 20.94, 1.52, 2.03), ('gallery 3', 'leaves', 20.56, 20.94, 0.97, 1.47)):
+    painting(nm, fl, 'E', a, b, 13.81, z0_, z1_, frame=walnut, mount=0.045)
 cove_z = cove_island(10.3, 21.3, 13.4, 24.9)
 downlights([(10.7, 21.7), (13.0, 21.7), (10.7, 24.5), (13.0, 24.5), (11.85, 23.1)], 48, zc=cove_z)
 
@@ -160,6 +189,9 @@ box('door handle', 13.15, 17.91, 13.17, 17.95, 0.95, 1.2, brass)
 round_mirror(13.8, 19.0, 1.55, 0.35, 'E')
 box('hall bench', 13.4, 18.6, 13.82, 19.6, 0.0, 0.45, walnut_h, bevel=0.006)
 plant('small', 13.6, 19.45, 0.45, 0, 0.9)
+laid_throw('scarf', [(13.39, 0.13), (13.39, 0.455), (13.78, 0.455)], 18.72, 18.95, picture_mat('scarf', 'throw_camel'), seed=3, slant=0.015)
+lathe('key bowl', 13.62, 19.18, 0.45, [(0, 0), (.04, 0), (.085, .035), (.08, .037), (.036, .008), (0, .008)], ceramic['terracotta'])
+pattern_rug('hall mat', 12.45, 18.05, 13.25, 18.6, 'rug_grey')
 downlights([(12.9, 18.4), (12.9, 19.3), (12.9, 20.3), (11.6, 20.9), (10.2, 20.9)], 45)
 
 # ================================================================ BEDROOM 1 (B5): rust headboard on the north wall
@@ -269,5 +301,5 @@ PANOS = {'living': (12.35, 21.55), 'kitchen': (9.35, 21.95), 'bedroom1': (4.3, 2
 for rid, (x, y) in PANOS.items():
     pano_camera(rid, x, y)
 plan_camera((-0.1, 17.6, 14.25, 26.0))
-photo = photo_camera(8.3, 21.4, 12.9, 24.8, 1.25, 17)
+photo = photo_camera(8.3, 21.4, 12.9, 24.8, 1.25, 17) if VIEW != 'photo2' else photo_camera(13.0, 20.7, 10.6, 24.6, 1.35, 15)
 finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.15, warmth=6700)

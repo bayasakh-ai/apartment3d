@@ -961,6 +961,7 @@ def drape(name, x0, y0, x1, y1, z, m, over, thick=0.03, frames=45, cell=0.032, s
             bm.faces.new((vs[i][k], vs[i + 1][k], vs[i + 1][k + 1], vs[i][k + 1]))
     bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); CUR[0].objects.link(o); me.materials.append(m)
+    add_uv(o, globals().get('_uv_turn', False))
     cols = []
     for t in over:
         c = t.modifiers.new('hit', 'COLLISION'); cols.append((t, c))
@@ -1473,7 +1474,7 @@ def finish(OUT, W, SAMPLES, VIEW, SAVE, photo, exposure=-0.2, warmth=6500):
     sc.render.image_settings.file_format = 'PNG'
     sc.render.filepath = OUT
     C_CEIL.hide_render = False
-    if VIEW == 'photo':
+    if VIEW.startswith('photo'):
         sc.camera = photo; sc.render.resolution_x, sc.render.resolution_y = W, W * 2 // 3
     elif VIEW == 'plan':
         sc.camera = bpy.data.objects['Camera plan']; C_CEIL.hide_render = True
@@ -1605,3 +1606,6 @@ def terrazzo(name, base, chips, scale=38.0, size=0.32, rough=0.25):
     L.new(mix_rgb(n, L, keep, matrix, r.outputs[0]), b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = rough
     return m
+
+
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'decor.py')).read())

@@ -159,9 +159,6 @@ curtain('curtain W', 8.15, 8.95, 10.0, curtain_grey, axis='x', z1=H - 0.13)
 curtain('sheer W', 8.95, 9.35, 10.02, sheer, axis='x', z1=H - 0.13, folds_per_m=14)      # drawn aside, so the hills show
 curtain('sheer E', 11.05, 11.45, 10.02, sheer, axis='x', z1=H - 0.13, folds_per_m=14)
 curtain('curtain E', 11.45, 12.25, 10.0, curtain_grey, axis='x', z1=H - 0.13)
-# art on the bedroom wall above the dining area
-art('art 1', LX, 13.75, LX + 0.03, 14.45, 1.35, 2.25, [(0.85, 0.82, 0.74), (0.12, 0.18, 0.32), (0.86, 0.66, 0.25)], frame=oak, seed=2)
-art('art 2', LX, 14.6, LX + 0.03, 15.3, 1.35, 2.25, [(0.88, 0.86, 0.82), (0.16, 0.3, 0.42), (0.7, 0.3, 0.22)], frame=oak, seed=5)
 downlights([(8.2, 10.6), (8.2, 11.7), (8.2, 12.9), (10.1, 10.6), (10.1, 11.7), (10.1, 12.9)], 50)
 
 # ================================================================ DINING (lower band, west)
