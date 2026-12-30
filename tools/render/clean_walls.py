@@ -34,6 +34,7 @@ for (const n of doc.getRoot().listNodes()) {
   const m = n.getMesh(); if (!m || !/^(apartment|cap|glass\\d+$)/.test(n.getName())) continue
   const p = m.listPrimitives()[0], a = p.getAttribute('POSITION'), M = n.getWorldMatrix(), P = new Float32Array(a.getCount() * 3), v = []
   for (let k = 0; k < a.getCount(); k++) { a.getElement(k, v); for (let c = 0; c < 3; c++) P[k * 3 + c] = M[c] * v[0] + M[4 + c] * v[1] + M[8 + c] * v[2] + M[12 + c] }
+  const U = p.getAttribute('TEXCOORD_0'); if (U && n.getName().startsWith('apartment')) { const w = new Float32Array(U.getCount() * 2), e = []; for (let k = 0; k < U.getCount(); k++) { U.getElement(k, e); w[k * 2] = e[0]; w[k * 2 + 1] = e[1] } fs.writeFileSync(`${dir}/uv.f32`, Buffer.from(w.buffer)) }
   fs.writeFileSync(`${dir}/${list.length}.pos`, Buffer.from(P.buffer)); fs.writeFileSync(`${dir}/${list.length}.idx`, Buffer.from(Uint32Array.from(p.getIndices().getArray()).buffer)); list.push(n.getName())
 }
 fs.writeFileSync(`${dir}/list.json`, JSON.stringify(list))
@@ -43,7 +44,9 @@ for i, n in enumerate(json.load(open(f'{tmp}/list.json'))):
     P = np.fromfile(f'{tmp}/{i}.pos', np.float32).reshape(-1, 3); T = np.fromfile(f'{tmp}/{i}.idx', np.uint32).reshape(-1, 3)
     if n.startswith('glass'):
         if P[:, 1].max() > 2.3 and P[:, 1].min() < .3 and np.ptp(P[:, [0, 2]], axis=0).max() > 1.2: glass.append(box(P[:, 0].min(), P[:, 2].min(), P[:, 0].max(), P[:, 2].max()))
-    else: tris['cap' if n.startswith('cap') else 'apartment'] = P[T]
+    else:
+        tris['cap' if n.startswith('cap') else 'apartment'] = P[T]
+        if n.startswith('apartment'): UV = np.fromfile(f'{tmp}/uv.f32', np.float32).reshape(-1, 2)[T]
 
 # ---- the shape of the walls seen from above
 plan = json.load(open(f'{REPO}/src/data/real/plan_1R_typ.json'))
@@ -89,6 +92,36 @@ m = cap | drawn
 m = close(m, 2 * SLIT) | (close(m, .36) & (1 - inroom))      # cracks everywhere, hollows only where nobody walks
 m = opened(m & allowed & (1 - built), .025)
 walls, built = shapes(m, .03), shapes(built, .001)
+
+# ---- square corners: a small piece missing where two walls meet is filled, a small bump is taken off
+_t = tris['apartment']; _n = np.cross(_t[:, 1] - _t[:, 0], _t[:, 2] - _t[:, 0]); _l = np.linalg.norm(_n, axis=1); _m = _t.mean(1)
+things = _m[(np.abs(_n[:, 1]) > .5 * _l) & (_m[:, 1] > .12) & (_m[:, 1] < 2.6)][:, [0, 2]]       # tops of furniture
+free = lambda g: not shapely.contains_xy(g.buffer(-.02), things[:, 0], things[:, 1]).any()
+shaved, filled, skip = [], [], set()
+def corners(g):
+    for p in getattr(g, 'geoms', [g]):
+        p = shapely.geometry.polygon.orient(p.simplify(.004), 1)
+        for ring in (p.exterior, *p.interiors):
+            q = np.array(ring.coords)[:-1]; n = len(q)
+            if n < 4: continue
+            e = np.roll(q, -1, 0) - q; L = np.linalg.norm(e, axis=1); turn = np.roll(e, 1, 0)[:, 0] * e[:, 1] - np.roll(e, 1, 0)[:, 1] * e[:, 0]
+            for i in range(n):
+                a, b = L[i - 1], L[i]
+                if turn[i] < 0 and (min(a, b) < .27 and max(a, b) < .46 or min(a, b) < .075 and max(a, b) < 1.7): yield 1, box(*np.minimum(q[i - 1], q[(i + 1) % n]), *np.maximum(q[i - 1], q[(i + 1) % n]))
+                if turn[i] > 0 and turn[(i + 1) % n] > 0 and b < .5:
+                    d = min(L[i - 1], L[(i + 1) % n])
+                    if d < .085:
+                        o = -e[i - 1] / L[i - 1] * d; c = np.array([q[i], q[(i + 1) % n], q[i] + o, q[(i + 1) % n] + o]); yield -1, box(*c.min(0), *c.max(0))
+for _ in range(150):
+    for sign, r in corners(walls):
+        key = (sign, *np.round(r.bounds, 3))
+        if key in skip or r.area < 1e-5: continue
+        skip.add(key)
+        if sign > 0 and (not free(r) or r.intersection(built).area > 1e-4): continue
+        walls = wide(wide(walls.union(r) if sign > 0 else walls.difference(r), .001), -.001).simplify(.004); (filled if sign > 0 else shaved).append(r); break
+    else: break
+walls = unary_union([Polygon(p.exterior, [h for h in p.interiors if wide(Polygon(h), -.05).area > .01]) for p in getattr(walls, 'geoms', [walls])])
+print('   corners filled', len(filled), 'bumps taken off', len(shaved))
 # closed hollows between the walls (shafts) get a floor a little below the top
 hull = unary_union([Polygon(p.exterior) for p in getattr(walls, 'geoms', [walls])])
 rest = hull.difference(walls)
@@ -110,18 +143,54 @@ flat(walls, TOP, hexc('#f1efea'))
 flat(built, TOP - .008, hexc('#b8a78f'))
 for q in pits: flat(q.buffer(.02), PIT, hexc('#c9c5bd'))
 win = unary_union([wide(g, .3) for g in glass if g.distance(rooms) < .4] + [rect(r, .04) for r in plan['windows'] if rect(r).distance(rooms) < .1])
-def side(ring):
+# the new sides take the colour of the baked wall beside them
+from PIL import Image as _I
+LIGHT = np.asarray(_I.open(os.path.join(os.environ['LIGHT'], 'light.jpg')).convert('RGB')) / 255.
+_nn = _n / np.maximum(_l[:, None], 1e-12); up = (np.abs(_nn[:, 1]) < .05) & shapely.contains_xy(wide(rooms, .06), _m[:, 0], _m[:, 2]) & (_l > 2e-3)
+FT, FN, FU = _t[up], _nn[up], UV[up]
+def tone(x, z, y, nx, nz, half):
+    """colour of the nearest baked wall that faces the same way, looked up beside this spot"""
+    c = np.nonzero((FN[:, 0] * nx + FN[:, 2] * nz) > .97)[0]
+    if not len(c): return None
+    off = (FT[c, 0, 0] - x) * nx + (FT[c, 0, 2] - z) * nz; c = c[np.abs(off) < .32]
+    if not len(c): return None
+    s = (FT[c][:, :, 0] - x) * -nz + (FT[c][:, :, 2] - z) * nx; h = FT[c][:, :, 1]
+    d = (s[:, 1] - s[:, 0]) * (h[:, 2] - h[:, 0]) - (s[:, 2] - s[:, 0]) * (h[:, 1] - h[:, 0]); d = np.where(np.abs(d) < 1e-9, 1e-9, d)
+    hits = []
+    for r in (0, half + .05, half + .12, half + .2, half + .3, half + .45):
+        for k in ((r, -r) if r else (0,)):
+            u = ((k - s[:, 0]) * (h[:, 2] - h[:, 0]) - (s[:, 2] - s[:, 0]) * (y - h[:, 0])) / d; v = ((s[:, 1] - s[:, 0]) * (y - h[:, 0]) - (k - s[:, 0]) * (h[:, 1] - h[:, 0])) / d
+            for w in np.nonzero((u > .01) & (v > .01) & (u + v < .99))[0]:
+                q = FU[c[w], 0] + u[w] * (FU[c[w], 1] - FU[c[w], 0]) + v[w] * (FU[c[w], 2] - FU[c[w], 0])
+                px = LIGHT[int(np.clip(q[1], 0, .9999) * LIGHT.shape[0]), int(np.clip(q[0], 0, .9999) * LIGHT.shape[1])]
+                if px.sum() > .25: hits.append(px); break
+    if not hits: return None
+    px = sorted(hits, key=lambda q: q.sum())[(len(hits) + 1) // 2 if len(hits) > 1 else 0]      # not the dark line of an old corner
+    return [((a + .055) / 1.055) ** 2.4 if a > .04 else a / 12.92 for a in px]
+changed = unary_union([wide(r, .035) for r in filled + shaved]) if filled + shaved else Polygon()
+def side(ring, out=.012):
     c = list(ring.coords)
     for a, b in zip(c, c[1:]):
         l = LineString([a, b])
         if l.length < 1e-4: continue
-        shade = hexc('#dcd9d2' if abs(a[0] - b[0]) < abs(a[1] - b[1]) else '#cfccc4')
-        for g, low in ((l.difference(win), .02), (l.intersection(win), 2.56)):
+        dx, dz = (b[0] - a[0]) / l.length, (b[1] - a[1]) / l.length; nx, nz = dz, -dx          # outwards (rings run with the wall on their left)
+        shade = hexc('#dcd9d2' if abs(dx) < abs(dz) else '#cfccc4')
+        inner = rooms.distance(shapely.Point((a[0] + b[0]) / 2 + nx * .1, (a[1] + b[1]) / 2 + nz * .1)) < .05
+        for g, low, new_ in ((l.difference(win).difference(changed), .02, 0), (l.difference(win).intersection(changed), .02, 1), (l.intersection(win), 2.56, 0)):
             for s in getattr(g, 'geoms', [g]):
                 if s.is_empty or s.length < 1e-4 or s.geom_type != 'LineString': continue
-                (x0, z0), (x1, z1) = s.coords[0], s.coords[-1]
-                A, B, D, E = (x0, low, z0), (x1, low, z1), (x1, TOP, z1), (x0, TOP, z0)
-                add((A, B, D), shade); add((A, D, E), shade)
+                m_ = max(1, int(np.ceil(s.length / .45))) if inner else 1; P = [s.interpolate(k / m_, normalized=True).coords[0] for k in range(m_ + 1)]
+                ys = [low, .5, 1., 1.5, 2., 2.4, TOP] if inner and low < .1 else [low, TOP]
+                for (x0, z0), (x1, z1) in zip(P, P[1:]):
+                    mx, mz, half = (x0 + x1) / 2, (z0 + z1) / 2, np.hypot(x1 - x0, z1 - z0) / 2
+                    # a squared corner is a real, visible face: it stands flush with the baked walls
+                    k = out + .002 if new_ and inner else 0
+                    e0, e1 = [out + .002 if k and min(np.hypot(X - a[0], Z - a[1]), np.hypot(X - b[0], Z - b[1])) < 1e-3 else 0 for X, Z in ((x0, z0), (x1, z1))]
+                    ax, az, bx, bz = x0 + nx * k - dx * e0, z0 + nz * k - dz * e0, x1 + nx * k + dx * e1, z1 + nz * k + dz * e1
+                    col = [tone(mx, mz, min(max(y, .12), 2.7), nx, nz, half) or shade for y in ys] if inner else [shade] * len(ys)
+                    for q, y0 in enumerate(ys[:-1]):
+                        y1 = ys[q + 1]; A, B, D, E = (ax, y0, az), (bx, y0, bz), (bx, y1, bz), (ax, y1, az); c0, c1 = col[q], col[q + 1]
+                        V.extend((A, B, D, A, D, E)); C.extend((c0, c0, c1, c0, c1, c1))
 core = wide(walls, -.012)                                               # just behind the baked faces: seen only through cracks
 for p in getattr(core, 'geoms', [core]):
     p = shapely.geometry.polygon.orient(p, 1)
@@ -134,8 +203,11 @@ near = wide(rooms, THIN - .006); near = near.union(unary_union([wide(g, .14) for
 nv = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); nv /= np.maximum(np.linalg.norm(nv, axis=1, keepdims=True), 1e-12)
 c_in = shapely.contains_xy(near, t[:, :, 0].ravel(), t[:, :, 2].ravel()).reshape(-1, 3)
 keep = shapely.contains_xy(near, mid[:, 0], mid[:, 2]) & c_in.all(1)
+if shaved: near = near.difference(unary_union([wide(r, .006) for r in shaved])); c_in = shapely.contains_xy(near, t[:, :, 0].ravel(), t[:, :, 2].ravel()).reshape(-1, 3); keep = shapely.contains_xy(near, mid[:, 0], mid[:, 2]) & c_in.all(1)
 # faces buried inside a wall are never seen
-deep = wide(walls, -.02); bury = shapely.contains_xy(deep.buffer(1e-4), t[:, :, 0].ravel(), t[:, :, 2].ravel()).reshape(-1, 3).all(1) & shapely.contains_xy(deep, mid[:, 0], mid[:, 2])
+deep = wide(walls, -.02)
+if filled: deep = deep.union(unary_union([wide(r, .012) for r in filled]).intersection(wide(walls, -.004)))
+bury = shapely.contains_xy(deep.buffer(1e-4), t[:, :, 0].ravel(), t[:, :, 2].ravel()).reshape(-1, 3).all(1) & shapely.contains_xy(deep, mid[:, 0], mid[:, 2])
 keep &= ~bury
 # pieces that cross the edge are cut there: each new corner is a mix of the three old ones (index, weights)
 new = []
