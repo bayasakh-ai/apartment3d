@@ -146,7 +146,6 @@ sofa_ = sofa(10.75, 22.1, 11.63, 24.4, 'x+', boucle, walnut)
 for cx_, cy_, w_, m_, ln, tw, sd in ((11.28, 22.5, .47, terracotta, 16, 5, 1), (11.40, 22.72, .42, picture_mat('felt cushion', 'felt_cream', 'Generated'), 24, -7, 2),
                                      (11.28, 23.98, .47, fabric('oat cushion', (0.62, 0.56, 0.47)), 16, -5, 3), (11.41, 23.76, .40, picture_mat('felt cushion rust', 'felt_rust', 'Generated'), 25, 8, 4)):
     cushion_on(cx_, cy_, 0.44, w_, m_, 'x+', ln, sd, twist=tw)
-laid_throw('camel throw', [(10.74, 0.34), (10.74, 0.80), (10.97, 0.81), (11.05, 0.86), (11.14, 0.84), (11.15, 0.455), (11.645, 0.455), (11.645, 0.17)], 23.02, 23.52, picture_mat('camel wool', 'throw_camel'), seed=5)
 CUR[0] = C_FURN
 cyl('coffee table', 12.45, 23.2, 0.3, 0.05, 0.36, travertine, verts=96)
 cyl('coffee table foot', 12.45, 23.2, 0.0, 0.3, 0.2, travertine, verts=64)
@@ -158,9 +157,6 @@ zb = book_stack(12.60, 23.02, 0.35, 2)
 open_book(12.63, 23.34, 0.35, 62)
 lathe('bud vase', 12.42, 22.98, 0.35, [(0, 0), (.04, 0), (.052, .04), (.045, .08), (.016, .12), (.018, .15), (.013, .15), (0, .1)], ceramic['dark'])
 leafy(12.42, 22.98, 0.48, 0.24, 4, sage, 0.6, 9, 0.04)
-lounge_chair(12.85, 24.72, -135, terracotta, 0.76)
-o_ = cushion_on(12.93, 24.80, 0.42, 0.38, picture_mat('stripe cushion', 'stripe_oat', 'Generated'), 'y-', 22, 6)
-o_.rotation_euler.z = math.radians(45 + 180)
 slim_lamp(13.58, 25.02, 1.55, brass)
 basket(13.42, 24.32, 0.17, 0.3, wicker, [(-.05, .02, .36, .062, fabric('blanket cream', (0.80, 0.75, 0.66)), 1), (.06, -.03, .33, .058, rust, 2)])
 toy_blocks(12.95, 22.35, 0.018)
