@@ -23,11 +23,12 @@ export function ApartmentModel({ b, rp }: { b: BuildingData; rp: RenderedPlan })
       if (!(o instanceof Mesh)) return
       const old = o.material as Material & { transparent?: boolean; opacity?: number }
       if (o.name.startsWith('apartment')) {
-        // baked: unlit, and drawn over the viewer's own walls where they meet
-        o.material = new MeshBasicMaterial({ map: light, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })
-      } else if (o.name.startsWith('cap')) {
-        // the cut tops of the walls, like the section of a plan
-        o.material = new MeshBasicMaterial({ color: 0xe9e7e2, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })
+        // baked: unlit, and drawn over the viewer's own walls where they meet (no slope factor: seen from
+        // straight above it would pull upright faces through the wall tops)
+        o.material = new MeshBasicMaterial({ map: light, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -4 })
+      } else if (o.name.startsWith('walls')) {
+        // the cut walls, rebuilt as one clean shape (tools/render/clean_walls.py)
+        o.material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -4 })
       } else if (old.transparent || (old.opacity ?? 1) < 1 || /glass|sheer|mirror/i.test(old.name)) {
         // glass and sheer curtains: a light tint, no costly refraction
         o.material = new MeshBasicMaterial({ color: 0xdfe7ee, transparent: true, opacity: /sheer/i.test(old.name) ? 0.45 : 0.18, depthWrite: false, side: DoubleSide })
