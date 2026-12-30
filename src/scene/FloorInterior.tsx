@@ -1,6 +1,6 @@
 import type { ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, Suspense } from 'react'
-import { Color, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader, DoubleSide } from 'three'
+import { Color, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader, DoubleSide, Vector4 } from 'three'
 import { STATUS_COLOR, type BuildingData, type Unit } from '../data/building'
 import type { PlanFurniture, PlanRoom, RoomKind } from '../plan/types'
 import { useBuilding, useStore } from '../store'
@@ -152,6 +152,37 @@ function RenderedPlanBoard({ b, rp }: { b: BuildingData; rp: RenderedPlan }) {
   return <mesh geometry={geo} material={mat} position={[cx, 0.07, cz]} rotation-x={-Math.PI / 2} />
 }
 
+/** The plain cut walls and glass, left out where a furnished model brings its own (they would poke through its walls). */
+function WallsAround({ b, pi, slot }: { b: BuildingData; pi: number; slot: string }) {
+  const [walls, glass] = useMemo(() => {
+    const rects = b.plans[pi].rooms.filter((r) => r.unit === slot).flatMap((r) => r.rects).map((r) => {
+      const [ax, az] = b.toWorld(r.x0, r.y0)
+      const [bx, bz] = b.toWorld(r.x1, r.y1)
+      return new Vector4(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz))
+    })
+    return [wallMat, glassMat].map((base) => {
+      const m = base.clone()
+      m.onBeforeCompile = (s) => {
+        s.uniforms.uRooms = { value: rects }
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPlan;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlan = position.xz;')
+        s.fragmentShader = s.fragmentShader
+          .replace('#include <common>', `#include <common>\nvarying vec2 vPlan;\nuniform vec4 uRooms[${rects.length}];`)
+          .replace('void main() {', `void main() {\nfor (int i = 0; i < ${rects.length}; i++) { vec4 r = uRooms[i]; if (vPlan.x > r.x - 0.126 && vPlan.y > r.y - 0.126 && vPlan.x < r.z + 0.126 && vPlan.y < r.w + 0.126) discard; }`)
+      }
+      m.customProgramCacheKey = () => `around-${rects.length}`
+      return m
+    })
+  }, [b, pi, slot])
+  useEffect(() => () => (walls.dispose(), glass.dispose()), [walls, glass])
+  const IN = interiorOf(b, pi)
+  return (
+    <>
+      <mesh geometry={IN.wallsCut} material={walls} castShadow receiveShadow />
+      <mesh geometry={IN.glassCut} material={glass} />
+    </>
+  )
+}
+
 export function FloorInterior() {
   const floor = useStore((s) => s.floor)
   const view = useStore((s) => s.view)
@@ -172,12 +203,18 @@ export function FloorInterior() {
   // walls take the chosen finish when an apartment is open (neighbours' walls get it too: shared walls)
   const walls = view === 'room' ? wallMaterial(wallStyle) : full ? wallTintMaterial(wallStyle) : wallMat
 
+  const plainWalls = (
+    <>
+      <mesh geometry={full ? IN.wallsFull : IN.wallsCut} material={walls} castShadow receiveShadow />
+      <mesh geometry={full ? IN.glassFull : IN.glassCut} material={glassMat} />
+    </>
+  )
+
   return (
     <group position-y={b.floorBaseY(floor)}>
       <mesh geometry={GEO.floorSlab} material={slabMat} receiveShadow />
       <Core b={b} n={floor} full={full} />
-      <mesh geometry={full ? IN.wallsFull : IN.wallsCut} material={walls} castShadow receiveShadow />
-      <mesh geometry={full ? IN.glassFull : IN.glassCut} material={glassMat} />
+      {!rp?.model && plainWalls}
       {full && <mesh geometry={IN.frames} material={frameMat} castShadow />}
       {!full && <mesh geometry={GEO.balconyRails} material={frameMat} castShadow />}
       {balconies && <mesh geometry={GEO.balconyGlass} material={railMat} />}
@@ -188,8 +225,9 @@ export function FloorInterior() {
 
       {rp && !rp.model && <RenderedPlanBoard b={b} rp={rp} />}
       {rp?.model && (
-        <Suspense fallback={rp.tour?.plan ? <RenderedPlanBoard b={b} rp={rp} /> : null}>
+        <Suspense fallback={<>{plainWalls}{rp.tour?.plan && <RenderedPlanBoard b={b} rp={rp} />}</>}>
           <ApartmentModel b={b} rp={rp} />
+          <WallsAround b={b} pi={pi} slot={selected!.slot} />
         </Suspense>
       )}
 
