@@ -10,6 +10,7 @@ type Props = {
   highlight?: Unit | null
   /** label every apartment with its unit number on this floor */
   floorUnits?: Unit[]
+  interactive?: { selected: string; href: (u: Unit) => string }
   lang: Lang
   className?: string
 }
@@ -19,7 +20,7 @@ const rect = (r: R, key: string | number, fill: string, stroke?: string) => (
 )
 
 /** Clean 2D floor plan in metres (SVG), for brochures and the QR cards. */
-export function PlanSvg({ b, highlight, floorUnits, lang, className }: Props) {
+export function PlanSvg({ b, highlight, floorUnits, interactive, lang, className }: Props) {
   const BOUNDS = b.bounds
   // the plan of the floor being shown (lower floors can differ from the typical one)
   const floor = highlight?.floor ?? floorUnits?.[0]?.floor
@@ -36,9 +37,12 @@ export function PlanSvg({ b, highlight, floorUnits, lang, className }: Props) {
       <rect x={BOUNDS.x0 - pad} y={BOUNDS.y0 - pad} width={BOUNDS.x1 - BOUNDS.x0 + pad * 2} height={BOUNDS.y1 - BOUNDS.y0 + pad * 2} fill="#fff" />
       {PLAN.rooms.flatMap((room) => {
         let fill = '#f4f3f0'
-        if (highlight) fill = room.unit === highlight.slot ? '#f1d6a6' : room.unit ? '#ebeae6' : '#f6f5f2'
+        const unit = interactive && floorUnits?.find(u => u.slot === room.unit)
+        if (unit && interactive) fill = unit.id === interactive.selected ? '#ecb48d' : unit.status === 'available' ? '#d5e2da' : unit.status === 'reserved' ? '#ecddae' : '#c9c4bc'
+        else if (highlight) fill = room.unit === highlight.slot ? '#f1d6a6' : room.unit ? '#ebeae6' : '#f6f5f2'
         else if (room.unit) fill = UNIT_TINTS[slots.indexOf(room.unit) % UNIT_TINTS.length]
-        return room.rects.map((q, i) => rect(q, `${room.id}-${i}`, fill))
+        const shapes = room.rects.map((q, i) => rect(q, `${room.id}-${i}`, fill))
+        return interactive && unit ? <a key={room.id} href={interactive.href(unit)} tabIndex={-1} aria-hidden="true">{shapes}</a> : shapes
       })}
       {PLAN.walls.map((w, i) => rect(w, `w${i}`, '#23272b'))}
       {PLAN.solids.map((w, i) => rect(w, `s${i}`, '#8d8a85'))}
@@ -62,7 +66,13 @@ export function PlanSvg({ b, highlight, floorUnits, lang, className }: Props) {
             </g>
           )
         })}
-      {floorUnits?.map((u) => (
+      {interactive && floorUnits?.map(u => (
+        <a href={interactive.href(u)} key={u.id} aria-label={u.id} className="ex-dot">
+          <circle cx={u.cx} cy={u.cy} r={size/21} fill={u.id===interactive.selected ? '#94452a' : u.status==='available' ? '#375b50' : '#605b54'}/>
+          <text x={u.cx} y={u.cy} dy=".34em" textAnchor="middle" fontSize={size/27} fontWeight="bold" fill="white">{u.id}</text>
+        </a>
+      ))}
+      {!interactive && floorUnits?.map((u) => (
         <g key={u.id} fontFamily="Inter, system-ui, sans-serif" textAnchor="middle">
           <text x={u.cx} y={u.cy} fontSize={fs * 1.5} fontWeight={800} fill="#222">
             {u.id}

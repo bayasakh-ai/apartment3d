@@ -1,3 +1,4 @@
+import { Explorer, EXPLORE } from './site/pages/Explorer'
 import { Cinematic, Selection } from './site/pages/Cinematic'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { DEFAULT_PROJECT, findProject } from './content/site'
@@ -38,23 +39,17 @@ function useHash() {
   return hash
 }
 
-function Viewer() {
+function Viewer({ protectedView }: { protectedView: boolean }) {
   const t = useT()
-  return (
+  const scene = (
+    <Suspense fallback={<div className="loading"><div className="spinner" /><span>{t('loading')}</span></div>}>
+      <Scene />
+    </Suspense>
+  )
+  const viewer = (
     <div className="app">
       <div className="stage">
-        <SceneBoundary label={t('sceneError')} retry={t('retry')}>
-          <Suspense
-            fallback={
-              <div className="loading">
-                <div className="spinner" />
-                <span>{t('loading')}</span>
-              </div>
-            }
-          >
-            <Scene />
-          </Suspense>
-        </SceneBoundary>
+        {protectedView ? scene : <SceneBoundary label={t('sceneError')} retry={t('retry')}>{scene}</SceneBoundary>}
         <SceneLabels />
         <TopBar />
         <MiniMap />
@@ -63,6 +58,12 @@ function Viewer() {
       </div>
       <Panel />
     </div>
+  )
+  if (!protectedView) return viewer
+  return (
+    <SceneBoundary label={t('sceneError')} retry={t('retry')} fallback={retry => <Explorer failed retry={retry} />}>
+      {viewer}
+    </SceneBoundary>
   )
 }
 
@@ -75,12 +76,20 @@ function MapCredit() {
 /** Public pages share the floating navigation and the settings sheet. */
 function PublicPage({ hash }: { hash: string }) {
   let page: React.ReactNode
-  const cinematic = /^#\/p\/sample(?:\/apartments)?\/?$/.test(hash) && DEFAULT_PROJECT.slug === 'sample' && DEFAULT_PROJECT.sampleData
+  const classic = new URLSearchParams(location.search).get('design') === 'classic'
+  const gallery = hash.match(/^#\/p\/sample\/layouts(?:\/([a-z]))?\/?$/i)
+  const explore = hash === EXPLORE || hash.startsWith(EXPLORE + '/')
+  const cinematic = !classic && DEFAULT_PROJECT.slug === 'sample' && DEFAULT_PROJECT.sampleData &&
+    (explore || gallery !== null || /^#\/p\/sample(?:\/apartments)?\/?$/.test(hash))
   const project = hash.match(/^#\/p\/([^/]+)(?:\/(?:apartments|tours|mortgage|contact))?\/?$/)
   const reserve = hash.match(/^#\/p\/([^/]+)\/reserve\/([^/]+)\/([^/]+)/)
-  if (isViewerHash(hash)) page = <Viewer />
+  if (isViewerHash(hash)) page = <Viewer protectedView={!classic && DEFAULT_PROJECT.slug === 'sample' && !!DEFAULT_PROJECT.sampleData} />
+  else if (explore && cinematic) page = <Explorer path={hash.slice(EXPLORE.length)} />
+  else if (explore) page = <ProjectPage project={DEFAULT_PROJECT} />
   else if (reserve) page = <Suspense fallback={null}><ReservePage building={decodeURIComponent(reserve[2])} unit={decodeURIComponent(reserve[3])} /></Suspense>
-  else if (cinematic) page = hash.includes('/apartments') ? <Selection /> : <Cinematic />
+  else if (cinematic && gallery) page = <Selection key={hash} layout={gallery[1]?.toUpperCase() ?? ''} />
+  else if (cinematic) page = hash.includes('/apartments') ? <Selection key="all" /> : <Cinematic />
+  else if (gallery) page = <ProjectPage project={DEFAULT_PROJECT} />
   else if (project) page = <ProjectPage project={findProject(project[1]) ?? DEFAULT_PROJECT} />
   else if (hash.startsWith('#/about')) page = <AboutPage />
   else if (hash.startsWith('#/contact')) page = <ContactPage />

@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { VIEWER } from '../../route'
+import { EXPLORE } from './Explorer'
 import { useStore } from '../../store'
 import { ApartmentFinder } from '../ApartmentFinder'
 import { IconHeart, IconMenu } from '../icons'
+import { LayoutGallery } from './LayoutGallery'
 import './cinematic.css'
 import './selection.css'
+import './layout-gallery.css'
 
 const base = '#/p/sample'
 const slides = ['f', 'b', 'e']
@@ -64,7 +67,10 @@ export function Cinematic() {
       <div className="cl-copy">
         <small>{t('Улаанбаатар   /   Жишээ төсөл','Ulaanbaatar   /   Demo project')}</small>
         <h1>{t('Ирээдүйн гэртээ','Welcome to your')}<br/>{t('тавтай морил.','future home.')}</h1>
-        <a className="cl-action" href={base+'/apartments'}>{t('Орон сууц сонгох','Choose an apartment')}</a>
+        <div className="cl-choices">
+          <a className="cl-action" href={VIEWER}>{t('3D хотхоноор аялах','Explore in 3D')}</a>
+          <a href={base+'/layouts'}>{t('Төлөвлөлтөөр сонгох','Browse layouts')} →</a>
+        </div>
       </div>
       <div className="cl-slider">
         <span className="cl-count">0{index+1}<i style={{backgroundSize: (index+1)*100/slides.length+'% 2px'}}/>03</span>
@@ -79,7 +85,10 @@ export function Cinematic() {
       <h2>{t('Дэлгэрэх хотхон','Delgerekh')}</h2>
       <div>{t('4 байр　·　475 айл','4 buildings　·　475 homes')}</div>
       <p>{t('Хотхоныг эргүүлж үзээд сонирхсон байраа сонгоорой.','Rotate the complex and choose a building.')}</p>
-      <a className="cl-action" href={VIEWER}>{t('Байр сонгох','Choose a building')}</a>
+      <div className="cl-building-links">
+        <a className="cl-action" href={VIEWER}>{t('3D горимоор сонгох','Choose in 3D')}</a>
+        <a href={EXPLORE}>{t('Алхам алхмаар сонгох','Guided selection')} →</a>
+      </div>
     </section>
     <section id="cl-plan" className="cl-grid">
       <small>02　/　{t('Төлөвлөлт','Layout')}</small>
@@ -88,7 +97,7 @@ export function Cinematic() {
       <img loading="lazy" src="/tours/render-f/plan.jpg" width="1400" height="1716" alt={t('F төрлийн төлөвлөлт','Type F floor plan')}/>
       <p>{t('Тавилгатай жишээ төлөвлөлт','Illustrative furnished plan')}</p>
       <a className="cl-action" onClick={tourOrigin} href={base+'/tour/render-f'}>{t('360° аялал эхлүүлэх','Start 360° tour')}</a>
-      <a className="cl-more" href={base+'/apartments'}>{t('Бусад төлөвлөлт үзэх','Explore more layouts')} →</a>
+      <a className="cl-more" href={base+'/layouts'}>{t('Бусад төлөвлөлт үзэх','Explore more layouts')} →</a>
     </section>
     <section id="cl-tour">
       <small>03　/　{t('A төрөл　•　Жишээ рендер','Type A　•　Illustrative render')}</small>
@@ -106,12 +115,12 @@ export function Cinematic() {
 }
 
 /** The demo catalogue uses the same inventory and viewer links as ProjectPage. */
-export function Selection() {
+export function Selection({ layout }: { layout?: string }) {
   const lang = useStore(s => s.lang)
   const saved = useStore(s => s.saved.length)
   const [rooms, setRooms] = useState<number | null>(() => history.state?.finder?.rooms ?? null)
   const mn = lang === 'mn'
-  return <main className="cl catalogue" lang={lang}>
+  return <main className={layout === undefined ? 'cl catalogue' : 'cl catalogue by-type'} lang={lang}>
     <div className="catalogue-cover">
       <header>
         <Mark/>
@@ -121,14 +130,19 @@ export function Selection() {
           <a href={base+'/tours'}>{mn ? '360° аялал' : '360° tours'}</a>
           <a href={base+'/contact'}>{mn ? 'Холбогдох' : 'Contact'}</a>
         </nav>
-        <a className="cl-saved" href="#/saved" aria-label={(mn ? 'Хадгалсан' : 'Saved')+' '+saved}><IconHeart size={19}/>{saved}</a>
+        {layout === undefined && <a className="cl-saved" href="#/saved" aria-label={(mn ? 'Хадгалсан' : 'Saved')+' '+saved}><IconHeart size={19}/>{saved}</a>}
         <button className="cl-lang" aria-label={mn ? 'Switch to English' : 'Монгол хэл'} onClick={() => useStore.getState().setLang(mn ? 'en' : 'mn')}>{lang.toUpperCase()}</button>
         <button aria-label={mn ? 'Цэс' : 'Menu'} onClick={() => useStore.getState().setMenuOpen(true)}><IconMenu size={24}/></button>
       </header>
       <small><a href={base}>{mn ? 'Дэлгэрэх хотхон' : 'Delgerekh'}</a> / {mn ? 'Жишээ төсөл' : 'Demo project'}</small>
       <h1>{mn ? 'Орон сууц сонгох' : 'Choose an apartment'}</h1>
     </div>
-    <ApartmentFinder cinematic rooms={rooms} setRooms={setRooms}/>
+    <nav className="layout-nav" aria-label={mn ? 'Харагдац' : 'Browse by'}>
+      <a href={base+'/layouts'} aria-current={layout !== undefined ? 'page' : undefined}>{mn ? 'Төлөвлөлтөөр' : 'By layout'}</a>
+      <a href={base+'/apartments'} aria-current={layout === undefined ? 'page' : undefined}>{mn ? 'Бүх орон сууц' : 'All apartments'}</a>
+    </nav>
+    {layout === undefined ? <ApartmentFinder cinematic rooms={rooms} setRooms={setRooms}/>
+      : <LayoutGallery slot={layout} base={base} />}
     <footer><a href={base}>← {mn ? 'Хотхон руу буцах' : 'Back to overview'}</a><a href={base+'/contact'}>{mn ? 'Холбогдох' : 'Contact'} →</a></footer>
   </main>
 }

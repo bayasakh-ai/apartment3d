@@ -70,20 +70,22 @@ function shapeOf(b: BuildingData, frame: number) {
   return { b, hull: hull(pts), top: project(frame, b.world.x, b.height + 3, b.world.z) }
 }
 
-export function SiteSpin() {
+type Selection = { base: string; building: BuildingData; floor?: number }
+export function SiteSpin({ selection }: { selection?: Selection } = {}) {
+  const toBuilding = (id: string) => selection ? selection.base + '/' + id : VIEWER + '/b/' + id
   const l = useL()
   const t = useT()
   useStore((s) => s.lang)
   useStore((s) => s.dataVersion)
-  const [frame, setFrame] = useState(0)
-  const [prev, setPrev] = useState(0)
+  const [frame, setFrame] = useState(selection ? 3 : 0)
+  const [prev, setPrev] = useState(selection ? 3 : 0)
   const [ready, setReady] = useState<Set<number>>(() => new Set())
   const [near, setNear] = useState(false)
   const [hover, setHover] = useState<string | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 1600, h: 900 })
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
-  const small = size.w * Math.min(window.devicePixelRatio || 1, 2) < 1000
+  const small = !selection && size.w * Math.min(window.devicePixelRatio || 1, 2) < 1000
 
   useEffect(() => {
     const el = box.current
@@ -133,21 +135,38 @@ export function SiteSpin() {
   const shapes = useMemo(() => BUILDINGS.map((b) => shapeOf(b, frame)).sort((a, b) => b.top.d - a.top.d), [frame])
   // where labels would cover each other, the one further away moves up
   const phone = size.w < 700
-  const lw = phone ? 88 : 108
+  const lw = selection ? 46 : phone ? 88 : 108
   const lh = phone ? 46 : 56
   const spots = new Map<string, { x: number; y: number }>()
   for (const { b, top } of [...shapes].reverse()) {
     if (b.spec.use && b.spec.use !== 'residential') continue
     const p = px(top)
+    if (selection) {
+      p.x = Math.min(size.w - 24, Math.max(24, p.x))
+      p.y = Math.max(54, p.y - 8)
+    }
     for (let k = 0; k < 4; k++) {
       const hit = [...spots.values()].find((o) => Math.abs(o.x - p.x) < lw && Math.abs(o.y - p.y) < lh)
       if (!hit) break
       p.y = hit.y - lh
     }
+    if (selection) p.y = Math.max(48, p.y)
     spots.set(b.id, p)
   }
   const side = Math.round(frame / (FRAMES / 4)) % 4
 
+  const focus = selection?.floor ? selection.building : undefined
+  const marker = focus && selection?.floor ? px(project(frame, focus.world.x, (selection.floor - .5) * focus.spec.floorHeight, focus.world.z)) : null
+  // Turn toward the selected tower on entry, keeping rear towers visible.
+  useEffect(() => {
+    if (!focus) return
+    const direction = Math.atan2(-focus.world.z, focus.world.x) * 180 / Math.PI
+    const nearest = mod(Math.round((direction - CAM.start) / (360 / FRAMES)))
+    setFrame(i => Math.cos((i - nearest) * 2 * Math.PI / FRAMES) > 0.3 ? i : nearest)
+  }, [focus])
+  const dx = marker ? size.w/2 - marker.x : 0
+  const dy = marker ? size.h/2 - marker.y : 0
+  const zoom = marker ? Math.max(1.22, 1 + 2*Math.abs(dx)/size.w, 1 + 2*Math.abs(dy)/size.h) : 1
   return (
     <div className="spin">
       <div
@@ -174,26 +193,31 @@ export function SiteSpin() {
             <img
               key={i}
               src={url(i, small)}
+              style={selection ? {transform: 'translate('+dx*zoom+'px,'+dy*zoom+'px) scale('+zoom+')'} : undefined}
               alt=""
               draggable={false}
               className={i === frame ? 'on' : i === prev ? 'was' : undefined}
               onLoad={() => setReady((r) => new Set(r).add(i))}
             />
           ))}
-        <svg className="spin-areas" width={size.w} height={size.h} aria-hidden="true">
-          {shapes.map(({ b, hull: h }) => (
-            <a key={b.id} href={`${VIEWER}/b/${b.id}`} tabIndex={-1} onPointerEnter={() => setHover(b.id)} onPointerLeave={() => setHover(null)}>
+        {!focus && <svg className="spin-areas" width={size.w} height={size.h} aria-hidden="true">
+          {shapes.filter(({b}) => !selection || !b.spec.use || b.spec.use === 'residential').map(({ b, hull: h }) => (
+            <a key={b.id} href={toBuilding(b.id)} tabIndex={-1} onPointerEnter={() => setHover(b.id)} onPointerLeave={() => setHover(null)}>
               <polygon className={hover === b.id ? 'on' : undefined} points={h.map(px).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')} />
             </a>
           ))}
-        </svg>
-        {shapes.map(({ b, top }, i) => {
+        </svg>}
+        {focus && selection && <span className="ex-pin">{t('floorN', {n: selection.floor!})}</span>}
+        {!focus && shapes.map(({ b, top }, i) => {
           const low = !!b.spec.use && b.spec.use !== 'residential'
+          if (selection && low) return null
           // small buildings behind a tower lose their label in that frame
           if (low && shapes.slice(i + 1).some((o) => o.b.height > b.height + 9 && inside(o.hull, top))) return null
           const p = spots.get(b.id) ?? px(top)
+          if (selection) return <a key={b.id} className="ex-marker" aria-current={selection.building.id===b.id ? 'true' : undefined}
+            aria-label={t('buildingN', {n:b.label})} href={toBuilding(b.id)} style={{left:p.x, top:p.y}} draggable={false}>{b.label}</a>
           return (
-            <a key={b.id} className={`spin-label${low ? ' low' : ''}${hover === b.id ? ' on' : ''}`} style={{ left: p.x, top: p.y }} href={`${VIEWER}/b/${b.id}`} draggable={false}>
+            <a key={b.id} className={`spin-label${low ? ' low' : ''}${hover === b.id ? ' on' : ''}`} style={{ left: p.x, top: p.y }} href={toBuilding(b.id)} draggable={false}>
               <b>{low ? l(b.spec.use === 'service' ? TX.service : TX.daycare) : t('buildingN', { n: b.label })}</b>
               {!low && <small>{l(TX.free).replace('{n}', String(b.units.filter((u) => u.status === 'available').length))}</small>}
             </a>

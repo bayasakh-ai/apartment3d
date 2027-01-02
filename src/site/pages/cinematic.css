@@ -89,3 +89,16 @@
  #cl-request .cl-action{margin-top:26px}
 }
 @media(prefers-reduced-motion:reduce){.cl .cl-photo img.current{animation:none;object-position:70% center}.cl .cl-photo img{transition:none}}
+
+.cl-choices,.cl-building-links {display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap}
+.cl-choices>a:last-child,.cl-building-links>a:last-child,.panel .cl-plan-switch {
+  font-size:16px;font-weight:600;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px
+}
+.cl-building-links {align-items:baseline;gap:6px 24px}
+.panel .cl-plan-switch {color:inherit;margin-bottom:6px;font-size:14px}
+@media(max-width:760px) {
+  .cl-choices,.cl-building-links {justify-content:center;gap:4px;width:100%}
+  .cl-hero .cl-copy {padding-top:194px}
+  .cl-hero .cl-slider {padding-top:clamp(16px,3svh,35px)}
+  .cl-grid .cl-building-links .cl-action {order:0}
+}

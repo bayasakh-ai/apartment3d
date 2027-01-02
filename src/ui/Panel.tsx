@@ -445,11 +445,28 @@ function RoomPanel() {
   )
 }
 
+function PlanSwitch() {
+  const b = useBuilding()
+  const floor = useStore(s => s.floor)
+  const id = useStore(s => s.unitId)
+  const mn = useStore(s => s.lang) === 'mn'
+  const unit = b.findUnit(id)
+  const root = '#/p/sample/explore'
+  if (DEFAULT_PROJECT.slug !== 'sample' || !DEFAULT_PROJECT.sampleData ||
+      new URLSearchParams(location.search).get('design') === 'classic') return null
+  if (b.spec.use && b.spec.use !== 'residential' && floor !== null) return null
+  const building = root + '/' + b.id
+  const href = floor === null ? building : building + '/' + floor + (unit ? '/' + unit.id + '/plan' : '')
+  const text = unit ? (mn ? 'Төлөвлөлт үзэх' : 'View plan') : (mn ? 'Давхрын план' : 'Floor plan')
+  return <a className="cl-plan-switch" href={href}>{text} →</a>
+}
+
 export function Panel() {
   const view = useStore((s) => s.view)
   useStore((s) => s.dataVersion) // re-render when live statuses/prices arrive
   return (
     <aside className="panel">
+      {(view === 'floor' || view === 'unit') && <PlanSwitch />}
       {view === 'site' && <SitePanel />}
       {view === 'building' && <BuildingPanel />}
       {view === 'floor' && <FloorPanel />}

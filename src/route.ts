@@ -38,7 +38,8 @@ export function routeFromHash(hash = window.location.hash) {
   }
   if (!parts.length) {
     // the viewer's own front door: start from the overview
-    if (s.view !== 'site' && s.view !== 'building') s.goSite()
+    if (MULTI && s.view !== 'site') s.goSite()
+    else if (!MULTI && s.view !== 'building') s.goBuilding()
     return
   }
   s.goBuilding(buildingId)
